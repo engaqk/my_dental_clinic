@@ -352,6 +352,10 @@ function switchProfileTab(tab) {
     const xraySec = document.getElementById('profileXrayAnnotatorSection');
     if (endoSec) endoSec.style.display = tab === 'endo-rct' ? 'block' : 'none';
     if (xraySec) xraySec.style.display = tab === 'xray-annotator' ? 'block' : 'none';
+    const perioSec = document.getElementById('profilePerioChartSection');
+    const orthoSec = document.getElementById('profileOrthoAlignerSection');
+    if (perioSec) perioSec.style.display = tab === 'perio-chart' ? 'block' : 'none';
+    if (orthoSec) orthoSec.style.display = tab === 'ortho-aligner' ? 'block' : 'none';
     
     document.querySelectorAll('.profile-tab-btn').forEach(btn => {
         const text = (btn.innerText || btn.textContent || '').toLowerCase();
@@ -370,6 +374,8 @@ function switchProfileTab(tab) {
         if (tab === 'dental-lab') btn.classList.toggle('active', text.includes('lab') || text.includes('prosthetic'));
         if (tab === 'endo-rct') btn.classList.toggle('active', text.includes('endo') || text.includes('rct'));
         if (tab === 'xray-annotator') btn.classList.toggle('active', text.includes('x-ray') || text.includes('rvg'));
+        if (tab === 'perio-chart') btn.classList.toggle('active', text.includes('perio'));
+        if (tab === 'ortho-aligner') btn.classList.toggle('active', text.includes('ortho') || text.includes('aligner'));
     });
 
     // Reset scroll to top of the content view on tab switch
@@ -406,6 +412,9 @@ function switchProfileTab(tab) {
         if (tab === 'endo-rct' && window.ClinicalSuitePro) window.ClinicalSuitePro.loadEndoRecords(pat.mobile);
         if (tab === 'xray-annotator' && window.ClinicalSuitePro) window.ClinicalSuitePro.loadXrayAnnotations(pat.mobile);
         if (tab === 'treatment-plans' && window.ClinicalSuitePro) window.ClinicalSuitePro.updateMilestoneSplitPreview();
+        if (tab === 'perio-chart' && window.ClinicalSuiteV2) window.ClinicalSuiteV2.loadPerioRecords(pat.mobile);
+        if (tab === 'ortho-aligner' && window.ClinicalSuiteV2) window.ClinicalSuiteV2.loadOrthoAlignerRecords(pat.mobile);
+        if (tab === 'prescriptions' && window.ClinicalSuiteV2) window.ClinicalSuiteV2.checkRxSafety(typeof currentRxMedicines !== 'undefined' ? currentRxMedicines : []);
     }
 
     try {
@@ -4540,8 +4549,10 @@ function renderRxMedicinesTable() {
 
     if (currentRxMedicines.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: var(--text-muted);">No medicines added to Rx yet. Tap templates above to add.</td></tr>';
+        if (window.ClinicalSuiteV2) window.ClinicalSuiteV2.checkRxSafety([]);
         return;
     }
+    if (window.ClinicalSuiteV2) window.ClinicalSuiteV2.checkRxSafety(currentRxMedicines);
 
     tbody.innerHTML = currentRxMedicines.map((m, idx) => `
         <tr style="border-bottom: 1px solid #E2E8F0;">

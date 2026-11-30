@@ -1314,6 +1314,8 @@
                 <button class="profile-tab-btn active" onclick="switchProfileTab('charting')"><i class="fas fa-tooth"></i> Charting</button>
                 <button class="profile-tab-btn" onclick="switchProfileTab('endo-rct')"><i class="fas fa-microscope"></i> Endo / RCT</button>
                 <button class="profile-tab-btn" onclick="switchProfileTab('xray-annotator')"><i class="fas fa-x-ray"></i> X-Ray / RVG</button>
+                <button class="profile-tab-btn" onclick="switchProfileTab('perio-chart')"><i class="fas fa-teeth-open"></i> Perio Chart</button>
+                <button class="profile-tab-btn" onclick="switchProfileTab('ortho-aligner')"><i class="fas fa-sliders-h"></i> Ortho / Aligner</button>
                 <button class="profile-tab-btn" onclick="switchProfileTab('prescriptions')"><i class="fas fa-prescription"></i> Digital Rx</button>
                 <button class="profile-tab-btn" onclick="switchProfileTab('treatment-plans')"><i class="fas fa-clipboard-list"></i> Treatment Plan</button>
                 <button class="profile-tab-btn" onclick="switchProfileTab('consents')"><i class="fas fa-file-signature"></i> E-Consent</button>
@@ -1458,6 +1460,8 @@
                             </h3>
                             <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">1-Click Template Adder</span>
                         </div>
+                        <!-- Smart Drug-Allergy & Contraindication Guard Banner -->
+                        <div id="rxSafetyGuardBanner" style="display: none; margin-bottom: 0.85rem;"></div>
 
                         <!-- 1-Click Dental Medicine Templates -->
                         <div style="margin-bottom: 1.25rem;">
@@ -1573,6 +1577,21 @@
                         </h4>
                         <div id="patientPrescriptionsHistoryList" style="display: flex; flex-direction: column; gap: 0.75rem;">
                             <div style="text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem;">Loading prescriptions...</div>
+                        </div>
+                    </div>
+<!-- 1-Tap Post-Op Care Instructions Sender (inside Digital Rx) -->
+                    <div class="dashboard-card" style="background: #F8FAFC; border-radius: 12px; padding: 1rem; border: 1px solid #E2E8F0; margin-top: 0.85rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+                            <h4 style="margin:0; font-size:0.92rem; font-weight:800; color:var(--secondary);"><i class="fas fa-hand-holding-medical" style="color:var(--primary);"></i> 1-Tap Post-Op Care Instructions</h4>
+                            <span style="font-size:0.72rem; color:#64748B;">Send branded recovery steps via WhatsApp or Print</span>
+                        </div>
+                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('extraction', 'whatsapp')" class="rx-pill-btn"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Extraction</button>
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('rct', 'whatsapp')" class="rx-pill-btn"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Root Canal (RCT)</button>
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('implant', 'whatsapp')" class="rx-pill-btn"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Implant</button>
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('scaling', 'whatsapp')" class="rx-pill-btn"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Scaling</button>
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('whitening', 'whatsapp')" class="rx-pill-btn"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Whitening</button>
+                            <button type="button" onclick="ClinicalSuiteV2.sendPostOpGuide('extraction', 'print')" class="rx-pill-btn" style="background:#EEF2FF; color:#4338CA;"><i class="fas fa-print"></i> Print Extraction Sheet</button>
                         </div>
                     </div>
                 </div>
@@ -1824,6 +1843,77 @@
                     </div>
                 </div>
 
+                <!-- Periodontal (Perio) 6-Point Pocket Depth & Bleeding Chart Section -->
+                <div id="profilePerioChartSection" style="display: none;">
+                    <div class="seating-card" style="background:white; border-radius:12px; padding:1rem; border:1px solid #E2E8F0; margin-bottom:1rem;">
+                        <h3 style="margin:0 0 0.75rem; color:var(--primary-dark); font-size:1.15rem;"><i class="fas fa-teeth-open"></i> Periodontal 6-Point Pocket &amp; BOP Chart</h3>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:0.5rem; margin-bottom:0.65rem;">
+                            <div><label style="font-size:0.7rem; font-weight:800;">TOOTH #</label><input type="text" id="perioToothInput" placeholder="e.g. 16" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">MB (mm)</label><input type="number" id="perioMB" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">B (mm)</label><input type="number" id="perioB" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">DB (mm)</label><input type="number" id="perioDB" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">ML (mm)</label><input type="number" id="perioML" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">L (mm)</label><input type="number" id="perioL" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">DL (mm)</label><input type="number" id="perioDL" value="2" min="0" max="15" style="width:100%; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                        </div>
+                        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+                            <label style="font-size:0.8rem; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="perioBOP"> Bleeding on Probing (BOP)</label>
+                            <select id="perioMobilitySelect" style="height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; font-size:0.8rem;">
+                                <option value="Grade 0">Mobility: Grade 0</option>
+                                <option value="Grade I">Mobility: Grade I</option>
+                                <option value="Grade II">Mobility: Grade II</option>
+                                <option value="Grade III">Mobility: Grade III</option>
+                            </select>
+                            <input type="number" id="perioRecessionInput" placeholder="Recession (mm)" style="width:130px; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; font-size:0.8rem;">
+                            <input type="text" id="perioNotesInput" placeholder="Furcation / plaque notes..." style="flex:1; min-width:160px; height:34px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; font-size:0.8rem;">
+                        </div>
+                        <button type="button" onclick="ClinicalSuiteV2.savePerioRecord()" class="btn-primary" style="width:100%; height:38px; border-radius:8px; font-weight:800;">Save Perio Reading</button>
+                    </div>
+                    <div class="dashboard-card" style="background:white; border-radius:12px; padding:1rem; border:1px solid #E2E8F0; overflow-x:auto;">
+                        <h4 style="margin:0 0 0.75rem; font-size:0.92rem; font-weight:800;">Recorded Pocket Depths (&ge;4mm Highlighted)</h4>
+                        <table style="width:100%; border-collapse:collapse; font-size:0.78rem; text-align:left;">
+                            <thead><tr style="background:#F1F5F9; color:#475569;"><th style="padding:6px 8px;">Tooth</th><th style="padding:6px 8px;">MB</th><th style="padding:6px 8px;">B</th><th style="padding:6px 8px;">DB</th><th style="padding:6px 8px;">ML</th><th style="padding:6px 8px;">L</th><th style="padding:6px 8px;">DL</th><th style="padding:6px 8px;">BOP</th><th style="padding:6px 8px;">Mobility</th></tr></thead>
+                            <tbody id="perioRecordsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orthodontic / Clear Aligner Tray & Progress Tracker Section -->
+                <div id="profileOrthoAlignerSection" style="display: none;">
+                    <div class="seating-card" style="background:white; border-radius:12px; padding:1rem; border:1px solid #E2E8F0; margin-bottom:1rem;">
+                        <h3 style="margin:0 0 0.75rem; color:var(--primary-dark); font-size:1.15rem;"><i class="fas fa-sliders-h"></i> Orthodontic &amp; Clear Aligner Progress Tracker</h3>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.6rem; margin-bottom:0.75rem;">
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:800;">CASE TYPE</label>
+                                <select id="orthoCaseTypeSelect" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; font-size:0.82rem;">
+                                    <option value="Clear Aligners">Clear Aligners</option>
+                                    <option value="Self-Ligating Braces">Self-Ligating Braces</option>
+                                    <option value="Ceramic Braces">Ceramic Braces</option>
+                                    <option value="Metal Braces">Metal Braces</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:800;">ARCH</label>
+                                <select id="orthoArchSelect" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; font-size:0.82rem;">
+                                    <option value="Both Arches (U/L)">Both Arches (U/L)</option>
+                                    <option value="Upper Arch">Upper Arch</option>
+                                    <option value="Lower Arch">Lower Arch</option>
+                                </select>
+                            </div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">CURRENT TRAY / STAGE</label><input type="number" id="orthoCurrentTrayInput" value="1" min="1" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">TOTAL TRAYS</label><input type="number" id="orthoTotalTraysInput" value="20" min="1" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">WEAR DAYS / TRAY</label><input type="number" id="orthoWearDaysInput" value="10" min="1" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.5rem; box-sizing:border-box;"></div>
+                            <div><label style="font-size:0.7rem; font-weight:800;">NEXT SWITCH DATE</label><input type="date" id="orthoSwitchDateInput" style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.4rem; box-sizing:border-box;"></div>
+                        </div>
+                        <input type="text" id="orthoNotesInput" placeholder="IPR done (e.g. 0.2mm 32-42), attachments, elastic instructions..." style="width:100%; height:36px; border:1px solid #CBD5E1; border-radius:6px; padding:0 0.6rem; font-size:0.82rem; margin-bottom:0.75rem; box-sizing:border-box;">
+                        <button type="button" onclick="ClinicalSuiteV2.saveOrthoAlignerRecord()" class="btn-primary" style="width:100%; height:38px; border-radius:8px; font-weight:800;">Save Ortho / Aligner Stage</button>
+                    </div>
+                    <div class="dashboard-card" style="background:white; border-radius:12px; padding:1rem; border:1px solid #E2E8F0;">
+                        <h4 style="margin:0 0 0.75rem; font-size:0.92rem; font-weight:800;">Active Orthodontic / Aligner Progress</h4>
+                        <div id="orthoAlignerList"></div>
+                    </div>
+                </div>
+
                 <div id="profileDiagnosisSection" style="display: none;">
                     <div class="seating-card" style="padding: 1.1rem; border-radius: 12px; margin-bottom: 1rem; border: 1px solid #E2E8F0; background: white;">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
@@ -1865,9 +1955,14 @@
                         </div>
                     </div>
                     <div class="dashboard-card">
-                        <h4 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-history" style="color: var(--primary);"></i> Transaction History
-                        </h4>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;">
+                            <h4 style="margin:0; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-history" style="color: var(--primary);"></i> Transaction History
+                            </h4>
+                            <button type="button" onclick="ClinicalSuiteV2.generateConsolidatedTaxReceipt()" class="btn-primary" style="background:#4338CA; height:34px; padding:0 0.85rem; font-size:0.78rem; font-weight:800; border-radius:8px;">
+                                <i class="fas fa-file-invoice"></i> Insurance / Tax Claim Receipt
+                            </button>
+                        </div>
                         <div id="paymentLog" class="payment-section"></div>
                     </div>
                 </div>
@@ -2619,6 +2714,7 @@
     <script src="script.js?v=47.5"></script>
     <script src="premium-features.js?v=47.5"></script>
     <script src="clinical-suite-pro.js?v=47.8"></script>
+    <script src="clinical-suite-v2.js?v=47.9"></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {

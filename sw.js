@@ -4,7 +4,7 @@
  * Features: Instant auto-update, Network-First strategy for deployments, Cache-First for static CDNs, offline fallback.
  */
 
-const CACHE_NAME = 'dental-clinic-v47.8.2';
+const CACHE_NAME = 'dental-clinic-v47.9.0';
 
 const ASSETS = [
     './',
@@ -14,6 +14,7 @@ const ASSETS = [
     'script.js',
     'activityTracker.js',
     'clinical-suite-pro.js',
+    'clinical-suite-v2.js',
     'emailTemplates.js',
     'premium-features.js',
     'translations.js',

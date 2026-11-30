@@ -2714,6 +2714,12 @@ class DatabaseAPI {
     saveDoctorPayoutRule(rule) { return this._saveTenantRecord('doctor_payout_rules', 'doc_payout', rule, '', 50); }
     getDoctorPayoutRules() { return this._getTenantRecords('doctor_payout_rules', 'doc_payout', '', 50); }
     deleteDoctorPayoutRule(id) { return this._deleteTenantRecord('doctor_payout_rules', 'doc_payout', id, ''); }
+
+    savePerioRecord(record) { return this._saveTenantRecord('perio_records', 'perio_rec', record, record.patientMobile); }
+    getPerioRecords(mobile) { return this._getTenantRecords('perio_records', 'perio_rec', mobile); }
+
+    saveOrthoAlignerRecord(record) { return this._saveTenantRecord('ortho_aligner_records', 'ortho_rec', record, record.patientMobile); }
+    getOrthoAlignerRecords(mobile) { return this._getTenantRecords('ortho_aligner_records', 'ortho_rec', mobile); }
 }
 
 // Export singleton instance
