@@ -316,7 +316,59 @@ async function openPatientProfile(patient) {
     }
 }
 
+const PROFILE_TAB_DOMAIN_MAP = {
+    'charting': 'clinical',
+    'diagnoses': 'clinical',
+    'xray-annotator': 'clinical',
+    'before-after': 'clinical',
+    'endo-rct': 'specialty',
+    'perio-chart': 'specialty',
+    'ortho-aligner': 'specialty',
+    'treatment-plans': 'rx-tx',
+    'prescriptions': 'rx-tx',
+    'consents': 'rx-tx',
+    'timeline': 'visits-lab',
+    'next-seating': 'visits-lab',
+    'dental-lab': 'visits-lab',
+    'recalls': 'visits-lab',
+    'finances': 'billing',
+    'instant-pay': 'billing',
+    'membership': 'billing'
+};
+
+const DOMAIN_DEFAULT_TAB = {
+    'clinical': 'charting',
+    'specialty': 'endo-rct',
+    'rx-tx': 'treatment-plans',
+    'visits-lab': 'timeline',
+    'billing': 'finances'
+};
+
+function syncClinicalDomainUI(activeDomain) {
+    document.querySelectorAll('.clinical-domain-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-domain') === activeDomain);
+    });
+    document.querySelectorAll('#clinicalTabsContainer .profile-tab-btn').forEach(btn => {
+        const btnDomain = btn.getAttribute('data-domain');
+        if (btnDomain) {
+            btn.style.display = (btnDomain === activeDomain) ? 'inline-flex' : 'none';
+        }
+    });
+    if (typeof updateClinicalTabsScrollControls === 'function') {
+        setTimeout(updateClinicalTabsScrollControls, 30);
+    }
+}
+
+function switchClinicalDomain(domain) {
+    const targetDomain = domain || 'clinical';
+    syncClinicalDomainUI(targetDomain);
+    const defaultTab = DOMAIN_DEFAULT_TAB[targetDomain] || 'charting';
+    switchProfileTab(defaultTab);
+}
+
 function switchProfileTab(tab) {
+    const mappedDomain = PROFILE_TAB_DOMAIN_MAP[tab] || 'clinical';
+    syncClinicalDomainUI(mappedDomain);
     const timeline = document.getElementById('profileTimelineSection');
     const diagnoses = document.getElementById('profileDiagnosisSection');
     const finances = document.getElementById('profileFinanceSection');

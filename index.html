@@ -545,16 +545,19 @@
                             <option value="default">Default Clinic</option>
                         </select>
                     </h2>
-                    <div style="display:flex; gap:0.5rem; flex-wrap: wrap; align-items: center;">
-                        <button onclick="showDashboardTab('patients')" class="btn-primary" style="height: 38px; padding: 0 1rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px;" title="Patient Database"><i class="fas fa-users"></i> Patients</button>
-                        <button onclick="showDashboardTab('schedule')" class="btn-primary" style="background: #0284C7; height: 38px; padding: 0 1rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px;" title="Appointment Calendar"><i class="fas fa-calendar-alt"></i> Schedule</button>
-                        <button id="activityLogsTabBtn" onclick="showDashboardTab('activity-logs')" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; display: none;" title="Activity &amp; Dwell Time Logs"><i class="fas fa-clipboard-list"></i> Activity Logs</button>
-                        <button id="clinicOpsTabBtn" onclick="showDashboardTab('clinic-ops')" class="btn-primary" style="background: #0F766E; height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px;" title="Sterilization, Stock &amp; Doctor Payouts"><i class="fas fa-clinic-medical"></i> Clinic Ops</button>
-                        <button onclick="showDashboardTab('qr')" class="btn-primary" style="background: var(--accent); height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px;" title="Get Booking QR"><i class="fas fa-qrcode"></i> QR</button>
-                        <button id="settingsBtn" onclick="showDashboardTab('settings')" class="btn-primary" style="background: var(--primary-dark); height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; display: none;" title="Settings"><i class="fas fa-sliders-h"></i> Settings</button>
-                        <button id="securityLogsBtn" onclick="openSecurityLogsModal()" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; display: none;" title="Logs"><i class="fas fa-shield-alt"></i> Logs</button>
-                        <button id="manageClinicsBtn" onclick="showDashboardTab('superadmin')" class="btn-primary" style="background: #8B5CF6; height: 38px; padding: 0 0.85rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; display: none;" title="Super Admin"><i class="fas fa-building"></i> Super Admin</button>
-                        <button onclick="logout()" class="btn-primary" style="background: #EF4444; color: #FFFFFF; height: 38px; padding: 0 1rem; font-size: 0.85rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer;" title="Logout Session"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                    <div style="display:flex; gap:0.45rem; flex-wrap: wrap; align-items: center;">
+                        <!-- Daily Clinical Workflow -->
+                        <button onclick="showDashboardTab('patients')" class="btn-primary" style="height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Patient Database"><i class="fas fa-users"></i> Patients</button>
+                        <button onclick="showDashboardTab('schedule')" class="btn-primary" style="background: #0284C7; height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Appointment Calendar"><i class="fas fa-calendar-alt"></i> Schedule</button>
+                        <button id="clinicOpsTabBtn" onclick="showDashboardTab('clinic-ops')" class="btn-primary" style="background: #0F766E; height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Sterilization, Stock &amp; Doctor Payouts"><i class="fas fa-clinic-medical"></i> Clinic Ops</button>
+                        <span class="dash-toolbar-divider"></span>
+                        <!-- Practice Setup & Admin -->
+                        <button onclick="showDashboardTab('qr')" class="btn-primary" style="background: var(--accent); height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Get Booking QR"><i class="fas fa-qrcode"></i> Booking QR</button>
+                        <button id="settingsBtn" onclick="showDashboardTab('settings')" class="btn-primary" style="background: var(--primary-dark); height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Clinic Settings"><i class="fas fa-sliders-h"></i> Settings</button>
+                        <button id="activityLogsTabBtn" onclick="showDashboardTab('activity-logs')" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Activity &amp; Dwell Time Logs"><i class="fas fa-clipboard-list"></i> Activity Logs</button>
+                        <button id="securityLogsBtn" onclick="openSecurityLogsModal()" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Logs"><i class="fas fa-shield-alt"></i> Logs</button>
+                        <button id="manageClinicsBtn" onclick="showDashboardTab('superadmin')" class="btn-primary" style="background: #8B5CF6; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Super Admin"><i class="fas fa-building"></i> Super Admin</button>
+                        <button onclick="logout()" class="btn-primary" style="background: #EF4444; color: #FFFFFF; height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer;" title="Logout Session"><i class="fas fa-sign-out-alt"></i> Logout</button>
                     </div>
                 </div>
 
@@ -1291,6 +1294,10 @@
                         <button type="button" onclick="switchProfileTab('instant-pay')" class="btn-payment modern-pill-payment" title="Collect Instant Payment" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #F59E0B; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 6px rgba(245,158,11,0.25);">
                             <i class="fas fa-rupee-sign"></i> <span>Pay</span>
                         </button>
+
+                        <button type="button" onclick="closeProfileModal()" title="Back to Patients List" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-arrow-left"></i> <span>Patients</span>
+                        </button>
                     </div>
                 </div>
 
@@ -1305,30 +1312,58 @@
                     </button>
                 </div>
             </div>
-            <!-- Clinical Navigation Bar with Smooth Scroll Controls (SimilimumPro Reference) -->
+            <!-- International EMR 5-Domain Clinical Navigation Bar -->
+            <div class="clinical-domain-bar" id="clinicalDomainBar">
+                <button type="button" class="clinical-domain-btn active" data-domain="clinical" onclick="switchClinicalDomain('clinical')">
+                    <i class="fas fa-tooth"></i> Clinical &amp; Diagnosis
+                </button>
+                <button type="button" class="clinical-domain-btn" data-domain="specialty" onclick="switchClinicalDomain('specialty')">
+                    <i class="fas fa-microscope"></i> Specialty Care
+                </button>
+                <button type="button" class="clinical-domain-btn" data-domain="rx-tx" onclick="switchClinicalDomain('rx-tx')">
+                    <i class="fas fa-prescription"></i> Rx &amp; Treatment
+                </button>
+                <button type="button" class="clinical-domain-btn" data-domain="visits-lab" onclick="switchClinicalDomain('visits-lab')">
+                    <i class="fas fa-calendar-check"></i> Visits, Lab &amp; CRM
+                </button>
+                <button type="button" class="clinical-domain-btn" data-domain="billing" onclick="switchClinicalDomain('billing')">
+                    <i class="fas fa-rupee-sign"></i> Billing &amp; VIP
+                </button>
+            </div>
+
+            <!-- Contextual Sub-Tab Strip (Filtered by Active Clinical Domain) -->
             <div class="tab-nav-wrapper" id="clinicalTabNavWrapper">
                 <button type="button" class="tab-scroll-arrow tab-scroll-left" id="clinicalTabScrollLeft" onclick="scrollClinicalTabs(-1)" aria-label="Scroll Tabs Left" title="Scroll Left" style="display: none;">
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="tab-container" id="clinicalTabsContainer" onscroll="updateClinicalTabsScrollControls()">
-                <button class="profile-tab-btn active" onclick="switchProfileTab('charting')"><i class="fas fa-tooth"></i> Charting</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('endo-rct')"><i class="fas fa-microscope"></i> Endo / RCT</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('xray-annotator')"><i class="fas fa-x-ray"></i> X-Ray / RVG</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('perio-chart')"><i class="fas fa-teeth-open"></i> Perio Chart</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('ortho-aligner')"><i class="fas fa-sliders-h"></i> Ortho / Aligner</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('prescriptions')"><i class="fas fa-prescription"></i> Digital Rx</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('treatment-plans')"><i class="fas fa-clipboard-list"></i> Treatment Plan</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('consents')"><i class="fas fa-file-signature"></i> E-Consent</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('before-after')"><i class="fas fa-camera"></i> Before/After</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('instant-pay')"><i class="fas fa-qrcode"></i> Instant Pay</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('membership')"><i class="fas fa-crown"></i> VIP Club</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('recalls')"><i class="fas fa-bell"></i> Recall CRM</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('dental-lab')"><i class="fas fa-flask"></i> Dental Lab</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('timeline')"><i class="fas fa-history"></i> History</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('next-seating')"><i class="fas fa-calendar-check"></i> Next Sitting</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('diagnoses')"><i class="fas fa-stethoscope"></i> Diagnosis</button>
-                <button class="profile-tab-btn" onclick="switchProfileTab('finances')"><i class="fas fa-rupee-sign"></i> Ledger</button>
-            </div>
+                    <!-- Domain 1: Clinical & Diagnosis -->
+                    <button class="profile-tab-btn active" data-domain="clinical" data-tab="charting" onclick="switchProfileTab('charting')"><i class="fas fa-tooth"></i> Charting</button>
+                    <button class="profile-tab-btn" data-domain="clinical" data-tab="diagnoses" onclick="switchProfileTab('diagnoses')"><i class="fas fa-stethoscope"></i> Diagnosis</button>
+                    <button class="profile-tab-btn" data-domain="clinical" data-tab="xray-annotator" onclick="switchProfileTab('xray-annotator')"><i class="fas fa-x-ray"></i> X-Ray / RVG</button>
+                    <button class="profile-tab-btn" data-domain="clinical" data-tab="before-after" onclick="switchProfileTab('before-after')"><i class="fas fa-camera"></i> Before/After</button>
+
+                    <!-- Domain 2: Specialty Care -->
+                    <button class="profile-tab-btn" data-domain="specialty" data-tab="endo-rct" onclick="switchProfileTab('endo-rct')" style="display: none;"><i class="fas fa-microscope"></i> Endo / RCT</button>
+                    <button class="profile-tab-btn" data-domain="specialty" data-tab="perio-chart" onclick="switchProfileTab('perio-chart')" style="display: none;"><i class="fas fa-teeth-open"></i> Perio Chart</button>
+                    <button class="profile-tab-btn" data-domain="specialty" data-tab="ortho-aligner" onclick="switchProfileTab('ortho-aligner')" style="display: none;"><i class="fas fa-sliders-h"></i> Ortho / Aligner</button>
+
+                    <!-- Domain 3: Rx & Treatment -->
+                    <button class="profile-tab-btn" data-domain="rx-tx" data-tab="treatment-plans" onclick="switchProfileTab('treatment-plans')" style="display: none;"><i class="fas fa-clipboard-list"></i> Treatment Plan</button>
+                    <button class="profile-tab-btn" data-domain="rx-tx" data-tab="prescriptions" onclick="switchProfileTab('prescriptions')" style="display: none;"><i class="fas fa-prescription"></i> Digital Rx</button>
+                    <button class="profile-tab-btn" data-domain="rx-tx" data-tab="consents" onclick="switchProfileTab('consents')" style="display: none;"><i class="fas fa-file-signature"></i> E-Consent</button>
+
+                    <!-- Domain 4: Visits, Lab & CRM -->
+                    <button class="profile-tab-btn" data-domain="visits-lab" data-tab="timeline" onclick="switchProfileTab('timeline')" style="display: none;"><i class="fas fa-history"></i> History</button>
+                    <button class="profile-tab-btn" data-domain="visits-lab" data-tab="next-seating" onclick="switchProfileTab('next-seating')" style="display: none;"><i class="fas fa-calendar-check"></i> Next Sitting</button>
+                    <button class="profile-tab-btn" data-domain="visits-lab" data-tab="dental-lab" onclick="switchProfileTab('dental-lab')" style="display: none;"><i class="fas fa-flask"></i> Dental Lab</button>
+                    <button class="profile-tab-btn" data-domain="visits-lab" data-tab="recalls" onclick="switchProfileTab('recalls')" style="display: none;"><i class="fas fa-bell"></i> Recall CRM</button>
+
+                    <!-- Domain 5: Billing & VIP -->
+                    <button class="profile-tab-btn" data-domain="billing" data-tab="finances" onclick="switchProfileTab('finances')" style="display: none;"><i class="fas fa-rupee-sign"></i> Ledger</button>
+                    <button class="profile-tab-btn" data-domain="billing" data-tab="instant-pay" onclick="switchProfileTab('instant-pay')" style="display: none;"><i class="fas fa-qrcode"></i> Instant Pay</button>
+                    <button class="profile-tab-btn" data-domain="billing" data-tab="membership" onclick="switchProfileTab('membership')" style="display: none;"><i class="fas fa-crown"></i> VIP Club</button>
+                </div>
                 <div class="tab-scroll-right-group" id="clinicalTabScrollRightGroup">
                     <button type="button" class="tab-scroll-pill" id="clinicalTabScrollPill" onclick="scrollClinicalTabs(1)" title="Scroll to see more clinical tabs">
                         <span>Scroll</span> <i class="fas fa-arrow-right"></i>

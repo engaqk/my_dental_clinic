@@ -3706,3 +3706,90 @@ body.modal-open .mobile-bottom-nav,
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
 }
+
+
+/* ==========================================================================
+   INTERNATIONAL EMR STANDARD: FULL-WORKSPACE PATIENT VIEW & 5-DOMAIN NAV
+   ========================================================================== */
+#patientProfileModal .modal-content.profile-modal {
+  width: 96vw;
+  max-width: 1320px;
+  height: 94vh;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+}
+
+#patientProfileModal .profile-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.clinical-domain-bar {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  background: #F1F5F9;
+  border-bottom: 1px solid #E2E8F0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.clinical-domain-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.clinical-domain-btn {
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.clinical-domain-btn:hover {
+  border-color: var(--primary, #0D9488);
+  color: var(--primary, #0D9488);
+}
+
+.clinical-domain-btn.active {
+  background: var(--primary, #0D9488);
+  border-color: var(--primary, #0D9488);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);
+}
+
+#clinicalTabNavWrapper {
+  background: #FFFFFF;
+  border-bottom: 1.5px solid #E2E8F0;
+  padding: 0.4rem 0.9rem;
+}
+
+.dash-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: #CBD5E1;
+  margin: 0 2px;
+}
+
+@media (max-width: 768px) {
+  #patientProfileModal .modal-content.profile-modal {
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  .dash-toolbar-divider {
+    display: none;
+  }
+}
