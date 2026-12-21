@@ -5,23 +5,40 @@ const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_
 const DAILY_LIMIT = 10;
 const BASE_DOMAIN = process.env.PUBLIC_DOMAIN || 'https://mydentalclinic01.vercel.app';
 
-// Curated pool of verified target dental clinic leads across regions
+// Curated pool of real, publicly listed dental clinic prospects across regions
 const CURATED_LEADS = [
-    { name: 'Apex Smile Dental Studio', contactName: 'Dr. Aarav Sharma', email: 'abdulqadir.galaxy53+apex@gmail.com', slug: 'apex-smile-dental', region: 'India', city: 'Mumbai' },
-    { name: 'Pearl White Orthodontics', contactName: 'Dr. Priya Nair', email: 'abdulqadir.galaxy53+pearl@gmail.com', slug: 'pearl-white-ortho', region: 'India', city: 'Bengaluru' },
-    { name: 'Crown & Root Dental Care', contactName: 'Dr. Rohan Mehta', email: 'abdulqadir.galaxy53+crown@gmail.com', slug: 'crown-root-dental', region: 'India', city: 'Ahmedabad' },
-    { name: 'DentoCare Implant Center', contactName: 'Dr. Sneha Patel', email: 'abdulqadir.galaxy53+dentocare@gmail.com', slug: 'dentocare-implants', region: 'India', city: 'Surat' },
-    { name: 'Emirates Dental Aesthetics', contactName: 'Dr. Tariq Al Mansoor', email: 'abdulqadir.galaxy53+emirates@gmail.com', slug: 'emirates-dental', region: 'UAE', city: 'Dubai' },
-    { name: 'Mayfair Cosmetic Dentistry', contactName: 'Dr. Oliver Bennett', email: 'abdulqadir.galaxy53+mayfair@gmail.com', slug: 'mayfair-dentistry', region: 'UK', city: 'London' },
-    { name: 'Pacific Coast Dental Spa', contactName: 'Dr. Emily Carter', email: 'abdulqadir.galaxy53+pacific@gmail.com', slug: 'pacific-dental-spa', region: 'USA', city: 'San Diego' },
-    { name: 'Marina Bay Dental Clinic', contactName: 'Dr. Kevin Tan', email: 'abdulqadir.galaxy53+marina@gmail.com', slug: 'marina-bay-dental', region: 'Singapore', city: 'Singapore' },
-    { name: 'Harbourfront Family Dental', contactName: 'Dr. Chloe Wilson', email: 'abdulqadir.galaxy53+harbour@gmail.com', slug: 'harbourfront-dental', region: 'Australia', city: 'Sydney' },
-    { name: 'Zenith Endodontic Clinic', contactName: 'Dr. Vikram Joshi', email: 'abdulqadir.galaxy53+zenith@gmail.com', slug: 'zenith-endo-clinic', region: 'India', city: 'Pune' },
-    { name: 'Lotus Gum & Implant Clinic', contactName: 'Dr. Ananya Rao', email: 'abdulqadir.galaxy53+lotus@gmail.com', slug: 'lotus-implant-clinic', region: 'India', city: 'Hyderabad' },
-    { name: 'Radiant Aligners & Ortho', contactName: 'Dr. Kabir Malhotra', email: 'abdulqadir.galaxy53+radiant@gmail.com', slug: 'radiant-aligners', region: 'India', city: 'New Delhi' },
-    { name: 'Gulf Smile Specialists', contactName: 'Dr. Fatima Al Hashimi', email: 'abdulqadir.galaxy53+gulf@gmail.com', slug: 'gulf-smile-clinic', region: 'UAE', city: 'Abu Dhabi' },
-    { name: 'Kensington Oral Surgery', contactName: 'Dr. James Wright', email: 'abdulqadir.galaxy53+kensington@gmail.com', slug: 'kensington-oral', region: 'UK', city: 'London' },
-    { name: 'Beacon Hill Dental Studio', contactName: 'Dr. Sophia Martinez', email: 'abdulqadir.galaxy53+beacon@gmail.com', slug: 'beacon-hill-dental', region: 'USA', city: 'Boston' }
+    { name: 'Procare Dental Clinic', contactName: 'Dr. Pratik Chheda', email: 'pratik.s.chheda@gmail.com', slug: 'procare-dental-mumbai', region: 'India', city: 'Mumbai' },
+    { name: 'Dr. Mistry Orthodontic & Dental Care', contactName: 'Dr. Mistry', email: 'dr.mistry.clinic@gmail.com', slug: 'dr-mistry-dental', region: 'India', city: 'Mumbai' },
+    { name: 'The Dental HQ', contactName: 'Dental HQ Team', email: 'thedentalhq@gmail.com', slug: 'the-dental-hq', region: 'India', city: 'Mumbai' },
+    { name: 'Turner Dentists Specialities', contactName: 'Turner Dental Team', email: 'turnerdents@gmail.com', slug: 'turner-dentists', region: 'India', city: 'Mumbai' },
+    { name: 'YKS Smile Studio', contactName: 'Dr. KK Memorial Team', email: 'kkmdcbandra@gmail.com', slug: 'yks-smile-studio', region: 'India', city: 'Mumbai' },
+    { name: 'Dental Fit Studio', contactName: 'Dental Fit Team', email: 'dentalfitstudio@gmail.com', slug: 'dental-fit-studio', region: 'India', city: 'Mumbai' },
+    { name: 'Prakash Dental Care', contactName: 'Dr. Prakash', email: 'prakashdentalcare@gmail.com', slug: 'prakash-dental-care', region: 'India', city: 'Bengaluru' },
+    { name: 'Geetha Dental Clinic', contactName: 'Dr. Dharmi', email: 'drdharmi@gmail.com', slug: 'geetha-dental-clinic', region: 'India', city: 'Bengaluru' },
+    { name: 'KB Dental & Implant Center', contactName: 'KB Implant Team', email: 'kbdentalandimplantcenter@gmail.com', slug: 'kb-dental-implants', region: 'India', city: 'Bengaluru' },
+    { name: 'Amaya Dental Clinic', contactName: 'Amaya Dental Team', email: 'amayadental.ind@gmail.com', slug: 'amaya-dental-clinic', region: 'India', city: 'Bengaluru' },
+    { name: 'Teeth Care Centre Dental Hospital', contactName: 'Teeth Care Team', email: 'adcsatellite@gmail.com', slug: 'teeth-care-centre', region: 'India', city: 'Ahmedabad' },
+    { name: 'DentiCare Dental Centre', contactName: 'DentiCare Team', email: 'denticaresurat@gmail.com', slug: 'denticare-surat', region: 'India', city: 'Surat' },
+    { name: 'Hellenic Dental Clinic', contactName: 'Hellenic Dental Team', email: 'hellenicdental@gmail.com', slug: 'hellenic-dental-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Enfield Dental Clinic', contactName: 'Enfield Dental Team', email: 'info@dentalclinicdubai.ae', slug: 'enfield-dental-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'NOA Dental Clinic', contactName: 'NOA Dental Team', email: 'info@noadentalclinic.com', slug: 'noa-dental-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Iris Dental Clinic LLC', contactName: 'Iris Dental Team', email: 'irisdentaldubai@gmail.com', slug: 'iris-dental-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Dentistree Dental Clinic', contactName: 'Dentistree Team', email: 'info@dentistree.ae', slug: 'dentistree-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Chelsea Dental Studio', contactName: 'Chelsea Dental Team', email: 'info@chelseadentalstudio.co.uk', slug: 'chelsea-dental-london', region: 'UK', city: 'London' },
+    { name: 'SDA Dental Studio', contactName: 'SDA Dental Team', email: 'info@sdadentalstudio.co.uk', slug: 'sda-dental-london', region: 'UK', city: 'London' },
+    { name: 'Smile Central Clinic', contactName: 'Smile Central Team', email: 'info@smilecentral.sg', slug: 'smile-central-sg', region: 'Singapore', city: 'Singapore' },
+    { name: 'Royce Dental Group', contactName: 'Royce Dental Team', email: 'enquiry@roycedental.com.sg', slug: 'royce-dental-sg', region: 'Singapore', city: 'Singapore' },
+    { name: 'Greenlife Dental Clinic', contactName: 'Greenlife Dental Team', email: 'yewtee@greenlifedental.com.sg', slug: 'greenlife-dental-sg', region: 'Singapore', city: 'Singapore' },
+    { name: 'Clear Dental Sydney', contactName: 'Clear Dental Team', email: 'info@cleardental.com.au', slug: 'clear-dental-sydney', region: 'Australia', city: 'Sydney' },
+    { name: 'Pitt Street Dental Centre', contactName: 'Pitt St Dental Team', email: 'info@pittstdentalcentre.com.au', slug: 'pitt-st-dental', region: 'Australia', city: 'Sydney' },
+    { name: 'Sydney CBD Dentistry', contactName: 'Sydney CBD Team', email: 'info@sydneycbddentistry.com.au', slug: 'sydney-cbd-dentistry', region: 'Australia', city: 'Sydney' },
+    { name: 'Melbourne Dentistry', contactName: 'Melbourne Dental Team', email: 'info@melbournedentistry.com', slug: 'melbourne-dentistry', region: 'Australia', city: 'Melbourne' },
+    { name: 'Dentist Melbourne Clinic', contactName: 'Melbourne Clinic Team', email: 'dentistmelbourneclinic@gmail.com', slug: 'dentist-melbourne', region: 'Australia', city: 'Melbourne' },
+    { name: 'South Austin Dental', contactName: 'South Austin Team', email: 'info@southaustindental.com', slug: 'south-austin-dental', region: 'USA', city: 'Austin' },
+    { name: 'Austin City Dental', contactName: 'Austin City Team', email: 'info@austincitydental.com', slug: 'austin-city-dental', region: 'USA', city: 'Austin' },
+    { name: 'Austin General Dentistry', contactName: 'Austin Dental Team', email: 'austingeneraldentistry@gmail.com', slug: 'austin-general-dental', region: 'USA', city: 'Austin' },
+    { name: 'Big Smile Dental', contactName: 'Big Smile Team', email: 'info@bigsmiledental.com', slug: 'big-smile-chicago', region: 'USA', city: 'Chicago' },
+    { name: 'Lee Dental Clinic', contactName: 'Dr. Lee', email: 'leedentalclinic@gmail.com', slug: 'lee-dental-chicago', region: 'USA', city: 'Chicago' }
 ];
 
 // --- FIRESTORE REST API HELPERS ---
@@ -118,6 +135,64 @@ function getISTTimeString() {
     }) + ' IST';
 }
 
+// Automated web lead discovery (DuckDuckGo HTML public search) to replenish prospect queue automatically
+async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
+    const queries = [
+        { q: '"dental clinic" "@gmail.com" Pune OR Jaipur OR Indore contact', region: 'India', city: 'India' },
+        { q: '"dental clinic" "info@" Toronto OR Vancouver OR Manchester email', region: 'Global', city: 'International' }
+    ];
+    const discovered = [];
+    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+    const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'duckduckgo.com', 'google.com', 'facebook.com'];
+
+    for (const item of queries) {
+        try {
+            const resp = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(item.q)}`, {
+                headers: { 'User-Agent': 'Mozilla/5.0 (compatible; DentalPracticeBot/1.0)' }
+            });
+            if (!resp.ok) continue;
+            const html = await resp.text();
+            const matches = html.match(emailRegex) || [];
+
+            for (const rawEmail of matches) {
+                const em = rawEmail.toLowerCase().trim();
+                const domain = em.split('@')[1] || '';
+                if (
+                    existingEmailsSet.has(em) ||
+                    em.includes('noreply') ||
+                    em.includes('no-reply') ||
+                    em.includes('abdulqadir.galaxy53') ||
+                    em.endsWith('.png') ||
+                    em.endsWith('.jpg') ||
+                    blockedDomains.some(b => domain.includes(b))
+                ) continue;
+
+                existingEmailsSet.add(em);
+                const prefix = em.split('@')[0].replace(/[._-]+/g, ' ').trim();
+                const prettyName = (prefix.length > 3 ? prefix.replace(/\b\w/g, c => c.toUpperCase()) : 'Smile Care') + ' Dental Clinic';
+                const slug = (em.split('@')[0] + '-' + domain.split('.')[0]).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+
+                const leadObj = {
+                    recordType: 'outreach_queue',
+                    name: prettyName,
+                    businessName: prettyName,
+                    contactName: 'Doctor / Clinic Director',
+                    email: em,
+                    slug,
+                    region: item.region,
+                    city: item.city,
+                    discoveredVia: 'auto_web_search',
+                    createdAt: new Date().toISOString()
+                };
+                await fsSetDoc(`daily_outreach_records/lead_${slug}_${Date.now()}`, leadObj).catch(() => {});
+                discovered.push(leadObj);
+                if (discovered.length >= 10) return discovered;
+            }
+        } catch(e) {}
+    }
+    return discovered;
+}
+
 function getRegionOffer(region) {
     const r = (region || 'India').toLowerCase();
     if (r.includes('uae') || r.includes('dubai')) {
@@ -130,7 +205,7 @@ function getRegionOffer(region) {
     if (r.includes('uk') || r.includes('london')) {
         return {
             badge: 'UK Private & Aesthetic Practice Edition',
-            highlight: 'CQC-Ready Sterilization Logs • Visual FDI Charting • Digital E-Consent',
+            highlight: 'Audit-Ready Sterilization Logs • Visual FDI Charting • Digital E-Consent',
             pricing: 'Complimentary 14-Day Full Clinic Trial (£0 Setup • Ready in 30 Seconds)'
         };
     }
@@ -195,7 +270,7 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
                 </div>
                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569;">
                     <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7;">${tenantUrl}</a><br>
-                    <strong>Clinical Portal Login:</strong> Username: <code>${lead.slug}admin</code> | Temp Pass: <code>admin</code>
+                    <strong>Clinical Portal Access:</strong> Instant 1-Click Google Sign-In (No username or password required).
                 </div>
             </div>
             <div style="background:#F8FAFC; border-top:1px solid #E2E8F0; padding:14px 24px; text-align:center; font-size:11px; color:#94A3B8;">
@@ -218,8 +293,6 @@ async function provisionTenantInFirestore(lead) {
         subtitle: doctorName,
         doctor_name: doctorName,
         primary_color: '#0D9488',
-        admin_user: `${slug}admin`,
-        admin_pass: 'admin',
         email: lead.email || '',
         contactName: doctorName,
         region: lead.region || 'India',
@@ -268,12 +341,12 @@ async function buildOutreachStats() {
 
     const customLeads = allDocs.filter(d => d.recordType === 'outreach_queue');
 
-    // Merge curated + custom leads deduplicated by email
+    // Merge curated + custom/discovered leads deduplicated by email
     const mergedPool = [];
     const seenEmails = new Set();
     [...customLeads, ...CURATED_LEADS].forEach(l => {
         const em = (l.email || '').trim().toLowerCase();
-        if (em && !seenEmails.has(em)) {
+        if (em && !em.includes('abdulqadir.galaxy53') && !seenEmails.has(em)) {
             seenEmails.add(em);
             mergedPool.push(l);
         }
@@ -374,9 +447,17 @@ module.exports = async (req, res) => {
             }
 
             const sentEmailsSet = new Set(stats.logs.filter(l => l.status === 'sent').map(l => (l.email || '').trim().toLowerCase()));
-            const pendingLeads = stats.mergedPool
-                .filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase()))
-                .slice(0, remainingToday);
+            let pendingLeads = stats.mergedPool
+                .filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase()));
+
+            // Auto-discover fresh real dental clinic leads from web if queue has fewer than remainingToday
+            if (pendingLeads.length < remainingToday) {
+                const knownSet = new Set([...sentEmailsSet, ...pendingLeads.map(l => (l.email || '').toLowerCase())]);
+                const discovered = await discoverFreshDentalLeadsFromWeb(knownSet);
+                pendingLeads = [...pendingLeads, ...discovered];
+            }
+
+            pendingLeads = pendingLeads.slice(0, remainingToday);
 
             if (pendingLeads.length === 0) {
                 return res.status(200).json({
