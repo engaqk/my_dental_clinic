@@ -512,6 +512,9 @@
                             <button type="button" id="btnBulkDeleteEmailTenants" onclick="bulkDeleteEmailTenants()" disabled style="background: #DC2626; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; opacity: 0.5;">
                                 <i class="fas fa-trash-alt"></i> Delete Selected
                             </button>
+                            <button type="button" id="btnDeleteAllEmailTenants" onclick="deleteAllEmailTenants()" style="background: #7F1D1D; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer;">
+                                <i class="fas fa-trash"></i> Delete All Email Tenants
+                            </button>
                             <button type="button" onclick="loadAllTenants()" class="btn-portal-back" style="font-size: 0.78rem; padding: 0.4rem 0.75rem; cursor: pointer;">
                                 <i class="fas fa-sync-alt"></i> Refresh
                             </button>
@@ -2317,6 +2320,36 @@
                 await loadAllTenants();
             } catch (err) {
                 alert('Bulk delete error: ' + err.message);
+            }
+        }
+
+        async function deleteAllEmailTenants() {
+            const list = window.emailMarketingTenantsList || [];
+            if (list.length === 0) {
+                alert('No email-marketing tenants to delete.');
+                return;
+            }
+            if (!confirm(`WARNING: Permanently delete ALL ${list.length} email-marketing auto-provisioned tenant(s) from Firestore and disable all their URLs?`)) return;
+
+            const btn = document.getElementById('btnDeleteAllEmailTenants');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting All...'; }
+            try {
+                if (window.dbAPI && window.dbAPI.db) {
+                    for (const t of list) {
+                        const slug = t.id;
+                        await Promise.all([
+                            window.dbAPI.db.collection('tenants').doc(slug).delete().catch(() => {}),
+                            window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('clinic').delete().catch(() => {}),
+                            window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {})
+                        ]);
+                    }
+                }
+                alert(`Deleted all ${list.length} email-marketing tenant(s) successfully.`);
+                await loadAllTenants();
+            } catch (err) {
+                alert('Delete all error: ' + err.message);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-trash"></i> Delete All Email Tenants'; }
             }
         }
 

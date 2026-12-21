@@ -3492,22 +3492,38 @@ async function loadTenantsList() {
             }
         }
 
-        // Render HTML
-        let html = '';
-        tenants.forEach(t => {
+        const adminTenants = tenants.filter(t => t.source !== 'daily_outreach_auto_provisioned');
+        const emailTenants = tenants.filter(t => t.source === 'daily_outreach_auto_provisioned');
+        window.__adminEmailTenants = emailTenants;
+
+        const renderRow = (t, isEmail) => {
             const tenantPath = t.id === 'default' ? '/' : `/${t.id}`;
-            const visitUrl = (window.location.protocol === 'file:') ? `index.html?c=${t.id}` : (t.id === 'default' ? '/' : `/${t.id}`);
-            html += `<div style="padding: 1rem; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 0.5rem;">
+            const visitUrl = (window.location.protocol === 'file:') ? `index.html?c=${t.id}` : tenantPath;
+            return `<div style="padding: 0.85rem 1rem; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
                     <strong style="color: #0F172A; font-size: 0.95rem;">${t.name || t.id}</strong>
-                    <div style="font-size:0.8rem; color:#64748B;">Slug: <code>${t.id}</code> &bull; Path: <code>${tenantPath}</code></div>
+                    ${isEmail ? '<span style="margin-left:6px; background:#EDE9FE; color:#6D28D9; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:99px;">Email Outreach</span>' : ''}
+                    <div style="font-size:0.8rem; color:#64748B;">Slug: <code>${t.id}</code> &bull; Path: <code>${tenantPath}</code>${t.email ? ' &bull; ' + t.email : ''}</div>
                 </div>
-                <div style="display:flex; gap:0.5rem;">
+                <div style="display:flex; gap:0.45rem; align-items:center;">
                     <a href="${visitUrl}" target="_blank" class="btn-primary" style="padding:0.35rem 0.75rem; font-size:0.8rem;">Open Clinic</a>
                     <a href="index.html?c=${t.id}" target="_blank" class="btn-primary" style="padding:0.35rem 0.75rem; font-size:0.8rem; background: #64748B;">Direct ?c=</a>
+                    ${isEmail ? `<button type="button" onclick="deleteSingleEmailTenant('${t.id}')" style="background:#DC2626; color:white; border:none; padding:0.35rem 0.65rem; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer;"><i class="fas fa-trash-alt"></i></button>` : ''}
                 </div>
             </div>`;
-        });
+        };
+
+        let html = '<div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; padding:0.5rem 1rem; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">Admin-Created Tenants (' + adminTenants.length + ')</div>';
+        html += adminTenants.map(t => renderRow(t, false)).join('');
+
+        html += `<div style="margin-top:1.25rem; font-size:0.78rem; font-weight:800; color:#6D28D9; text-transform:uppercase; padding:0.65rem 1rem; background:#FAF5FF; border:1px solid #DDD6FE; border-radius:8px 8px 0 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span><i class="fas fa-envelope-open-text"></i> Email Marketing Tenants (${emailTenants.length})</span>
+            ${emailTenants.length > 0 ? '<button type="button" onclick="deleteAllEmailTenantsFromAdmin()" style="background:#DC2626; color:white; border:none; padding:0.35rem 0.8rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;"><i class="fas fa-trash"></i> Delete All Email Tenants</button>' : ''}
+        </div>`;
+        html += emailTenants.length > 0
+            ? emailTenants.map(t => renderRow(t, true)).join('')
+            : '<div style="padding:1rem; text-align:center; color:#94A3B8; font-size:0.82rem; border:1px solid #E2E8F0; border-top:none;">No email-marketing auto-provisioned tenants.</div>';
+
         list.innerHTML = html;
 
         // Populate switcher
@@ -3525,6 +3541,44 @@ async function loadTenantsList() {
 
     } catch (e) {
         list.innerHTML = '<div style="color: red; padding: 1rem;">Error loading clinics: ' + e.message + '</div>';
+    }
+}
+
+
+async function deleteSingleEmailTenant(slug) {
+    if (!confirm(`Delete email-provisioned tenant "${slug}" and disable its URL?`)) return;
+    try {
+        if (window.dbAPI && window.dbAPI.db) {
+            await Promise.all([
+                window.dbAPI.db.collection('tenants').doc(slug).delete().catch(() => {}),
+                window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('clinic').delete().catch(() => {}),
+                window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {})
+            ]);
+        }
+        await loadTenantsList();
+    } catch (err) {
+        alert('Delete error: ' + err.message);
+    }
+}
+
+async function deleteAllEmailTenantsFromAdmin() {
+    const list = window.__adminEmailTenants || [];
+    if (list.length === 0) return;
+    if (!confirm(`Permanently delete ALL ${list.length} email-marketing tenant(s) and disable their URLs?`)) return;
+    try {
+        if (window.dbAPI && window.dbAPI.db) {
+            for (const t of list) {
+                await Promise.all([
+                    window.dbAPI.db.collection('tenants').doc(t.id).delete().catch(() => {}),
+                    window.dbAPI.db.collection('tenants').doc(t.id).collection('settings').doc('clinic').delete().catch(() => {}),
+                    window.dbAPI.db.collection('super_admin_tenants').doc(t.id).delete().catch(() => {})
+                ]);
+            }
+        }
+        alert(`Deleted all ${list.length} email-marketing tenant(s).`);
+        await loadTenantsList();
+    } catch (err) {
+        alert('Delete all error: ' + err.message);
     }
 }
 
