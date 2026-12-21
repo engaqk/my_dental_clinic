@@ -360,7 +360,10 @@
             <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 0.85rem 1.15rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); position: sticky; top: 10px; z-index: 50;">
                 <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;" id="saSectionNavGroup">
                     <button type="button" class="sa-nav-pill" data-sec="clinics" onclick="switchSuperAdminSection('clinics')" style="background: #8B5CF6; color: #FFFFFF; border: 1.5px solid #8B5CF6; padding: 0.5rem 0.95rem; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-hospital"></i> Active Clinics
+                        <i class="fas fa-hospital"></i> Admin Tenants
+                    </button>
+                    <button type="button" class="sa-nav-pill" data-sec="email-tenants" onclick="switchSuperAdminSection('email-tenants')" style="background: #F8FAFC; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.5rem 0.95rem; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-envelope-open-text"></i> Email Marketing Tenants <span id="emailTenantsCountBadge" style="background: #EDE9FE; color: #6D28D9; font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 99px;">0</span>
                     </button>
                     <button type="button" class="sa-nav-pill" data-sec="add-clinic" onclick="switchSuperAdminSection('add-clinic')" style="background: #F8FAFC; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.5rem 0.95rem; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fas fa-plus-circle"></i> Add Clinic
@@ -490,6 +493,53 @@
             </div>
 
             </div><!-- /saSection_clinics -->
+
+            <!-- SECTION: EMAIL MARKETING AUTO-PROVISIONED TENANTS -->
+            <div id="saSection_email-tenants" class="sa-section-panel" style="display: none;">
+                <div class="sa-card">
+                    <div class="sa-card-header" style="flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h2><i class="fas fa-envelope-open-text" style="color: #8B5CF6;"></i> Email Marketing Tenants (Auto-Provisioned)</h2>
+                            <span style="font-size: 0.8rem; color: #64748B;">Trial clinics automatically created during daily email outreach. Deleting removes Firestore access immediately.</span>
+                        </div>
+                        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+                            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; color: #334155; background: #F8FAFC; border: 1px solid #CBD5E1; padding: 0.4rem 0.75rem; border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" id="selectAllEmailTenantsTop" onchange="toggleSelectAllEmailTenants(this.checked)"> Select All
+                            </label>
+                            <span style="font-size: 0.78rem; font-weight: 800; color: #4338CA; background: #EEF2FF; padding: 0.4rem 0.75rem; border-radius: 8px;">
+                                <span id="emailTenantsSelectedCount">0</span> Selected
+                            </span>
+                            <button type="button" id="btnBulkDeleteEmailTenants" onclick="bulkDeleteEmailTenants()" disabled style="background: #DC2626; color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; opacity: 0.5;">
+                                <i class="fas fa-trash-alt"></i> Delete Selected
+                            </button>
+                            <button type="button" onclick="loadAllTenants()" class="btn-portal-back" style="font-size: 0.78rem; padding: 0.4rem 0.75rem; cursor: pointer;">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 12px;">
+                        <table style="width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; font-size: 0.83rem;">
+                            <thead>
+                                <tr style="background: #F8FAFC; border-bottom: 2px solid #E2E8F0; color: #475569;">
+                                    <th style="padding: 10px 12px; width: 42px; text-align: center;">
+                                        <input type="checkbox" id="selectAllEmailTenantsHeader" onchange="toggleSelectAllEmailTenants(this.checked)">
+                                    </th>
+                                    <th style="padding: 10px 12px;">Clinic / Business Name</th>
+                                    <th style="padding: 10px 12px;">Slug &amp; Live Portal URL</th>
+                                    <th style="padding: 10px 12px;">Contact &amp; Email</th>
+                                    <th style="padding: 10px 12px;">Region / City</th>
+                                    <th style="padding: 10px 12px;">Plan / Status</th>
+                                    <th style="padding: 10px 12px; text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="saEmailTenantsTableBody">
+                                <tr><td colspan="7" style="padding: 2rem; text-align: center; color: #94A3B8;">Loading email-provisioned tenants...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- /saSection_email-tenants -->
 
             <!-- SECTION: TRAFFIC ANALYTICS -->
             <div id="saSection_analytics" class="sa-section-panel" style="display: none;">
@@ -647,6 +697,106 @@
 
             <!-- SECTION: 1-CLICK EMAIL CAMPAIGNS -->
             <div id="saSection_campaigns" class="sa-section-panel" style="display: none;">
+
+            <!-- DAILY AUTOMATED OUTREACH & AUTO-PROVISIONER PANEL -->
+            <div class="sa-card" id="cardDailyAutomatedOutreach" style="border: 2px solid #99F6E4; box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.12); margin-bottom: 1.5rem;">
+                <div class="sa-card-header" style="background: linear-gradient(135deg, #F0FDFA 0%, #FFFFFF 100%); flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2><i class="fas fa-robot" style="color: #0D9488;"></i> Daily Automated Outreach &amp; Auto-Tenant Provisioner</h2>
+                        <span style="font-size: 0.8rem; color: #64748B;">Automatically provisions 10 trial clinic portals daily &amp; dispatches region-tailored promotional emails (Cron: 0 4 * * * UTC)</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <button type="button" id="btnRunDailyBatchNow" onclick="runDailyOutreachBatchNow()" class="btn-primary" style="background: #0D9488; color: white; height: 38px; padding: 0 1rem; font-size: 0.82rem; font-weight: 800; border-radius: 8px; border: none; cursor: pointer;">
+                            <i class="fas fa-bolt"></i> Run Today's 10-Email Batch Now
+                        </button>
+                        <button type="button" onclick="loadDailyOutreachStats()" class="btn-portal-back" style="font-size: 0.78rem; padding: 0.45rem 0.8rem; cursor: pointer;">
+                            <i class="fas fa-sync-alt"></i> Refresh Stats
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Live KPI Cards -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+                    <div style="background: #F0FDFA; border: 1.5px solid #99F6E4; border-radius: 12px; padding: 0.9rem 1rem;">
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #0F766E; text-transform: uppercase;">Sent Today (Cap 10)</div>
+                        <div id="kpiOutreachSentToday" style="font-size: 1.65rem; font-weight: 900; color: #0F172A; margin-top: 2px;">0 / 10</div>
+                    </div>
+                    <div style="background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 12px; padding: 0.9rem 1rem;">
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #4338CA; text-transform: uppercase;">Total Emails Sent</div>
+                        <div id="kpiOutreachTotalSent" style="font-size: 1.65rem; font-weight: 900; color: #0F172A; margin-top: 2px;">0</div>
+                    </div>
+                    <div style="background: #FEF3C7; border: 1.5px solid #FDE68A; border-radius: 12px; padding: 0.9rem 1rem;">
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #B45309; text-transform: uppercase;">Queue Remaining</div>
+                        <div id="kpiOutreachQueueRemaining" style="font-size: 1.65rem; font-weight: 900; color: #0F172A; margin-top: 2px;">0</div>
+                    </div>
+                    <div style="background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 12px; padding: 0.9rem 1rem;">
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #DC2626; text-transform: uppercase;">Failed Today</div>
+                        <div id="kpiOutreachFailedToday" style="font-size: 1.65rem; font-weight: 900; color: #DC2626; margin-top: 2px;">0</div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Outreach Lead Form -->
+                <form onsubmit="submitAddOutreachLead(event)" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem; margin-bottom: 1.25rem;">
+                    <div style="font-size: 0.76rem; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 0.6rem;">
+                        <i class="fas fa-user-plus" style="color: #0D9488;"></i> Add Custom Target Dental Clinic Lead
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.55rem; align-items: end;">
+                        <input type="text" id="outreachLeadName" required placeholder="Clinic Name" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.6rem; font-size: 0.8rem;">
+                        <input type="text" id="outreachLeadContact" required placeholder="Doctor / Contact Name" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.6rem; font-size: 0.8rem;">
+                        <input type="email" id="outreachLeadEmail" required placeholder="Email Address" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.6rem; font-size: 0.8rem;">
+                        <input type="text" id="outreachLeadSlug" required placeholder="slug-id" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'')" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.6rem; font-size: 0.8rem;">
+                        <select id="outreachLeadRegion" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.5rem; font-size: 0.8rem;">
+                            <option value="India">India</option>
+                            <option value="UAE">UAE</option>
+                            <option value="UK">UK</option>
+                            <option value="USA">USA</option>
+                            <option value="Singapore">Singapore</option>
+                            <option value="Australia">Australia</option>
+                        </select>
+                        <input type="text" id="outreachLeadCity" placeholder="City" style="height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 0.6rem; font-size: 0.8rem;">
+                        <button type="submit" class="btn-primary" style="background: #0F766E; color: white; height: 36px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; border: none; cursor: pointer;">+ Add Lead</button>
+                    </div>
+                </form>
+
+                <!-- Day-by-Day Delivery History Table -->
+                <h4 style="margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 800; color: #0F172A;"><i class="fas fa-calendar-day" style="color: #0D9488;"></i> Day-by-Day Delivery History</h4>
+                <div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 1.25rem;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.81rem;">
+                        <thead>
+                            <tr style="background: #F1F5F9; color: #475569;">
+                                <th style="padding: 8px 10px;">Date (IST)</th>
+                                <th style="padding: 8px 10px;">Sent Successfully</th>
+                                <th style="padding: 8px 10px;">Failed</th>
+                                <th style="padding: 8px 10px;">Tenants Created</th>
+                                <th style="padding: 8px 10px;">Last Run Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outreachDailyHistoryBody">
+                            <tr><td colspan="5" style="padding: 1.25rem; text-align: center; color: #94A3B8;">Loading daily outreach summary...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Per-Recipient Delivery Log Table -->
+                <h4 style="margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 800; color: #0F172A;"><i class="fas fa-list-alt" style="color: #0D9488;"></i> Per-Recipient Delivery Log</h4>
+                <div style="overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px;">
+                    <table style="width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; font-size: 0.8rem;">
+                        <thead style="position: sticky; top: 0; background: #F1F5F9; z-index: 2;">
+                            <tr style="color: #475569;">
+                                <th style="padding: 8px 10px;">Date / Time</th>
+                                <th style="padding: 8px 10px;">Client &amp; Email</th>
+                                <th style="padding: 8px 10px;">Region</th>
+                                <th style="padding: 8px 10px;">Provisioned Tenant URL</th>
+                                <th style="padding: 8px 10px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outreachRecipientLogsBody">
+                            <tr><td colspan="5" style="padding: 1.25rem; text-align: center; color: #94A3B8;">Loading recipient logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="sa-card" id="cardEmailMarketingEngine" style="border: 2px solid #C4B5FD; box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.15);">
                 <div class="sa-card-header" style="background: linear-gradient(135deg, #FAF5FF 0%, #FFFFFF 100%);">
                     <div>
@@ -1062,8 +1212,17 @@
                     campTenantSelect.value = tenants.some(t => t.id === curCamp) ? curCamp : 'all';
                 }
 
-                // Render list
-                container.innerHTML = tenants.map(t => {
+                // Split Admin-created tenants vs Email Marketing auto-provisioned tenants
+                const adminTenants = tenants.filter(t => t.source !== 'daily_outreach_auto_provisioned');
+                const emailTenants = tenants.filter(t => t.source === 'daily_outreach_auto_provisioned');
+                window.emailMarketingTenantsList = emailTenants;
+
+                const emailBadge = document.getElementById('emailTenantsCountBadge');
+                if (emailBadge) emailBadge.innerText = emailTenants.length;
+                renderEmailMarketingTenants(emailTenants);
+
+                // Render Admin Tenants list
+                container.innerHTML = adminTenants.map(t => {
                     const color = t.primary_color || '#0D9488';
                     const adminUser = t.admin_user || (t.id === 'default' ? 'admin' : (t.id + 'admin'));
                     const adminPass = t.admin_pass || 'admin';
@@ -1329,7 +1488,11 @@
 
             try {
                 if (window.dbAPI && window.dbAPI.db) {
-                    await window.dbAPI.db.collection('tenants').doc(slug).delete();
+                    await Promise.all([
+                        window.dbAPI.db.collection('tenants').doc(slug).delete().catch(() => {}),
+                        window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('clinic').delete().catch(() => {}),
+                        window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {})
+                    ]);
                 }
                 alert(`Clinic "${name}" deleted successfully.`);
                 loadAllTenants();
@@ -2056,7 +2219,203 @@
                 btn.style.borderColor = isActive ? '#8B5CF6' : '#E2E8F0';
                 btn.style.fontWeight = isActive ? '800' : '700';
             });
+            if (targetSec === 'campaigns' && typeof loadDailyOutreachStats === 'function') {
+                loadDailyOutreachStats();
+            }
+            if (targetSec === 'email-tenants' && typeof renderEmailMarketingTenants === 'function') {
+                renderEmailMarketingTenants(window.emailMarketingTenantsList || []);
+            }
             try { sessionStorage.setItem('sa_active_section', targetSec); } catch(e) {}
+        }
+
+        // --- EMAIL MARKETING TENANTS TAB CONTROLLER (SELECT ALL & BULK DELETE) ---
+        function renderEmailMarketingTenants(list) {
+            const tbody = document.getElementById('saEmailTenantsTableBody');
+            if (!tbody) return;
+            const tenants = Array.isArray(list) ? list : (window.emailMarketingTenantsList || []);
+            const topCb = document.getElementById('selectAllEmailTenantsTop');
+            const hdrCb = document.getElementById('selectAllEmailTenantsHeader');
+            if (topCb) topCb.checked = false;
+            if (hdrCb) hdrCb.checked = false;
+
+            if (tenants.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="padding: 2rem; text-align: center; color: #94A3B8;">No email-marketing auto-provisioned tenants yet. Run Today\'s 10-Email Batch inside Email Campaigns!</td></tr>';
+                updateEmailTenantsSelectedCount();
+                return;
+            }
+
+            tbody.innerHTML = tenants.map(t => {
+                const slug = t.id;
+                const liveUrl = (window.location.protocol === 'file:') ? ('index.html?c=' + slug) : (window.location.origin + '/' + slug);
+                return `
+                    <tr style="border-bottom: 1px solid #F1F5F9;">
+                        <td style="padding: 10px 12px; text-align: center;">
+                            <input type="checkbox" class="email-tenant-check" value="${slug}" onchange="updateEmailTenantsSelectedCount()">
+                        </td>
+                        <td style="padding: 10px 12px; font-weight: 800; color: #0F172A;">${t.name || t.clinic_name || slug}</td>
+                        <td style="padding: 10px 12px;">
+                            <code style="background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${slug}</code><br>
+                            <a href="${liveUrl}" target="_blank" style="font-size: 0.75rem; color: #0284C7; font-weight: 700;">/${slug} <i class="fas fa-external-link-alt"></i></a>
+                        </td>
+                        <td style="padding: 10px 12px;">
+                            <div style="font-weight: 700; color: #0F172A;">${t.contactName || t.subtitle || 'Doctor'}</div>
+                            <div style="font-size: 0.75rem; color: #2563EB;">${t.email || '-'}</div>
+                        </td>
+                        <td style="padding: 10px 12px;">${t.region || 'India'}${t.city ? (' • ' + t.city) : ''}</td>
+                        <td style="padding: 10px 12px;">
+                            <span style="background: #DCFCE7; color: #15803D; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800;">${t.plan || 'trial'} / ${t.status || 'active'}</span>
+                        </td>
+                        <td style="padding: 10px 12px; text-align: right; white-space: nowrap;">
+                            <a href="${liveUrl}" target="_blank" class="btn-portal-back" style="font-size: 0.74rem; padding: 0.3rem 0.6rem; text-decoration: none; margin-right: 4px;">Open URL</a>
+                            <button type="button" onclick="handleDeleteTenant('${slug}', '${encodeURIComponent(t.name || slug)}')" class="btn-del-tenant" style="padding: 0.3rem 0.6rem; font-size: 0.74rem;" title="Delete Tenant"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            updateEmailTenantsSelectedCount();
+        }
+
+        function toggleSelectAllEmailTenants(checked) {
+            document.querySelectorAll('.email-tenant-check').forEach(cb => cb.checked = !!checked);
+            const topCb = document.getElementById('selectAllEmailTenantsTop');
+            const hdrCb = document.getElementById('selectAllEmailTenantsHeader');
+            if (topCb) topCb.checked = !!checked;
+            if (hdrCb) hdrCb.checked = !!checked;
+            updateEmailTenantsSelectedCount();
+        }
+
+        function updateEmailTenantsSelectedCount() {
+            const selected = document.querySelectorAll('.email-tenant-check:checked').length;
+            const countEl = document.getElementById('emailTenantsSelectedCount');
+            const btn = document.getElementById('btnBulkDeleteEmailTenants');
+            if (countEl) countEl.innerText = selected;
+            if (btn) {
+                btn.disabled = selected === 0;
+                btn.style.opacity = selected === 0 ? '0.5' : '1';
+            }
+        }
+
+        async function bulkDeleteEmailTenants() {
+            const checked = Array.from(document.querySelectorAll('.email-tenant-check:checked')).map(cb => cb.value);
+            if (checked.length === 0) return;
+            if (!confirm(`Permanently delete ${checked.length} selected email-marketing tenant(s) from Firestore and disable their URLs?`)) return;
+
+            const btn = document.getElementById('btnBulkDeleteEmailTenants');
+            if (btn) btn.disabled = true;
+
+            try {
+                if (window.dbAPI && window.dbAPI.db) {
+                    for (const slug of checked) {
+                        await Promise.all([
+                            window.dbAPI.db.collection('tenants').doc(slug).delete().catch(() => {}),
+                            window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('clinic').delete().catch(() => {}),
+                            window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {})
+                        ]);
+                    }
+                }
+                alert(`Deleted ${checked.length} email-marketing tenant(s) successfully.`);
+                await loadAllTenants();
+            } catch (err) {
+                alert('Bulk delete error: ' + err.message);
+            }
+        }
+
+        // --- DAILY AUTOMATED OUTREACH DASHBOARD CONTROLLER ---
+        async function loadDailyOutreachStats() {
+            try {
+                const resp = await fetch('/api/daily-outreach?action=stats');
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.error || 'Failed to load stats');
+
+                const sToday = document.getElementById('kpiOutreachSentToday');
+                const sTotal = document.getElementById('kpiOutreachTotalSent');
+                const sQueue = document.getElementById('kpiOutreachQueueRemaining');
+                const sFail = document.getElementById('kpiOutreachFailedToday');
+                if (sToday) sToday.innerText = `${data.sentToday || 0} / ${data.dailyLimit || 10}`;
+                if (sTotal) sTotal.innerText = data.totalSent || 0;
+                if (sQueue) sQueue.innerText = data.queueRemaining || 0;
+                if (sFail) sFail.innerText = data.failedToday || 0;
+
+                const dailyBody = document.getElementById('outreachDailyHistoryBody');
+                if (dailyBody) {
+                    const statsRows = (data.dailyStats || []).filter(r => r.recordType === 'daily_stat');
+                    dailyBody.innerHTML = statsRows.length === 0
+                        ? '<tr><td colspan="5" style="padding: 1.25rem; text-align: center; color: #94A3B8;">No daily batch runs recorded yet.</td></tr>'
+                        : statsRows.map(r => `<tr style="border-bottom: 1px solid #F1F5F9;">
+                            <td style="padding: 8px 10px; font-weight: 800;">${r.date}</td>
+                            <td style="padding: 8px 10px; color: #15803D; font-weight: 800;">${r.sentCount || 0}</td>
+                            <td style="padding: 8px 10px; color: #DC2626; font-weight: 700;">${r.failedCount || 0}</td>
+                            <td style="padding: 8px 10px; font-weight: 700;">${r.tenantsCreated || 0}</td>
+                            <td style="padding: 8px 10px; font-size: 0.76rem; color: #64748B;">${r.lastRunIST || r.lastRunAt || '-'}</td>
+                        </tr>`).join('');
+                }
+
+                const recBody = document.getElementById('outreachRecipientLogsBody');
+                if (recBody) {
+                    const logRows = (data.logs || []).filter(r => r.recordType === 'outreach_log');
+                    recBody.innerHTML = logRows.length === 0
+                        ? '<tr><td colspan="5" style="padding: 1.25rem; text-align: center; color: #94A3B8;">No recipient deliveries logged yet.</td></tr>'
+                        : logRows.map(l => {
+                            const isSent = l.status === 'sent';
+                            return `<tr style="border-bottom: 1px solid #F1F5F9;">
+                                <td style="padding: 8px 10px; font-size: 0.75rem; white-space: nowrap;">${l.sentAtIST || l.date || '-'}</td>
+                                <td style="padding: 8px 10px;"><strong>${l.name || l.contactName}</strong><br><span style="font-size: 0.74rem; color: #2563EB;">${l.email}</span></td>
+                                <td style="padding: 8px 10px;">${l.region || 'India'}${l.city ? ' • ' + l.city : ''}</td>
+                                <td style="padding: 8px 10px;"><a href="${l.tenantUrl}" target="_blank" style="color: #0D9488; font-weight: 700;">/${l.slug} <i class="fas fa-external-link-alt"></i></a></td>
+                                <td style="padding: 8px 10px;"><span style="background: ${isSent ? '#DCFCE7' : '#FEE2E2'}; color: ${isSent ? '#15803D' : '#DC2626'}; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;">${l.status}</span></td>
+                            </tr>`;
+                        }).join('');
+                }
+            } catch (err) {
+                console.warn('loadDailyOutreachStats error:', err);
+            }
+        }
+
+        async function runDailyOutreachBatchNow() {
+            const btn = document.getElementById('btnRunDailyBatchNow');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running 10-Email Batch...'; }
+            try {
+                const resp = await fetch('/api/daily-outreach?action=run-batch', { method: 'POST' });
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.error || 'Batch run failed');
+                if (data.skipped) {
+                    alert(data.message);
+                } else {
+                    alert(`Batch Complete!\nSent: ${data.batchSent || 0}\nFailed: ${data.batchFailed || 0}\nTenants Provisioned: ${data.tenantsCreated || 0}\nSent Today: ${data.sentToday || 0} / 10`);
+                }
+                await loadDailyOutreachStats();
+                await loadAllTenants();
+            } catch (err) {
+                alert('Batch error: ' + err.message);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bolt"></i> Run Today\'s 10-Email Batch Now'; }
+            }
+        }
+
+        async function submitAddOutreachLead(event) {
+            event.preventDefault();
+            const payload = {
+                name: document.getElementById('outreachLeadName')?.value?.trim(),
+                contactName: document.getElementById('outreachLeadContact')?.value?.trim(),
+                email: document.getElementById('outreachLeadEmail')?.value?.trim(),
+                slug: document.getElementById('outreachLeadSlug')?.value?.trim(),
+                region: document.getElementById('outreachLeadRegion')?.value,
+                city: document.getElementById('outreachLeadCity')?.value?.trim()
+            };
+            try {
+                const resp = await fetch('/api/daily-outreach?action=add-lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.error || 'Failed to add lead');
+                event.target.reset();
+                alert('Target clinic lead added to daily outreach queue!');
+                await loadDailyOutreachStats();
+            } catch (err) {
+                alert('Add lead error: ' + err.message);
+            }
         }
 
         // Restore last active SuperAdmin section on load
