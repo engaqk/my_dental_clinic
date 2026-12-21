@@ -90,11 +90,31 @@ function fromFirestoreDoc(doc) {
 }
 
 async function fsListCollection(collectionPath, pageSize = 300) {
-    const url = `${FIRESTORE_BASE}/${collectionPath}?pageSize=${pageSize}`;
+    const allDocs = [];
+    let pageToken = '';
+    do {
+        const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+        const url = `${FIRESTORE_BASE}/${collectionPath}?pageSize=${pageSize}${tokenParam}`;
+        const resp = await fetch(url);
+        if (!resp.ok) break;
+        const data = await resp.json();
+        const docs = (data.documents || []).map(fromFirestoreDoc);
+        allDocs.push(...docs);
+        pageToken = data.nextPageToken || '';
+    } while (pageToken);
+    return allDocs;
+}
+
+async function fsGetDoc(docPath) {
+    const url = `${FIRESTORE_BASE}/${docPath}`;
     const resp = await fetch(url);
-    if (!resp.ok) return [];
-    const data = await resp.json();
-    return (data.documents || []).map(fromFirestoreDoc);
+    if (!resp.ok) return null;
+    const doc = await resp.json();
+    return doc && doc.fields ? fromFirestoreDoc(doc) : null;
+}
+
+function getSentIndexDocId(email) {
+    return 'sent_idx_' + (email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 80);
 }
 
 async function fsSetDoc(docPath, obj) {
@@ -352,7 +372,14 @@ async function buildOutreachStats() {
         }
     });
 
-    const sentEmailsSet = new Set(logs.filter(l => l.status === 'sent').map(l => (l.email || '').trim().toLowerCase()));
+    const sentIndexEmails = allDocs
+        .filter(d => d.recordType === 'sent_index')
+        .map(d => (d.email || '').trim().toLowerCase());
+
+    const sentEmailsSet = new Set([
+        ...logs.filter(l => l.status === 'sent').map(l => (l.email || '').trim().toLowerCase()),
+        ...sentIndexEmails
+    ]);
     const queueRemaining = mergedPool.filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase())).length;
 
     const todayStat = dailyStats.find(s => s.date === todayDate) || { date: todayDate, sentCount: 0, failedCount: 0, tenantsCreated: 0 };
@@ -485,6 +512,13 @@ module.exports = async (req, res) => {
 
             for (const lead of pendingLeads) {
                 const slug = (lead.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+                const normEmail = (lead.email || '').trim().toLowerCase();
+                const sentIdxId = getSentIndexDocId(normEmail);
+                const alreadySentDoc = await fsGetDoc(`daily_outreach_records/${sentIdxId}`).catch(() => null);
+                if (alreadySentDoc) {
+                    continue;
+                }
+
                 const nowIso = new Date().toISOString();
                 let tenantUrl = `${BASE_DOMAIN}/${slug}`;
                 let status = 'sent';
@@ -505,6 +539,13 @@ module.exports = async (req, res) => {
                     });
                     messageId = info.messageId || '';
                     batchSent++;
+                    await fsSetDoc(`daily_outreach_records/${sentIdxId}`, {
+                        recordType: 'sent_index',
+                        email: normEmail,
+                        slug,
+                        date: stats.todayDate,
+                        sentAt: nowIso
+                    }).catch(() => {});
                 } catch (err) {
                     status = 'failed';
                     errorMsg = err.message || 'Dispatch error';
