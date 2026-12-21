@@ -133,6 +133,21 @@ async function fsSetDoc(docPath, obj) {
     return resp.json();
 }
 
+async function fsDeleteDoc(docPath) {
+    const url = `${FIRESTORE_BASE}/${docPath}`;
+    await fetch(url, { method: 'DELETE' }).catch(() => {});
+}
+
+async function deprovisionTenantInFirestore(slug) {
+    const cleanSlug = (slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    if (!cleanSlug) return;
+    await Promise.all([
+        fsDeleteDoc(`tenants/${cleanSlug}`),
+        fsDeleteDoc(`tenants/${cleanSlug}/settings/clinic`),
+        fsDeleteDoc(`super_admin_tenants/${cleanSlug}`)
+    ]);
+}
+
 function getISTDateString() {
     const now = new Date();
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -561,10 +576,11 @@ module.exports = async (req, res) => {
                 let status = 'sent';
                 let messageId = '';
                 let errorMsg = '';
+                let provisionedNow = false;
 
                 try {
                     tenantUrl = await provisionTenantInFirestore(lead);
-                    if (!existingSlug) tenantsCreated++;
+                    provisionedNow = !existingSlug;
 
                     const html = buildPromotionalEmailHtml(lead, tenantUrl);
                     const info = await transporter.sendMail({
@@ -575,6 +591,7 @@ module.exports = async (req, res) => {
                         html
                     });
                     messageId = info.messageId || '';
+                    if (provisionedNow) tenantsCreated++;
                     batchSent++;
                     await fsSetDoc(`daily_outreach_records/${sentIdxId}`, {
                         recordType: 'sent_index',
@@ -587,6 +604,10 @@ module.exports = async (req, res) => {
                     status = 'failed';
                     errorMsg = err.message || 'Dispatch error';
                     batchFailed++;
+                    // Roll back newly auto-created tenant slug if email failed to send
+                    if (provisionedNow && slug) {
+                        await deprovisionTenantInFirestore(slug);
+                    }
                 }
 
                 const logDocId = `log_${Date.now()}_${slug.slice(0, 16)}`;

@@ -4,7 +4,7 @@
  * Features: Instant auto-update, Network-First strategy for deployments, Cache-First for static CDNs, offline fallback.
  */
 
-const CACHE_NAME = 'dental-clinic-v48.2.4';
+const CACHE_NAME = 'dental-clinic-v48.2.5';
 
 const ASSETS = [
     './',
