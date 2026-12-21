@@ -3,6 +3,8 @@ const nodemailer = require('nodemailer');
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'my-dental-clinic-wl';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
 const DAILY_LIMIT = 10;
+const COOLDOWN_DAYS = 30;
+const COOLDOWN_MS = COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
 const BASE_DOMAIN = process.env.PUBLIC_DOMAIN || 'https://mydentalclinic01.vercel.app';
 
 // Curated pool of real, publicly listed dental clinic prospects across regions
@@ -349,7 +351,11 @@ async function provisionTenantInFirestore(lead) {
 
 async function buildOutreachStats() {
     const todayDate = getISTDateString();
-    const allDocs = await fsListCollection('daily_outreach_records', 400);
+    const [allDocs, existingTenants, existingSaTenants] = await Promise.all([
+        fsListCollection('daily_outreach_records', 400),
+        fsListCollection('tenants', 300).catch(() => []),
+        fsListCollection('super_admin_tenants', 300).catch(() => [])
+    ]);
 
     const dailyStats = allDocs
         .filter(d => d.recordType === 'daily_stat')
@@ -361,26 +367,51 @@ async function buildOutreachStats() {
 
     const customLeads = allDocs.filter(d => d.recordType === 'outreach_queue');
 
-    // Merge curated + custom/discovered leads deduplicated by email
+    // Map every known email -> existing slug so we NEVER create duplicate slugs for the same email
+    const emailToExistingSlug = {};
+    [...existingTenants, ...existingSaTenants, ...allDocs.filter(d => d.recordType === 'sent_index' || d.recordType === 'outreach_log')].forEach(doc => {
+        const em = (doc.email || '').trim().toLowerCase();
+        const sl = (doc.slug || doc.id || '').trim().toLowerCase();
+        if (em && sl && !emailToExistingSlug[em]) {
+            emailToExistingSlug[em] = sl;
+        }
+    });
+
+    // Merge curated + custom/discovered leads deduplicated by email, reusing existing slug if present
     const mergedPool = [];
     const seenEmails = new Set();
     [...customLeads, ...CURATED_LEADS].forEach(l => {
         const em = (l.email || '').trim().toLowerCase();
         if (em && !em.includes('abdulqadir.galaxy53') && !seenEmails.has(em)) {
             seenEmails.add(em);
-            mergedPool.push(l);
+            const resolvedSlug = emailToExistingSlug[em] || l.slug;
+            mergedPool.push({ ...l, slug: resolvedSlug });
         }
     });
 
-    const sentIndexEmails = allDocs
-        .filter(d => d.recordType === 'sent_index')
-        .map(d => (d.email || '').trim().toLowerCase());
+    // 30-day cooldown: block emails sent within the last 30 days; allow re-sending after 30 days
+    const nowMs = Date.now();
+    const recentlySentEmailsSet = new Set();
+    const isWithinCooldown = (isoStr) => {
+        if (!isoStr) return false;
+        const ts = new Date(isoStr).getTime();
+        return !isNaN(ts) && (nowMs - ts) < COOLDOWN_MS;
+    };
 
-    const sentEmailsSet = new Set([
-        ...logs.filter(l => l.status === 'sent').map(l => (l.email || '').trim().toLowerCase()),
-        ...sentIndexEmails
-    ]);
-    const queueRemaining = mergedPool.filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase())).length;
+    logs.forEach(l => {
+        if (l.status === 'sent' && isWithinCooldown(l.sentAt)) {
+            const em = (l.email || '').trim().toLowerCase();
+            if (em) recentlySentEmailsSet.add(em);
+        }
+    });
+    allDocs.filter(d => d.recordType === 'sent_index').forEach(d => {
+        if (isWithinCooldown(d.sentAt)) {
+            const em = (d.email || '').trim().toLowerCase();
+            if (em) recentlySentEmailsSet.add(em);
+        }
+    });
+
+    const queueRemaining = mergedPool.filter(l => !recentlySentEmailsSet.has((l.email || '').trim().toLowerCase())).length;
 
     const todayStat = dailyStats.find(s => s.date === todayDate) || { date: todayDate, sentCount: 0, failedCount: 0, tenantsCreated: 0 };
     const totalSent = logs.filter(l => l.status === 'sent').length;
@@ -395,7 +426,9 @@ async function buildOutreachStats() {
         dailyStats,
         logs,
         customLeads,
-        mergedPool
+        mergedPool,
+        recentlySentEmailsSet,
+        emailToExistingSlug
     };
 }
 
@@ -473,7 +506,7 @@ module.exports = async (req, res) => {
                 });
             }
 
-            const sentEmailsSet = new Set(stats.logs.filter(l => l.status === 'sent').map(l => (l.email || '').trim().toLowerCase()));
+            const sentEmailsSet = stats.recentlySentEmailsSet;
             let pendingLeads = stats.mergedPool
                 .filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase()));
 
@@ -510,14 +543,18 @@ module.exports = async (req, res) => {
             let tenantsCreated = 0;
             const results = [];
 
-            for (const lead of pendingLeads) {
-                const slug = (lead.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-                const normEmail = (lead.email || '').trim().toLowerCase();
+            for (const rawLead of pendingLeads) {
+                const normEmail = (rawLead.email || '').trim().toLowerCase();
                 const sentIdxId = getSentIndexDocId(normEmail);
                 const alreadySentDoc = await fsGetDoc(`daily_outreach_records/${sentIdxId}`).catch(() => null);
-                if (alreadySentDoc) {
+                if (alreadySentDoc && alreadySentDoc.sentAt && (Date.now() - new Date(alreadySentDoc.sentAt).getTime()) < COOLDOWN_MS) {
                     continue;
                 }
+
+                // Enforce 1-to-1 Email -> Slug lock: reuse existing slug if already created for this email
+                const existingSlug = stats.emailToExistingSlug[normEmail] || alreadySentDoc?.slug;
+                const slug = (existingSlug || rawLead.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+                const lead = { ...rawLead, slug };
 
                 const nowIso = new Date().toISOString();
                 let tenantUrl = `${BASE_DOMAIN}/${slug}`;
@@ -527,7 +564,7 @@ module.exports = async (req, res) => {
 
                 try {
                     tenantUrl = await provisionTenantInFirestore(lead);
-                    tenantsCreated++;
+                    if (!existingSlug) tenantsCreated++;
 
                     const html = buildPromotionalEmailHtml(lead, tenantUrl);
                     const info = await transporter.sendMail({
