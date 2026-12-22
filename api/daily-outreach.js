@@ -40,7 +40,14 @@ const CURATED_LEADS = [
     { name: 'Austin City Dental', contactName: 'Austin City Team', email: 'info@austincitydental.com', slug: 'austin-city-dental', region: 'USA', city: 'Austin' },
     { name: 'Austin General Dentistry', contactName: 'Austin Dental Team', email: 'austingeneraldentistry@gmail.com', slug: 'austin-general-dental', region: 'USA', city: 'Austin' },
     { name: 'Big Smile Dental', contactName: 'Big Smile Team', email: 'info@bigsmiledental.com', slug: 'big-smile-chicago', region: 'USA', city: 'Chicago' },
-    { name: 'Lee Dental Clinic', contactName: 'Dr. Lee', email: 'leedentalclinic@gmail.com', slug: 'lee-dental-chicago', region: 'USA', city: 'Chicago' }
+    { name: 'Lee Dental Clinic', contactName: 'Dr. Lee', email: 'leedentalclinic@gmail.com', slug: 'lee-dental-chicago', region: 'USA', city: 'Chicago' },
+    { name: 'Teeth and Gum Dental Clinic', contactName: 'Dr. Bhabatosh', email: 'bhabatosh000111@gmail.com', slug: 'teeth-and-gum-kolkata', region: 'India', city: 'Kolkata' },
+    { name: 'Dental World India', contactName: 'Dental World Team', email: 'dentalworldindia@gmail.com', slug: 'dental-world-kolkata', region: 'India', city: 'Kolkata' },
+    { name: 'Dr. Gupta Dental Specialities', contactName: 'Dr. Gupta', email: 'info@drguptadentalcare.com', slug: 'dr-gupta-chennai', region: 'India', city: 'Chennai' },
+    { name: 'Cranio Facial Clinic', contactName: 'Dr. S. Murukesan', email: 'smurukesan@dentalclinic.in', slug: 'cranio-facial-chennai', region: 'India', city: 'Chennai' },
+    { name: 'American Medical & Dental Center', contactName: 'AMDC Dental Team', email: 'info@americanmdcenter.com', slug: 'amdc-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Dental Care Clinic Dubai', contactName: 'Dental Care Team', email: 'info@dentalcareclinic.ae', slug: 'dental-care-dubai', region: 'UAE', city: 'Dubai' },
+    { name: 'Dental Club Clinic LLC', contactName: 'Dental Club Team', email: 'info@dentalclubclinic.com', slug: 'dental-club-dubai', region: 'UAE', city: 'Dubai' }
 ];
 
 // --- FIRESTORE REST API HELPERS ---
@@ -608,7 +615,8 @@ module.exports = async (req, res) => {
         // 3. RUN DAILY 10-EMAIL BATCH (Cron GET or Manual Trigger POST/GET)
         if (action === 'run-batch') {
             const stats = await buildOutreachStats();
-            const remainingToday = Math.max(0, DAILY_LIMIT - stats.sentToday);
+            const forceRun = (req.query?.forceRun === 'true' || req.body?.forceRun === true);
+            const remainingToday = forceRun ? DAILY_LIMIT : Math.max(0, DAILY_LIMIT - stats.sentToday);
 
             if (remainingToday === 0) {
                 return res.status(200).json({

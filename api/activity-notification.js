@@ -137,13 +137,20 @@ module.exports = async (req, res) => {
         } catch(e) {}
     }
 
+    // Only send activity email alerts when a prospect/non-default clinic tenant is active (skip default Smile host)
+    const normTenant = (tenantId || 'default').toString().toLowerCase().trim();
+    const isDefaultHost = !normTenant || normTenant === 'default' || normTenant === 'smile' || normTenant === 'smile-dental';
+    if (isDefaultHost) {
+        emailReason = 'Skipped email for default host (logged to DB only)';
+    }
+
     // Check throttle to prevent flooding admin mailbox for rapid page clicks within 20 seconds for the same page
     const throttleKey = `${tenantId}::${email || actor}::${category}::${page}`;
     const lastSent = emailThrottleMap.get(throttleKey) || 0;
     const isHighPriority = category === 'auth' || category === 'appointment' || category === 'clinical' || category === 'billing' || (timeSpentSeconds >= 10);
     const cooldownMs = isHighPriority ? 15000 : 30000; // 15s for high priority, 30s for routine page views
 
-    if (sendEmail && (Date.now() - lastSent > cooldownMs || category === 'auth' || category === 'appointment')) {
+    if (sendEmail && !isDefaultHost && (Date.now() - lastSent > cooldownMs || category === 'auth' || category === 'appointment')) {
         emailThrottleMap.set(throttleKey, Date.now());
 
         // Trim throttle map if it gets too large
