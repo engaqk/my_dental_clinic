@@ -144,7 +144,9 @@ async function deprovisionTenantInFirestore(slug) {
     await Promise.all([
         fsDeleteDoc(`tenants/${cleanSlug}`),
         fsDeleteDoc(`tenants/${cleanSlug}/settings/clinic`),
-        fsDeleteDoc(`super_admin_tenants/${cleanSlug}`)
+        fsDeleteDoc(`tenants/${cleanSlug}/settings/trial`),
+        fsDeleteDoc(`super_admin_tenants/${cleanSlug}`),
+        fsDeleteDoc(`tenant_trials/${cleanSlug}`)
     ]);
 }
 
@@ -236,34 +238,34 @@ function getRegionOffer(region) {
         return {
             badge: 'GCC Dental Excellence Edition',
             highlight: 'Multi-Chair UAE Clinic Suite • Bilingual Patient Portal • Instant WhatsApp Confirmations',
-            pricing: 'Complimentary 14-Day VIP Trial (Zero Setup Fee • AED 0 Onboarding)'
+            pricing: 'Complimentary 1-Month Free VIP Trial (Zero Setup Fee • AED 0 Onboarding)'
         };
     }
     if (r.includes('uk') || r.includes('london')) {
         return {
             badge: 'UK Private & Aesthetic Practice Edition',
             highlight: 'Audit-Ready Sterilization Logs • Visual FDI Charting • Digital E-Consent',
-            pricing: 'Complimentary 14-Day Full Clinic Trial (£0 Setup • Ready in 30 Seconds)'
+            pricing: 'Complimentary 1-Month Free Full Clinic Trial (£0 Setup • Ready in 30 Seconds)'
         };
     }
     if (r.includes('usa') || r.includes('us')) {
         return {
             badge: 'US Modern Dental Practice Suite',
             highlight: 'Chairside Voice Clinical Notes • X-Ray/RVG Annotator • Clear Aligner & Endo Trackers',
-            pricing: 'Complimentary 14-Day Practice Trial ($0 Setup • Live Portal Pre-Built)'
+            pricing: 'Complimentary 1-Month Free Practice Trial ($0 Setup • Live Portal Pre-Built)'
         };
     }
     if (r.includes('singapore') || r.includes('australia')) {
         return {
             badge: 'APAC Digital Dentistry Suite',
             highlight: 'Paperless Patient Onboarding • Automated Recall CRM • Consolidated Claim Receipts',
-            pricing: 'Complimentary 14-Day Full Practice Trial (Zero Setup Cost)'
+            pricing: 'Complimentary 1-Month Free Full Practice Trial (Zero Setup Cost)'
         };
     }
     return {
         badge: 'India #1 All-In-One Dental Clinic Suite',
         highlight: 'FDI Odontogram • Smart Digital Rx + Allergy Guard • UPI QR & GST/Claim Receipts • WhatsApp Reminders',
-        pricing: 'Free 14-Day VIP Trial Activated (₹0 Setup • Dedicated Mobile App Included)'
+        pricing: '1-Month Free VIP Trial Activated (₹0 Setup • Dedicated Mobile App Included)'
     };
 }
 
@@ -400,6 +402,24 @@ async function provisionTenantInFirestore(lead) {
     const doctorName = lead.contactName || 'Chief Dental Surgeon';
     const nowIso = new Date().toISOString();
 
+    const existingTenant = await fsGetDoc(`tenants/${slug}`).catch(() => null);
+    const createdDateIso = (existingTenant && (existingTenant.trialStartDate || existingTenant.createdAt)) || nowIso;
+    const trialStartMs = new Date(createdDateIso).getTime() || Date.now();
+    const trialEndIso = (existingTenant && existingTenant.trialEndDate)
+        || new Date(trialStartMs + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+    const trialFields = {
+        plan: 'trial',
+        status: 'active',
+        trialStatus: 'active',
+        trialDays: 30,
+        trialStartDate: createdDateIso,
+        trialEndDate: trialEndIso,
+        source: 'daily_outreach_auto_provisioned',
+        createdAt: createdDateIso,
+        updatedAt: nowIso
+    };
+
     const tenantDoc = {
         name: clinicName,
         clinic_name: clinicName,
@@ -410,11 +430,8 @@ async function provisionTenantInFirestore(lead) {
         contactName: doctorName,
         region: lead.region || 'India',
         city: lead.city || '',
-        status: 'active',
-        plan: 'trial',
-        source: 'daily_outreach_auto_provisioned',
         access_gate_enabled: false,
-        createdAt: nowIso
+        ...trialFields
     };
 
     const settingsDoc = {
@@ -425,16 +442,22 @@ async function provisionTenantInFirestore(lead) {
         email: lead.email || '',
         address: [lead.city, lead.region].filter(Boolean).join(', '),
         access_gate_enabled: false,
-        status: 'active',
-        plan: 'trial',
-        source: 'daily_outreach_auto_provisioned',
-        createdAt: nowIso
+        ...trialFields
+    };
+
+    const trialDoc = {
+        slug,
+        clinic_name: clinicName,
+        email: lead.email || '',
+        ...trialFields
     };
 
     await Promise.all([
         fsSetDoc(`tenants/${slug}`, tenantDoc),
         fsSetDoc(`tenants/${slug}/settings/clinic`, settingsDoc),
-        fsSetDoc(`super_admin_tenants/${slug}`, tenantDoc)
+        fsSetDoc(`tenants/${slug}/settings/trial`, trialDoc),
+        fsSetDoc(`super_admin_tenants/${slug}`, tenantDoc),
+        fsSetDoc(`tenant_trials/${slug}`, trialDoc)
     ]);
 
     return `${BASE_DOMAIN}/${slug}`;

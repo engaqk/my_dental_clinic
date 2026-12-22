@@ -1494,7 +1494,9 @@
                     await Promise.all([
                         window.dbAPI.db.collection('tenants').doc(slug).delete().catch(() => {}),
                         window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('clinic').delete().catch(() => {}),
-                        window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {})
+                        window.dbAPI.db.collection('tenants').doc(slug).collection('settings').doc('trial').delete().catch(() => {}),
+                        window.dbAPI.db.collection('super_admin_tenants').doc(slug).delete().catch(() => {}),
+                        window.dbAPI.db.collection('tenant_trials').doc(slug).delete().catch(() => {})
                     ]);
                 }
                 alert(`Clinic "${name}" deleted successfully.`);
@@ -2267,6 +2269,7 @@
                         <td style="padding: 10px 12px;">${t.region || 'India'}${t.city ? (' • ' + t.city) : ''}</td>
                         <td style="padding: 10px 12px;">
                             <span style="background: #DCFCE7; color: #15803D; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800;">${t.plan || 'trial'} / ${t.status || 'active'}</span>
+                            ${t.trialEndDate ? '<div style="font-size:0.7rem; color:#64748B; margin-top:3px;">1-Mo Trial Ends: ' + new Date(t.trialEndDate).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) + '</div>' : ''}
                         </td>
                         <td style="padding: 10px 12px; text-align: right; white-space: nowrap;">
                             <a href="${liveUrl}" target="_blank" class="btn-portal-back" style="font-size: 0.74rem; padding: 0.3rem 0.6rem; text-decoration: none; margin-right: 4px;">Open URL</a>
