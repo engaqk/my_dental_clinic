@@ -152,23 +152,18 @@
 
   function detectRegion() {
     try {
-      const saved = localStorage.getItem('dental_selected_region');
-      if (saved && REGIONS[saved]) return saved;
-    } catch (e) {}
-    try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
       if (/Dubai|Riyadh|Qatar|Kuwait|Muscat|Bahrain|Baghdad|Amman|Beirut/i.test(tz)) return 'ME';
       if (/America\//i.test(tz)) return 'US';
       if (/Europe\//i.test(tz)) return 'EU';
       if (/Asia\/(Kolkata|Calcutta|Colombo|Dhaka|Kathmandu|Karachi)/i.test(tz)) return 'IN';
+      if (new Date().getTimezoneOffset() === -330) return 'IN';
     } catch (e) {}
     return 'IN';
   }
 
   function getActiveRegion() {
-    if (!selectedRegion || !REGIONS[selectedRegion]) {
-      selectedRegion = detectRegion();
-    }
+    selectedRegion = detectRegion();
     return selectedRegion;
   }
 
@@ -314,12 +309,6 @@
         ? `1-Month Full Pro Free Trial (${sub.trialDaysLeft} of ${totalTrialDays} days remaining)`
         : 'Free Trial Ended — Choose Your Plan to Continue');
 
-    const regionButtons = Object.keys(REGIONS).map(code => {
-      const r = REGIONS[code];
-      const active = code === regionCode;
-      return `<button type="button" onclick="DentalUpgradePlans.setRegion('${code}')" style="border:1.5px solid ${active ? '#0D9488' : '#CBD5E1'}; background:${active ? '#0D9488' : '#FFFFFF'}; color:${active ? '#FFFFFF' : '#334155'}; padding:6px 12px; border-radius:8px; font-weight:800; font-size:0.76rem; cursor:pointer; white-space:nowrap;">${r.label}</button>`;
-    }).join('');
-
     container.innerHTML = `
       <div style="max-width:1140px; margin:0 auto;">
         <!-- ACTIVE PLAN / TRIAL STATUS BANNER -->
@@ -338,21 +327,21 @@
           </div>
         </div>
 
-        <!-- HEADER + REGION SWITCHER + BILLING TOGGLE -->
+        <!-- HEADER + DETECTED REGION BADGE + BILLING TOGGLE (OTHER REGION TABS HIDDEN) -->
         <div style="text-align:center; margin-bottom:1.5rem;">
           <h2 style="font-size:1.55rem; font-weight:900; color:#0F172A; margin:0 0 0.4rem 0;">
             Transparent Dental Clinic Pricing — Built for Every Practice Size
           </h2>
           <p style="color:#64748B; font-size:0.88rem; max-width:720px; margin:0 auto 1rem auto;">
-            Auto-detected for your region (${reg.label}). Switch currency anytime below. Every new clinic includes a <strong>30-Day (1-Month) Full Pro Free Trial</strong>.
+            Every new clinic includes a <strong>30-Day (1-Month) Full Pro Free Trial</strong>.
           </p>
 
-          <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
-            <span style="font-size:0.75rem; font-weight:800; color:#475569; margin-right:4px;"><i class="fas fa-map-marker-alt text-primary"></i> Region:</span>
-            ${regionButtons}
-          </div>
+          <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <span style="display:inline-flex; align-items:center; gap:6px; background:#F0FDFA; border:1px solid #99F6E4; color:#0F766E; padding:7px 14px; border-radius:10px; font-weight:800; font-size:0.8rem;">
+              <i class="fas fa-map-marker-alt"></i> ${reg.label}
+            </span>
 
-          <div style="display:inline-flex; background:#F1F5F9; padding:4px; border-radius:12px; gap:4px;">
+            <div style="display:inline-flex; background:#F1F5F9; padding:4px; border-radius:12px; gap:4px;">
             <button type="button" onclick="DentalUpgradePlans.setBillingCycle('monthly')" style="border:none; padding:6px 14px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer; background:${!isAnnual ? '#FFFFFF' : 'transparent'}; color:${!isAnnual ? '#0F172A' : '#64748B'}; box-shadow:${!isAnnual ? '0 2px 6px rgba(0,0,0,0.08)' : 'none'};">
               Monthly
             </button>
