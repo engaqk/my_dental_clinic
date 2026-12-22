@@ -276,42 +276,118 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
     <html>
     <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
     <body style="margin:0; padding:0; background:#F8FAFC; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color:#0F172A;">
-        <div style="max-width:600px; margin:24px auto; background:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #E2E8F0; box-shadow:0 6px 24px rgba(15,23,42,0.08);">
+        <div style="max-width:620px; margin:24px auto; background:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #E2E8F0; box-shadow:0 8px 28px rgba(15,23,42,0.09);">
+            
+            <!-- Header Banner -->
             <div style="background:linear-gradient(135deg, #0D9488, #0F172A); padding:28px 24px; color:#FFFFFF;">
                 <div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#99F6E4; margin-bottom:8px;">
                     ${offer.badge}
                 </div>
                 <h1 style="margin:0; font-size:22px; font-weight:800; line-height:1.3;">
-                    Your Dedicated Portal for ${clinicName} is Live!
+                    ${clinicName}: Your Dedicated Digital Practice Portal is Ready!
                 </h1>
                 <p style="margin:8px 0 0; font-size:13px; color:#CBD5E1;">
-                    Prepared exclusively for ${doctorName} (${lead.city || lead.region || 'Practice'})
+                    Exclusively prepared for ${doctorName} (${lead.city || lead.region || 'Practice'})
                 </p>
             </div>
-            <div style="padding:24px;">
+
+            <!-- Main Value Body -->
+            <div style="padding:26px 24px;">
                 <p style="font-size:15px; line-height:1.6; margin-top:0;">
                     Dear <strong>${doctorName}</strong>,
                 </p>
-                <p style="font-size:14px; line-height:1.6; color:#334155;">
-                    We have pre-configured a dedicated, private clinical &amp; patient booking portal for <strong>${clinicName}</strong> — complete with Interactive FDI Tooth Charting, Hands-Free Voice Notes, Smart Digital Rx with Allergy Alerts, X-Ray Annotation, and 1-Tap Appointment Scheduling.
+                <p style="font-size:14px; line-height:1.65; color:#334155;">
+                    Modern patients choose clinics that look organized, explain treatments visually, and make booking effortless. We have pre-built a private, dedicated digital clinic &amp; patient portal for <strong>${clinicName}</strong> so you can experience how leading dental practices save <strong>4+ minutes per patient</strong> and significantly boost high-value case acceptance.
                 </p>
+
+                <!-- High-Impact Dentist Value Pillars -->
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px 18px; margin:18px 0;">
+                    <div style="font-size:12px; font-weight:800; color:#0F172A; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">
+                        Why Leading Dentists Switch Immediately:
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; color:#334155;">
+                        <tr>
+                            <td style="padding:5px 0; vertical-align:top; width:24px; font-size:15px;">🦷</td>
+                            <td style="padding:5px 0;"><strong>Visual Chairside Charting &amp; X-Ray Walkthroughs:</strong> Help patients instantly understand decay, RCT &amp; implants so they approve treatment faster.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:5px 0; vertical-align:top; font-size:15px;">🎙️</td>
+                            <td style="padding:5px 0;"><strong>Hands-Free Voice Notes &amp; Smart Digital Rx:</strong> Dictate findings chairside and issue prescriptions with automatic drug-allergy safety alerts.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:5px 0; vertical-align:top; font-size:15px;">💎</td>
+                            <td style="padding:5px 0;"><strong>Higher Case Acceptance &amp; Zero No-Shows:</strong> Staged treatment proposals, paperless e-consent, automated recall follow-ups &amp; 1-tap appointment booking.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:5px 0; vertical-align:top; font-size:15px;">🛡️</td>
+                            <td style="padding:5px 0;"><strong>Complete Clinic Compliance &amp; Mobile App:</strong> Autoclave logs, stock expiry alerts, associate revenue splits &amp; your own clinic-branded mobile experience.</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Region Offer -->
                 <div style="background:#F0FDFA; border:1px solid #99F6E4; border-left:4px solid #0D9488; border-radius:10px; padding:14px 16px; margin:18px 0;">
                     <div style="font-size:12px; font-weight:800; color:#0F766E; text-transform:uppercase; margin-bottom:4px;">Included in Your Practice Suite</div>
                     <div style="font-size:13px; color:#134E4A; font-weight:600; line-height:1.5;">${offer.highlight}</div>
                     <div style="font-size:12px; color:#0D9488; font-weight:800; margin-top:8px;">${offer.pricing}</div>
                 </div>
-                <div style="text-align:center; margin:24px 0;">
-                    <a href="${tenantUrl}" style="display:inline-block; background:#0D9488; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:15px; padding:13px 28px; border-radius:10px; box-shadow:0 4px 14px rgba(13,148,136,0.3);">
+
+                <!-- Primary Portal CTA -->
+                <div style="text-align:center; margin:22px 0;">
+                    <a href="${tenantUrl}" style="display:inline-block; background:#0D9488; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:15px; padding:14px 30px; border-radius:10px; box-shadow:0 4px 14px rgba(13,148,136,0.3);">
                         Open ${clinicName} Live Portal &rarr;
                     </a>
                 </div>
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569;">
-                    <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7;">${tenantUrl}</a><br>
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569; margin-bottom:20px;">
+                    <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7; font-weight:700;">${tenantUrl}</a><br>
                     <strong>Clinical Portal Access:</strong> Instant 1-Click Google Sign-In (No username or password required).
                 </div>
+
+                <!-- Highlighted CTO Appointment & Direct Contact Card -->
+                <div style="background:linear-gradient(135deg, #0F172A, #1E293B); border-radius:14px; padding:20px; color:#FFFFFF; margin:22px 0; border:1px solid #334155;">
+                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:#5EEAD4; margin-bottom:6px;">
+                        Direct Leadership &amp; Live 1-on-1 Walkthrough
+                    </div>
+                    <h2 style="margin:0 0 8px; font-size:17px; font-weight:800; color:#FFFFFF; line-height:1.35;">
+                        Want a Personal Demo or Custom Features Tailored to ${clinicName}?
+                    </h2>
+                    <p style="margin:0 0 16px; font-size:13px; color:#CBD5E1; line-height:1.5;">
+                        Speak directly with our CTO &amp; Founder to see how we can customize this entire suite around your clinic's workflow, branding, and growth goals.
+                    </p>
+                    <div style="text-align:center; margin-bottom:16px;">
+                        <a href="https://proconixsoftware.vercel.app/appointmentwithcto" style="display:inline-block; background:#F59E0B; color:#0F172A; text-decoration:none; font-weight:900; font-size:14px; padding:12px 24px; border-radius:10px; box-shadow:0 4px 12px rgba(245,158,11,0.35);">
+                            📅 Book Appointment with CTO &rarr;
+                        </a>
+                    </div>
+                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; font-size:13px; text-align:center;">
+                        <a href="tel:+919238940366" style="color:#99F6E4; text-decoration:none; font-weight:800; background:rgba(255,255,255,0.08); padding:8px 14px; border-radius:8px; display:inline-block;">
+                            📞 CTO Call: +919238940366
+                        </a>
+                        <a href="https://wa.me/971554087129" style="color:#86EFAC; text-decoration:none; font-weight:800; background:rgba(255,255,255,0.08); padding:8px 14px; border-radius:8px; display:inline-block;">
+                            💬 WhatsApp Only: +971554087129
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Standard Contact Us & Founder Sign-off Paragraph -->
+                <div style="border-top:1.5px solid #E2E8F0; padding-top:18px; margin-top:20px; font-size:13px; line-height:1.65; color:#334155;">
+                    <p style="margin:0 0 10px;">
+                        <strong>Contact Us:</strong> Have questions, need a custom clinic setup, or want a guided walkthrough for your doctors and reception team? Reach out directly by phone, WhatsApp, or schedule a priority slot using the appointment link below — we respond promptly.
+                    </p>
+                    <p style="margin:12px 0 0; color:#0F172A;">
+                        Thanks,<br>
+                        <strong>Eng Abdulqadir</strong><br>
+                        CTO (Founder)<br>
+                        🌐 <a href="https://proconixsoftware.vercel.app" style="color:#0284C7; font-weight:700; text-decoration:none;">https://proconixsoftware.vercel.app</a><br>
+                        📞 <a href="tel:+919238940366" style="color:#0F172A; font-weight:700; text-decoration:none;">+919238940366</a> (CTO Call)<br>
+                        💬 <a href="https://wa.me/971554087129" style="color:#15803D; font-weight:700; text-decoration:none;">+971554087129</a> (WhatsApp Only)<br>
+                        📅 <strong>Book Appointment:</strong> <a href="https://proconixsoftware.vercel.app/appointmentwithcto" style="color:#0D9488; font-weight:800; text-decoration:underline;">https://proconixsoftware.vercel.app/appointmentwithcto</a>
+                    </p>
+                </div>
             </div>
-            <div style="background:#F8FAFC; border-top:1px solid #E2E8F0; padding:14px 24px; text-align:center; font-size:11px; color:#94A3B8;">
-                Sent by My Dental Clinic Practice Suite &bull; Reply to this email for a 1-on-1 live walkthrough.
+
+            <div style="background:#F8FAFC; border-top:1px solid #E2E8F0; padding:12px 24px; text-align:center; font-size:11px; color:#94A3B8;">
+                Proconix Software &bull; Dedicated Dental Practice Suite &bull; <a href="https://proconixsoftware.vercel.app/appointmentwithcto" style="color:#0D9488; text-decoration:none; font-weight:700;">Book Appointment with CTO</a>
             </div>
         </div>
     </body>
