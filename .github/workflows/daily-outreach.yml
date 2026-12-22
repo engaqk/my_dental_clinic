@@ -1,0 +1,22 @@
+name: Daily Automated Dental Clinic Outreach (Gmail SMTP)
+
+on:
+  schedule:
+    # Runs daily at 04:00 UTC (09:30 AM IST)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-daily-outreach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Daily 10-Email Gmail SMTP Batch & Auto-Provisioning
+        run: |
+          echo "Triggering daily Gmail SMTP outreach batch..."
+          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "https://mydentalclinic01.vercel.app/api/daily-outreach?action=run-batch")
+          echo "$RESPONSE"
+          STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+          if [ "$STATUS" != "200" ]; then
+            echo "Outreach trigger failed with HTTP $STATUS"
+            exit 1
+          fi
