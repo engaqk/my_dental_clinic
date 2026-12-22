@@ -297,6 +297,9 @@
                 <button type="button" id="headerAppDownloadBtn" onclick="openMobileAppDownloadModal()" aria-label="Mobile App" title="Download Android & iOS App" class="nav-install-btn" style="display: inline-flex; align-items: center; gap: 5px; background: var(--primary-light, #CCFBF1); border: 1.5px solid var(--primary, #0D9488); color: var(--primary, #0D9488); font-weight: 800; font-size: 0.74rem; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap;">
                     <i class="fas fa-mobile-alt"></i> <span class="hide-on-tiny">Get App</span>
                 </button>
+                <button type="button" id="headerUpgradeBtn" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.openUpgradeModal()" aria-label="Upgrade Plan" title="Clinic Plans & 1-Month Free Trial" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border: 1.5px solid #F59E0B; color: #92400E; font-weight: 800; font-size: 0.74rem; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap;">
+                    <i class="fas fa-crown" style="color:#D97706;"></i> <span class="upgrade-btn-label hide-on-tiny">Upgrade</span> <span class="upgrade-btn-tag" style="background:#F59E0B; color:#FFFFFF; font-size:0.62rem; font-weight:900; padding:1px 6px; border-radius:999px;">30D TRIAL</span>
+                </button>
 
                 <!-- Interactive Guided Tour Trigger -->
                 <button type="button" id="headerTourBtn" onclick="GuidedTour.start()" aria-label="Interactive Guide" title="Take Interactive Guided Tour" style="display: inline-flex; align-items: center; gap: 5px; background: #EEF2FF; border: 1.5px solid #C7D2FE; color: #4338CA; font-weight: 800; font-size: 0.74rem; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap;">
@@ -645,6 +648,7 @@
                         <button id="securityLogsBtn" onclick="openSecurityLogsModal()" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Logs"><i class="fas fa-shield-alt"></i> Logs</button>
                         <button id="manageClinicsBtn" onclick="showDashboardTab('superadmin')" class="btn-primary" style="background: #8B5CF6; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Super Admin"><i class="fas fa-building"></i> Super Admin</button>
                         <button id="dashTourBtn" type="button" onclick="GuidedTour.start('doctor')" class="btn-primary" style="background: #EEF2FF; color: #4338CA; border: 1.5px solid #C7D2FE; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Interactive Clinical Portal Guide"><i class="fas fa-route"></i> Guide</button>
+                        <button id="dashUpgradeBtn" type="button" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.openUpgradeModal()" class="btn-primary" style="background: #FFFBEB; color: #92400E; border: 1.5px solid #F59E0B; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Plans & 1-Month Free Trial"><i class="fas fa-crown" style="color:#D97706;"></i> <span class="upgrade-btn-label">Upgrade</span> <span class="upgrade-btn-tag" style="background:#F59E0B; color:#FFFFFF; font-size:0.65rem; font-weight:900; padding:1px 6px; border-radius:999px;">30D TRIAL</span></button>
                         <button onclick="logout()" class="btn-primary" style="background: #EF4444; color: #FFFFFF; height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer;" title="Logout Session"><i class="fas fa-sign-out-alt"></i> Logout</button>
                     </div>
                 </div>
@@ -2830,7 +2834,59 @@
         </div>
     </div>
 
-    <script src="db-api.js?v=47.5"></script>
+    <!-- Dental Upgrade & Regional Pricing Modal -->
+    <div id="dentalUpgradeModal" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.closeUpgradeModal(event)" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.68); z-index:9990; align-items:center; justify-content:center; padding:1rem; overflow-y:auto;">
+        <div style="background:#F8FAFC; border-radius:20px; width:100%; max-width:1160px; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.3); position:relative;">
+            <div style="position:sticky; top:0; z-index:5; background:#FFFFFF; border-bottom:1px solid #E2E8F0; padding:0.9rem 1.35rem; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:900; font-size:1.05rem; color:#0F172A;">
+                    <i class="fas fa-crown" style="color:#D97706;"></i> Clinic Subscription &amp; Regional Plans
+                </div>
+                <button type="button" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.closeUpgradeModal()" style="background:#F1F5F9; border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem; color:#475569;">&times;</button>
+            </div>
+            <div id="dentalUpgradeBody" style="padding:1.35rem;"></div>
+        </div>
+    </div>
+
+    <!-- Dental Plan UPI / Activation Modal -->
+    <div id="dentalPlanPaymentModal" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.closePlanPaymentModal(event)" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9995; align-items:center; justify-content:center; padding:1rem; overflow-y:auto;">
+        <div style="background:#FFFFFF; border-radius:18px; width:100%; max-width:540px; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+            <div style="background:linear-gradient(135deg,#0F766E 0%,#0D9488 100%); color:#FFFFFF; padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-weight:900; font-size:1.05rem;">Activate Clinic Subscription</div>
+                    <div style="font-size:0.75rem; opacity:0.9;">Zero Gateway Fees • Instant Verification</div>
+                </div>
+                <button type="button" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.closePlanPaymentModal()" style="background:rgba(255,255,255,0.2); border:none; color:#FFFFFF; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1.1rem;">&times;</button>
+            </div>
+            <div style="padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem;">
+                <div id="dentalPlanPaymentSummary"></div>
+                <div style="display:flex; gap:1rem; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:0.9rem; flex-wrap:wrap;">
+                    <img src="upi-payment-qr.jpg" alt="Scan UPI QR" style="width:128px; height:128px; object-fit:contain; border-radius:8px; border:1px solid #CBD5E1; background:#FFFFFF;">
+                    <div style="flex:1; min-width:190px; font-size:0.8rem; color:#334155; line-height:1.5;">
+                        <strong style="color:#0F172A; display:block; margin-bottom:4px;">1. Scan &amp; Pay via any UPI App</strong>
+                        GPay, PhonePe, Paytm, BHIM or Bank UPI. After payment, enter the 12-digit UTR / Transaction ID below for instant activation.
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:4px;">UTR / Transaction Reference Number *</label>
+                    <input id="dentalPlanUtrInput" type="text" placeholder="e.g. 412398765432" class="form-input" style="width:100%; padding:0.65rem 0.85rem; border-radius:10px; border:1.5px solid #CBD5E1;">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+                    <div>
+                        <label style="display:block; font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:4px;">Clinic Email</label>
+                        <input id="dentalPlanEmailInput" type="email" placeholder="doctor@clinic.com" class="form-input" style="width:100%; padding:0.55rem 0.75rem; border-radius:10px; border:1.5px solid #CBD5E1;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:4px;">WhatsApp / Phone</label>
+                        <input id="dentalPlanPhoneInput" type="tel" placeholder="+91..." class="form-input" style="width:100%; padding:0.55rem 0.75rem; border-radius:10px; border:1.5px solid #CBD5E1;">
+                    </div>
+                </div>
+                <div id="dentalPlanPaymentStatus" style="display:none; background:#ECFDF5; border:1px solid #6EE7B7; color:#065F46; padding:0.75rem; border-radius:10px; font-size:0.82rem; font-weight:700;"></div>
+                <button id="dentalPlanSubmitBtn" type="button" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.submitPlanPayment()" class="btn-primary" style="width:100%; padding:0.85rem; font-weight:900; border-radius:12px;">Submit Payment &amp; Request Activation</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="db-api.js?v=48.3"></script>
     <script src="auth.js?v=47.5"></script>
     <script src="emailTemplates.js?v=47.5"></script>
     <script src="activityTracker.js?v=47.5"></script>
@@ -2839,6 +2895,7 @@
     <script src="clinical-suite-pro.js?v=47.8"></script>
     <script src="clinical-suite-v2.js?v=47.9"></script>
     <script src="guided-tour.js?v=48.1"></script>
+    <script src="dental-upgrade-plans.js?v=48.3"></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {

@@ -2720,6 +2720,148 @@ class DatabaseAPI {
 
     saveOrthoAlignerRecord(record) { return this._saveTenantRecord('ortho_aligner_records', 'ortho_rec', record, record.patientMobile); }
     getOrthoAlignerRecords(mobile) { return this._getTenantRecords('ortho_aligner_records', 'ortho_rec', mobile); }
+
+    getTenantSubscription(tenantId = null) {
+        const tId = tenantId || this.tenantId || 'default';
+        const PLAN_QUOTAS = { starter: 1, pro: 3, clinicPlus: 10, trial: 3 };
+        const PLAN_CHAIRS = { starter: 2, pro: 5, clinicPlus: 20, trial: 5 };
+
+        let stored = null;
+        try {
+            const raw = localStorage.getItem(`dental_${tId}_subscription`);
+            if (raw) stored = JSON.parse(raw);
+        } catch (e) {}
+
+        const settings = (this.currentSettings && typeof this.currentSettings === 'object') ? this.currentSettings : {};
+
+        // If an active paid plan is stored
+        if (stored && stored.plan && stored.plan !== 'trial') {
+            const expired = stored.planExpiresAt && new Date(stored.planExpiresAt).getTime() < Date.now();
+            return {
+                ...stored,
+                status: expired ? 'expired' : 'active',
+                maxDoctors: stored.maxDoctors || PLAN_QUOTAS[stored.plan] || 1,
+                maxChairs: stored.maxChairs || PLAN_CHAIRS[stored.plan] || 2
+            };
+        }
+
+        // Resolve 1-month (30-day) trial dates from clinic settings or stored trial
+        const trialDays = Number((stored && stored.trialDays) || settings.trialDays || 30);
+        let trialStart = (stored && (stored.trialStartDate || stored.trialStartAt))
+            || settings.trialStartDate
+            || settings.createdAt;
+
+        if (!trialStart) {
+            const startKey = `dental_${tId}_trial_start`;
+            try {
+                trialStart = localStorage.getItem(startKey);
+                if (!trialStart) {
+                    trialStart = new Date().toISOString();
+                    localStorage.setItem(startKey, trialStart);
+                }
+            } catch (e) {
+                trialStart = new Date().toISOString();
+            }
+        }
+
+        const explicitEnd = (stored && (stored.trialEndDate || stored.trialEndsAt)) || settings.trialEndDate;
+        const trialEndsMs = explicitEnd
+            ? new Date(explicitEnd).getTime()
+            : (new Date(trialStart).getTime() + (trialDays * 24 * 60 * 60 * 1000));
+        const daysLeft = Math.max(0, Math.ceil((trialEndsMs - Date.now()) / (24 * 60 * 60 * 1000)));
+
+        return {
+            plan: 'trial',
+            billingCycle: 'monthly',
+            region: (stored && stored.region) || settings.region || null,
+            status: daysLeft > 0 ? 'trial' : 'expired',
+            trialStartDate: trialStart,
+            trialEndDate: new Date(trialEndsMs).toISOString(),
+            trialDays,
+            trialDaysLeft: daysLeft,
+            maxDoctors: PLAN_QUOTAS.trial,
+            maxChairs: PLAN_CHAIRS.trial,
+            customDomainIncluded: false
+        };
+    }
+
+    async loadTenantSubscription(tenantId = null) {
+        const tId = tenantId || this.tenantId || 'default';
+        if (this.useFirebase && this.db && tId) {
+            try {
+                const subSnap = await this.db.collection('tenants').doc(tId).collection('settings').doc('subscription').get();
+                if (subSnap.exists) {
+                    const data = subSnap.data();
+                    if (data && data.plan) {
+                        localStorage.setItem(`dental_${tId}_subscription`, JSON.stringify(data));
+                    }
+                } else {
+                    const trialSnap = await this.db.collection('tenants').doc(tId).collection('settings').doc('trial').get();
+                    if (trialSnap.exists) {
+                        const tData = trialSnap.data();
+                        if (tData) {
+                            localStorage.setItem(`dental_${tId}_subscription`, JSON.stringify({
+                                plan: 'trial',
+                                trialStartDate: tData.trialStartDate,
+                                trialEndDate: tData.trialEndDate,
+                                trialDays: tData.trialDays || 30,
+                                status: tData.trialStatus || 'active'
+                            }));
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('[DB] Could not load tenant subscription:', e);
+            }
+        }
+        try {
+            if (window.DentalUpgradePlans && typeof window.DentalUpgradePlans.syncHeaderPlanBadge === 'function') {
+                window.DentalUpgradePlans.syncHeaderPlanBadge();
+            }
+        } catch (e) {}
+        return this.getTenantSubscription(tId);
+    }
+
+    async submitSubscriptionUpgradeRequest(payload = {}) {
+        const tId = this.tenantId || 'default';
+        const reqId = `upg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const record = {
+            id: reqId,
+            tenantId: tId,
+            clinicName: (this.currentSettings && this.currentSettings.clinicName) || tId,
+            planKey: payload.planKey || 'pro',
+            planName: payload.planName || 'Pro Suite',
+            billingCycle: payload.billingCycle || 'monthly',
+            region: payload.region || 'IN',
+            displayPrice: payload.displayPrice || '',
+            priceInr: Number(payload.priceInr || 0),
+            utrNumber: String(payload.utrNumber || '').trim(),
+            contactEmail: String(payload.contactEmail || '').trim(),
+            contactPhone: String(payload.contactPhone || '').trim(),
+            notes: String(payload.notes || '').trim(),
+            status: 'pending_verification',
+            submittedAt: new Date().toISOString()
+        };
+
+        try {
+            const key = `dental_${tId}_upgrade_requests`;
+            const list = JSON.parse(localStorage.getItem(key) || '[]');
+            list.unshift(record);
+            localStorage.setItem(key, JSON.stringify(list.slice(0, 20)));
+        } catch (e) {}
+
+        if (this.useFirebase && this.db) {
+            try {
+                await Promise.all([
+                    this.db.collection('tenants').doc(tId).collection('subscription_requests').doc(reqId).set(record),
+                    this.db.collection('super_admin_upgrade_requests').doc(reqId).set(record)
+                ]);
+            } catch (e) {
+                console.warn('[DB] Upgrade request save fallback:', e);
+            }
+        }
+        return record;
+    }
 }
 
 // Export singleton instance

@@ -2229,8 +2229,13 @@ function loadClinicSettings() {
         }
 
         window.currentClinicSettings = settings || {};
-        
         const curTenant = (window.dbAPI.tenantId || sessionStorage.getItem('activeTenantSlug') || localStorage.getItem('activeTenantId') || 'default').toLowerCase().trim();
+        if (typeof window.dbAPI.loadTenantSubscription === 'function') {
+            window.dbAPI.loadTenantSubscription(curTenant).catch(() => {});
+        }
+        if (window.DentalUpgradePlans && typeof window.DentalUpgradePlans.syncHeaderPlanBadge === 'function') {
+            window.DentalUpgradePlans.syncHeaderPlanBadge();
+        }
         const isSlugTenant = curTenant && curTenant !== 'default';
 
         let clinicName = settings.clinic_name || settings.name;
