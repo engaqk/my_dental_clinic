@@ -199,7 +199,93 @@ async function verifyEmailDomainMx(email) {
     }
 }
 
+async function discoverFromOverpass(existingEmailsSet) {
+    // Query real dental clinics from OpenStreetMap Overpass API across India, UAE, UK, USA, Singapore, Australia
+    const regions = [
+        { bbox: '8.0,68.0,35.5,97.4', region: 'India', defaultCity: 'India' },
+        { bbox: '22.5,51.5,26.2,56.5', region: 'UAE', defaultCity: 'Dubai' },
+        { bbox: '49.9,-8.2,58.7,1.8', region: 'UK', defaultCity: 'London' },
+        { bbox: '24.5,-125.0,49.4,-66.9', region: 'USA', defaultCity: 'USA' },
+        { bbox: '1.15,103.6,1.48,104.05', region: 'Singapore', defaultCity: 'Singapore' },
+        { bbox: '-43.6,113.0,-10.6,153.6', region: 'Australia', defaultCity: 'Sydney' }
+    ];
+
+    const dayOffset = new Date().getUTCDate() % regions.length;
+    const orderedRegions = [...regions.slice(dayOffset), ...regions.slice(0, dayOffset)];
+    const discovered = [];
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'test.com'];
+
+    for (const reg of orderedRegions) {
+        if (discovered.length >= 12) break;
+        try {
+            const ql = `[out:json][timeout:15];(node["amenity"="dentist"]["email"](${reg.bbox});node["amenity"="dentist"]["contact:email"](${reg.bbox});way["amenity"="dentist"]["email"](${reg.bbox});way["amenity"="dentist"]["contact:email"](${reg.bbox}););out body 80;`;
+            const resp = await fetch('https://overpass-api.de/api/interpreter', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'User-Agent': 'MyDentalClinicOutreach/1.0'
+                },
+                body: 'data=' + encodeURIComponent(ql)
+            });
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            const elements = Array.isArray(data?.elements) ? data.elements : [];
+
+            for (const el of elements) {
+                const tags = el.tags || {};
+                const rawEmail = (tags.email || tags['contact:email'] || '').split(/[;,]/)[0].trim().toLowerCase();
+                const clinicName = (tags.name || tags['name:en'] || '').trim();
+                if (!rawEmail || !clinicName || !emailRegex.test(rawEmail)) continue;
+                const domain = rawEmail.split('@')[1] || '';
+                if (
+                    existingEmailsSet.has(rawEmail) ||
+                    rawEmail.includes('noreply') ||
+                    rawEmail.includes('no-reply') ||
+                    rawEmail.includes('abdulqadir.galaxy53') ||
+                    rawEmail.includes('mydentalapp77') ||
+                    blockedDomains.some(b => domain.includes(b))
+                ) continue;
+
+                const mxValid = await verifyEmailDomainMx(rawEmail);
+                if (!mxValid) continue;
+
+                existingEmailsSet.add(rawEmail);
+                const city = (tags['addr:city'] || reg.defaultCity).trim();
+                const slug = clinicName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28)
+                    || (rawEmail.split('@')[0] + '-' + domain.split('.')[0]).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28);
+                if (!slug || slug.length < 3) continue;
+
+                const doctorContact = (clinicName.toLowerCase().startsWith('dr.') || clinicName.toLowerCase().startsWith('dr '))
+                    ? clinicName
+                    : `${clinicName} Team`;
+
+                const leadObj = {
+                    recordType: 'outreach_queue',
+                    name: clinicName,
+                    businessName: clinicName,
+                    contactName: doctorContact,
+                    email: rawEmail,
+                    slug,
+                    region: reg.region,
+                    city,
+                    discoveredVia: 'overpass_mx_verified',
+                    createdAt: new Date().toISOString()
+                };
+                await fsSetDoc(`daily_outreach_records/lead_${slug}_${Date.now()}`, leadObj).catch(() => {});
+                discovered.push(leadObj);
+                if (discovered.length >= 12) break;
+            }
+        } catch (e) {}
+    }
+    return discovered;
+}
+
 async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
+    const discovered = await discoverFromOverpass(existingEmailsSet);
+    if (discovered.length >= 12) return discovered;
+
     const allQueries = [
         { q: '"dental clinic" "@gmail.com" Mumbai OR Thane OR Navi Mumbai contact', region: 'India', city: 'Mumbai' },
         { q: '"dental clinic" "@gmail.com" Pune OR Nashik OR Nagpur contact', region: 'India', city: 'Pune' },
@@ -221,7 +307,6 @@ async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
     const dayOffset = new Date().getUTCDate() % allQueries.length;
     const queries = [...allQueries.slice(dayOffset), ...allQueries.slice(0, dayOffset)];
 
-    const discovered = [];
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
     const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'duckduckgo.com', 'google.com', 'facebook.com', 'instagram.com', 'twitter.com', 'schema.org', 'w3.org'];
     const badExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.css', '.js'];
