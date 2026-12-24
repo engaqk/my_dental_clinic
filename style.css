@@ -9,8 +9,8 @@
   --accent: #F59E0B;         /* Amber 500 */
   --accent-light: #FEF3C7;
   
-  --bg-main: #FFFFFF;
-  --bg-soft: #F8FAFC;
+  --bg-main: #F8FAFC;
+  --bg-soft: #F1F5F9;
   --bg-dark: #0F172A;
   
   --text-main: #1E293B;
@@ -31,7 +31,7 @@
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-premium: 0 30px 60px -12px rgba(15, 23, 42, 0.12);
+  --shadow-premium: 0 20px 45px -15px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
   
   --transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
   --header-height: 80px;
@@ -524,14 +524,14 @@ nav a.active { color: var(--primary); }
 }
 
 .stat-box {
-  background: white;
-  padding: 1.75rem;
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  padding: 1.5rem;
+  border-radius: 20px;
   box-shadow: var(--shadow-premium);
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  border: 1px solid rgba(226, 232, 240, 0.6);
+  gap: 1.15rem;
+  border: 1px solid #E2E8F0;
   transition: var(--transition);
 }
 
@@ -553,18 +553,45 @@ nav a.active { color: var(--primary); }
 .stat-box h3 { font-size: 1.15rem; margin-bottom: 0.25rem; }
 .stat-box p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
 
-/* --- APPOINTMENT FORM --- */
+/* --- APPOINTMENT FORM & MODERN SPLIT HERO LAYOUT --- */
 .appointment-form {
-  background: white;
-  border-radius: var(--radius-xl);
-  padding: 3rem 1.5rem;
-  box-shadow: var(--shadow-premium);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  margin-bottom: 80px;
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 24px 55px -15px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.04);
+  border: 1px solid #E2E8F0;
+  margin-bottom: 3rem;
 }
 
 @media (min-width: 768px) {
-  .appointment-form { padding: 5rem; max-width: 900px; margin: 0 auto 100px; }
+  .appointment-form { padding: 2.35rem; max-width: 900px; margin: 0 auto 3.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .booking-form-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(380px, 0.95fr);
+    gap: 2rem;
+    align-items: start;
+    padding-top: 0.75rem;
+  }
+  .booking-form-wrapper .clinic-showcase-hero {
+    margin-bottom: 0;
+  }
+  .booking-form-wrapper .appointment-form {
+    position: sticky;
+    top: calc(var(--header-height) + 18px);
+    max-width: 100%;
+    margin: 0;
+    padding: 2rem 2rem;
+  }
+  .booking-form-wrapper .appointment-form .section-title {
+    font-size: 2rem;
+    margin-bottom: 0.25rem;
+  }
+  .booking-form-wrapper .appointment-form .form-group {
+    margin-bottom: 1.15rem;
+  }
 }
 
 .section-title {
@@ -657,11 +684,11 @@ select option {
 }
 
 .dashboard-card {
-  background: white;
-  border-radius: var(--radius-lg);
-  padding: 1.75rem;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 1.65rem;
   box-shadow: var(--shadow-premium);
-  border: 1px solid rgba(226, 232, 240, 0.6);
+  border: 1px solid #E2E8F0;
   transition: var(--transition);
 }
 
