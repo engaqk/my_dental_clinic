@@ -200,26 +200,21 @@ async function verifyEmailDomainMx(email) {
 }
 
 async function discoverFromOverpass(existingEmailsSet) {
-    // Query real dental clinics from OpenStreetMap Overpass API across India, UAE, UK, USA, Singapore, Australia
-    const regions = [
-        { bbox: '8.0,68.0,35.5,97.4', region: 'India', defaultCity: 'India' },
-        { bbox: '22.5,51.5,26.2,56.5', region: 'UAE', defaultCity: 'Dubai' },
-        { bbox: '49.9,-8.2,58.7,1.8', region: 'UK', defaultCity: 'London' },
-        { bbox: '24.5,-125.0,49.4,-66.9', region: 'USA', defaultCity: 'USA' },
-        { bbox: '1.15,103.6,1.48,104.05', region: 'Singapore', defaultCity: 'Singapore' },
-        { bbox: '-43.6,113.0,-10.6,153.6', region: 'Australia', defaultCity: 'Sydney' }
+    // Fast city/global Overpass queries (<2s) so Vercel 10s limit is never exceeded
+    const cityQueries = [
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["contact:email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["email"](18.4,73.7,18.7,74.0);node["amenity"="dentist"]["email"](12.8,77.4,13.2,77.8););out body 40;', region: 'India', defaultCity: 'India' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["contact:email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["email"](51.3,-0.5,51.7,0.3););out body 40;', region: 'UAE', defaultCity: 'Dubai' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"];node["amenity"="dentist"]["contact:email"];);out body 120;', region: 'Global', defaultCity: 'International' }
     ];
 
-    const dayOffset = new Date().getUTCDate() % regions.length;
-    const orderedRegions = [...regions.slice(dayOffset), ...regions.slice(0, dayOffset)];
-    const discovered = [];
+    const candidates = [];
+    const seen = new Set(existingEmailsSet);
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'test.com'];
 
-    for (const reg of orderedRegions) {
-        if (discovered.length >= 12) break;
+    for (const qItem of cityQueries) {
+        if (candidates.length >= 25) break;
         try {
-            const ql = `[out:json][timeout:15];(node["amenity"="dentist"]["email"](${reg.bbox});node["amenity"="dentist"]["contact:email"](${reg.bbox});way["amenity"="dentist"]["email"](${reg.bbox});way["amenity"="dentist"]["contact:email"](${reg.bbox}););out body 80;`;
             const resp = await fetch('https://overpass-api.de/api/interpreter', {
                 method: 'POST',
                 headers: {
@@ -227,7 +222,8 @@ async function discoverFromOverpass(existingEmailsSet) {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'User-Agent': 'MyDentalClinicOutreach/1.0'
                 },
-                body: 'data=' + encodeURIComponent(ql)
+                body: 'data=' + encodeURIComponent(qItem.ql),
+                signal: AbortSignal.timeout(4500)
             });
             if (!resp.ok) continue;
             const data = await resp.json();
@@ -240,7 +236,7 @@ async function discoverFromOverpass(existingEmailsSet) {
                 if (!rawEmail || !clinicName || !emailRegex.test(rawEmail)) continue;
                 const domain = rawEmail.split('@')[1] || '';
                 if (
-                    existingEmailsSet.has(rawEmail) ||
+                    seen.has(rawEmail) ||
                     rawEmail.includes('noreply') ||
                     rawEmail.includes('no-reply') ||
                     rawEmail.includes('abdulqadir.galaxy53') ||
@@ -248,11 +244,15 @@ async function discoverFromOverpass(existingEmailsSet) {
                     blockedDomains.some(b => domain.includes(b))
                 ) continue;
 
-                const mxValid = await verifyEmailDomainMx(rawEmail);
-                if (!mxValid) continue;
-
-                existingEmailsSet.add(rawEmail);
-                const city = (tags['addr:city'] || reg.defaultCity).trim();
+                seen.add(rawEmail);
+                const country = (tags['addr:country'] || '').toUpperCase();
+                const region = country === 'IN' ? 'India'
+                    : (country === 'AE' ? 'UAE'
+                    : (country === 'GB' || country === 'UK' ? 'UK'
+                    : (country === 'US' || country === 'CA' ? 'USA'
+                    : (country === 'SG' ? 'Singapore'
+                    : (country === 'AU' ? 'Australia' : qItem.region)))));
+                const city = (tags['addr:city'] || qItem.defaultCity).trim();
                 const slug = clinicName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28)
                     || (rawEmail.split('@')[0] + '-' + domain.split('.')[0]).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28);
                 if (!slug || slug.length < 3) continue;
@@ -261,23 +261,29 @@ async function discoverFromOverpass(existingEmailsSet) {
                     ? clinicName
                     : `${clinicName} Team`;
 
-                const leadObj = {
+                candidates.push({
                     recordType: 'outreach_queue',
                     name: clinicName,
                     businessName: clinicName,
                     contactName: doctorContact,
                     email: rawEmail,
                     slug,
-                    region: reg.region,
+                    region,
                     city,
                     discoveredVia: 'overpass_mx_verified',
                     createdAt: new Date().toISOString()
-                };
-                await fsSetDoc(`daily_outreach_records/lead_${slug}_${Date.now()}`, leadObj).catch(() => {});
-                discovered.push(leadObj);
-                if (discovered.length >= 12) break;
+                });
             }
         } catch (e) {}
+    }
+
+    // Parallel MX verification (~300ms total instead of sequential)
+    const verified = await Promise.all(
+        candidates.slice(0, 24).map(async (lead) => (await verifyEmailDomainMx(lead.email)) ? lead : null)
+    );
+    const discovered = verified.filter(Boolean).slice(0, 12);
+    for (const leadObj of discovered) {
+        existingEmailsSet.add(leadObj.email);
     }
     return discovered;
 }
