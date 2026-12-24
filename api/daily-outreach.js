@@ -182,14 +182,49 @@ function getISTTimeString() {
 }
 
 // Automated web lead discovery (DuckDuckGo HTML public search) to replenish prospect queue automatically
+const dns = require('dns').promises;
+
+async function verifyEmailDomainMx(email) {
+    const domain = (email.split('@')[1] || '').toLowerCase().trim();
+    if (!domain || !domain.includes('.')) return false;
+    if (['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'].includes(domain)) return true;
+    try {
+        const mx = await Promise.race([
+            dns.resolveMx(domain),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('MX timeout')), 2500))
+        ]);
+        return Array.isArray(mx) && mx.length > 0;
+    } catch (e) {
+        return false;
+    }
+}
+
 async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
-    const queries = [
-        { q: '"dental clinic" "@gmail.com" Pune OR Jaipur OR Indore contact', region: 'India', city: 'India' },
-        { q: '"dental clinic" "info@" Toronto OR Vancouver OR Manchester email', region: 'Global', city: 'International' }
+    const allQueries = [
+        { q: '"dental clinic" "@gmail.com" Mumbai OR Thane OR Navi Mumbai contact', region: 'India', city: 'Mumbai' },
+        { q: '"dental clinic" "@gmail.com" Pune OR Nashik OR Nagpur contact', region: 'India', city: 'Pune' },
+        { q: '"dental clinic" "@gmail.com" Bengaluru OR Mysuru OR Mangalore contact', region: 'India', city: 'Bengaluru' },
+        { q: '"dental clinic" "@gmail.com" Hyderabad OR Secunderabad OR Vijayawada contact', region: 'India', city: 'Hyderabad' },
+        { q: '"dental clinic" "@gmail.com" Chennai OR Coimbatore OR Madurai contact', region: 'India', city: 'Chennai' },
+        { q: '"dental clinic" "@gmail.com" Ahmedabad OR Surat OR Vadodara contact', region: 'India', city: 'Ahmedabad' },
+        { q: '"dental clinic" "@gmail.com" Delhi OR Noida OR Gurgaon contact', region: 'India', city: 'Delhi NCR' },
+        { q: '"dental clinic" "@gmail.com" Jaipur OR Udaipur OR Indore OR Bhopal contact', region: 'India', city: 'Jaipur' },
+        { q: '"dental clinic" "@gmail.com" Kochi OR Trivandrum OR Kolkata OR Chandigarh contact', region: 'India', city: 'Kochi' },
+        { q: '"dental clinic" "info@" Dubai OR Abu Dhabi OR Sharjah email', region: 'UAE', city: 'Dubai' },
+        { q: '"dental practice" "info@" London OR Manchester OR Birmingham email', region: 'UK', city: 'London' },
+        { q: '"dental clinic" "info@" Toronto OR Vancouver OR Calgary email', region: 'USA', city: 'Toronto' },
+        { q: '"dental" "appointment" "info@" Austin OR Chicago OR San Diego email', region: 'USA', city: 'USA' },
+        { q: '"dental clinic" "info@" Singapore OR Sydney OR Melbourne email', region: 'Singapore', city: 'Singapore' }
     ];
+
+    // Rotate starting offset daily so fresh cities are searched every day
+    const dayOffset = new Date().getUTCDate() % allQueries.length;
+    const queries = [...allQueries.slice(dayOffset), ...allQueries.slice(0, dayOffset)];
+
     const discovered = [];
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-    const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'duckduckgo.com', 'google.com', 'facebook.com'];
+    const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'duckduckgo.com', 'google.com', 'facebook.com', 'instagram.com', 'twitter.com', 'schema.org', 'w3.org'];
+    const badExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.css', '.js'];
 
     for (const item of queries) {
         try {
@@ -205,18 +240,24 @@ async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
                 const domain = em.split('@')[1] || '';
                 if (
                     existingEmailsSet.has(em) ||
+                    em.length > 80 ||
                     em.includes('noreply') ||
                     em.includes('no-reply') ||
+                    em.includes('support@wix') ||
                     em.includes('abdulqadir.galaxy53') ||
-                    em.endsWith('.png') ||
-                    em.endsWith('.jpg') ||
+                    em.includes('mydentalapp77') ||
+                    badExtensions.some(ext => em.endsWith(ext)) ||
                     blockedDomains.some(b => domain.includes(b))
                 ) continue;
+
+                const mxValid = await verifyEmailDomainMx(em);
+                if (!mxValid) continue;
 
                 existingEmailsSet.add(em);
                 const prefix = em.split('@')[0].replace(/[._-]+/g, ' ').trim();
                 const prettyName = (prefix.length > 3 ? prefix.replace(/\b\w/g, c => c.toUpperCase()) : 'Smile Care') + ' Dental Clinic';
-                const slug = (em.split('@')[0] + '-' + domain.split('.')[0]).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+                const slug = (em.split('@')[0] + '-' + domain.split('.')[0]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+                if (!slug || slug.length < 3) continue;
 
                 const leadObj = {
                     recordType: 'outreach_queue',
@@ -227,12 +268,12 @@ async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
                     slug,
                     region: item.region,
                     city: item.city,
-                    discoveredVia: 'auto_web_search',
+                    discoveredVia: 'auto_web_search_mx_verified',
                     createdAt: new Date().toISOString()
                 };
                 await fsSetDoc(`daily_outreach_records/lead_${slug}_${Date.now()}`, leadObj).catch(() => {});
                 discovered.push(leadObj);
-                if (discovered.length >= 10) return discovered;
+                if (discovered.length >= 12) return discovered;
             }
         } catch(e) {}
     }

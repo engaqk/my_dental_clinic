@@ -2,8 +2,9 @@ name: Daily Automated Dental Clinic Outreach (Gmail SMTP)
 
 on:
   schedule:
-    # Runs daily at 04:00 UTC (09:30 AM IST)
-    - cron: '0 4 * * *'
+    # Backup runs off top-of-the-hour (09:53 AM IST & 12:47 PM IST) so 10/day is guaranteed without exceeding cap
+    - cron: '23 4 * * *'
+    - cron: '17 7 * * *'
   workflow_dispatch:
 
 jobs:
