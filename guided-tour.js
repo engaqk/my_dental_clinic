@@ -32,13 +32,31 @@
         return s.clinic_name || s.name || 'Dental Clinic';
     }
 
-    function getTourSeenKey() {
-        return 'clinic_guided_tour_seen_' + getTenantId();
+    function getCurrentUserEmail(explicitEmail) {
+        if (explicitEmail && String(explicitEmail).trim()) {
+            return String(explicitEmail).trim().toLowerCase();
+        }
+        try {
+            const staff = JSON.parse(sessionStorage.getItem('staffUser') || 'null');
+            if (staff && staff.email) return String(staff.email).trim().toLowerCase();
+        } catch(e) {}
+        try {
+            const pat = JSON.parse(localStorage.getItem('tenant_patient_user_' + getTenantId()) || 'null');
+            if (pat && pat.email) return String(pat.email).trim().toLowerCase();
+        } catch(e) {}
+        return '';
     }
 
-    function markTourSeen() {
+    function getTourSeenKey(explicitEmail) {
+        const email = getCurrentUserEmail(explicitEmail);
+        if (!email) return '';
+        return 'clinic_guided_tour_seen_' + getTenantId() + '_' + email;
+    }
+
+    function markTourSeen(explicitEmail) {
         try {
-            localStorage.setItem(getTourSeenKey(), 'true');
+            const key = getTourSeenKey(explicitEmail);
+            if (key) localStorage.setItem(key, 'true');
         } catch(e) {}
     }
 
@@ -351,19 +369,25 @@
         if (overlayEl) overlayEl.style.display = 'none';
     }
 
-    // Auto-start ONLY for first-time visitors, waiting cleanly until startup modals close
-    function initFirstTimeAutoTour() {
+    // Auto-start ONLY after a user logs in, and ONLY once per user per clinic.
+    // Subsequent replays require clicking the Tour / Guide button.
+    function autoStartForUser(userEmail, mode) {
+        const email = getCurrentUserEmail(userEmail);
+        if (!email) return;
+
+        const key = getTourSeenKey(email);
+        if (!key) return;
         try {
-            if (localStorage.getItem(getTourSeenKey()) === 'true') return;
+            if (localStorage.getItem(key) === 'true') return;
         } catch(e) { return; }
 
         let attempts = 0;
         const timer = setInterval(() => {
             attempts++;
-            if (attempts > 45) { clearInterval(timer); return; }
+            if (attempts > 25) { clearInterval(timer); return; }
 
             try {
-                if (localStorage.getItem(getTourSeenKey()) === 'true') {
+                if (localStorage.getItem(key) === 'true') {
                     clearInterval(timer);
                     return;
                 }
@@ -381,21 +405,17 @@
 
             if (!isModalBlocking && document.readyState === 'complete') {
                 clearInterval(timer);
-                setTimeout(() => startTour('public'), 450);
+                markTourSeen(email);
+                setTimeout(() => startTour(mode || 'public'), 450);
             }
-        }, 900);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => setTimeout(initFirstTimeAutoTour, 1400));
-    } else {
-        setTimeout(initFirstTimeAutoTour, 1400);
+        }, 500);
     }
 
     window.GuidedTour = {
         start: startTour,
         next: nextStep,
         prev: prevStep,
-        end: endTour
+        end: endTour,
+        autoStartForUser: autoStartForUser
     };
 })(window);

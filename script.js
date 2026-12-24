@@ -1917,6 +1917,9 @@ async function loginStaffAsDoctor(user) {
     if (typeof showSection === 'function') showSection('dashboard');
     if (typeof refreshDashboard === 'function') refreshDashboard();
     if (typeof switchActiveStaffRole === 'function') switchActiveStaffRole(role);
+    if (window.GuidedTour && typeof window.GuidedTour.autoStartForUser === 'function') {
+        window.GuidedTour.autoStartForUser(userEmail, 'doctor');
+    }
 }
 
 async function handleFirstTimeGoogleSignIn() {
@@ -2121,6 +2124,9 @@ async function setupLoggedInPatient(user) {
     // Also sync with patient portal dashboard
     if (typeof setupPatientDashboard === 'function') {
         setupPatientDashboard(user.email, user.displayName || 'Patient');
+    }
+    if (window.GuidedTour && typeof window.GuidedTour.autoStartForUser === 'function') {
+        window.GuidedTour.autoStartForUser(user.email, 'public');
     }
 }
 
