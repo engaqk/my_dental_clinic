@@ -2,8 +2,10 @@ name: Daily Automated Dental Clinic Outreach (Gmail SMTP)
 
 on:
   schedule:
-    # Backup runs off top-of-the-hour (09:53 AM IST & 12:47 PM IST) so 10/day is guaranteed without exceeding cap
-    - cron: '23 4 * * *'
+    # 3 staggered free daily triggers (09:49 AM, 11:13 AM, 12:47 PM IST) off :00 UTC so GitHub never drops them;
+    # 10/day cap + 30-day deduplication ensures strictly 10 new MX-verified leads/day via Gmail SMTP.
+    - cron: '19 4 * * *'
+    - cron: '43 5 * * *'
     - cron: '17 7 * * *'
   workflow_dispatch:
 

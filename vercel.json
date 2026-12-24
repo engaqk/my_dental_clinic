@@ -14,12 +14,6 @@
     { "source": "/superadmin", "destination": "/superadmin.html" },
     { "source": "/:slug([a-z0-9-]+)", "destination": "/?c=:slug" }
   ],
-  "crons": [
-    {
-      "path": "/api/daily-outreach?action=run-batch",
-      "schedule": "0 4 * * *"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
