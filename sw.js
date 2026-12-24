@@ -4,7 +4,7 @@
  * Features: Instant auto-update, Network-First strategy for deployments, Cache-First for static CDNs, offline fallback.
  */
 
-const CACHE_NAME = 'dental-clinic-v48.3.1';
+const CACHE_NAME = 'dental-clinic-v48.3.2';
 
 const ASSETS = [
     './',
@@ -106,11 +106,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 4. Network-First Strategy for Navigation (HTML) and Core JS/CSS
+    // 4. Network-First Strategy for HTML Navigation; Stale-While-Revalidate for versioned JS/CSS
     const isNavigation = event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/');
-    const isCodeAsset = url.endsWith('.js') || url.endsWith('.css');
+    const urlPath = url.split('?')[0];
+    const isCodeAsset = urlPath.endsWith('.js') || urlPath.endsWith('.css');
 
-    if (isNavigation || isCodeAsset) {
+    if (isNavigation) {
         event.respondWith(
             fetch(event.request).then(networkResponse => {
                 if (networkResponse && networkResponse.status === 200) {
@@ -121,11 +122,26 @@ self.addEventListener('fetch', (event) => {
                 }
                 return networkResponse;
             }).catch(() => {
-                // Network unavailable -> fallback to offline cache
                 return caches.match(event.request, { ignoreSearch: true }).then(cachedResponse => {
                     if (cachedResponse) return cachedResponse;
-                    if (isNavigation) return caches.match('index.html');
+                    return caches.match('index.html');
                 });
+            })
+        );
+        return;
+    }
+
+    if (isCodeAsset) {
+        event.respondWith(
+            caches.match(event.request).then(cachedResponse => {
+                const fetchPromise = fetch(event.request).then(networkResponse => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const responseClone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+                    }
+                    return networkResponse;
+                }).catch(() => cachedResponse);
+                return cachedResponse || fetchPromise;
             })
         );
         return;

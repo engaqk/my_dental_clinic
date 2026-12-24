@@ -218,10 +218,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <link rel="stylesheet" href="style.css?v=47.5.2">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+    </noscript>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
@@ -246,7 +252,7 @@
     <meta name="twitter:description" id="twitterDescMeta" content="Instant chairside appointments, interactive visual odontogram charting &amp; verified prescriptions.">
     <meta name="twitter:image" id="twitterImageMeta" content="/api/tenant-icon?size=512&amp;format=png">
     <link rel="image_src" id="imageSrcLink" href="/api/tenant-icon?size=512&amp;format=png">
-    <script src="translations.js?v=35"></script>
+    <script src="translations.js?v=35" defer></script>
 </head>
 <body>
     <header>
@@ -2886,16 +2892,16 @@
         </div>
     </div>
 
-    <script src="db-api.js?v=48.3"></script>
-    <script src="auth.js?v=47.5"></script>
-    <script src="emailTemplates.js?v=47.5"></script>
-    <script src="activityTracker.js?v=47.5"></script>
-    <script src="script.js?v=47.5"></script>
-    <script src="premium-features.js?v=47.5"></script>
-    <script src="clinical-suite-pro.js?v=47.8"></script>
-    <script src="clinical-suite-v2.js?v=47.9"></script>
-    <script src="guided-tour.js?v=48.1"></script>
-    <script src="dental-upgrade-plans.js?v=48.3.1"></script>
+    <script src="db-api.js?v=48.3" defer></script>
+    <script src="auth.js?v=47.5" defer></script>
+    <script src="emailTemplates.js?v=47.5" defer></script>
+    <script src="activityTracker.js?v=47.5" defer></script>
+    <script src="script.js?v=48.3.2" defer></script>
+    <script src="premium-features.js?v=47.5" defer></script>
+    <script src="clinical-suite-pro.js?v=47.8" defer></script>
+    <script src="clinical-suite-v2.js?v=47.9" defer></script>
+    <script src="guided-tour.js?v=48.1" defer></script>
+    <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {

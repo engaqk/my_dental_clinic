@@ -46,10 +46,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             const pathName = window.location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
             window.dbAPI.trackRouteVisit('visit:' + pathName);
         }
-        await refreshDashboard();
         loadClinicSettings();
         initQRCode();
         if (window.checkSuperAdmin) window.checkSuperAdmin();
+        if (sessionStorage.getItem('staffUser')) {
+            refreshDashboard();
+        } else if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(() => refreshDashboard(), { timeout: 1200 });
+        } else {
+            setTimeout(() => refreshDashboard(), 400);
+        }
 
         // Check for SuperAdmin direct URL navigation (?login=superadmin or ?superadmin=true)
         const urlParams = new URLSearchParams(window.location.search);
@@ -110,18 +116,23 @@ async function refreshDashboard() {
     if (typeof checkSuperAdminUI === 'function') checkSuperAdminUI();
     console.log('💎 Premium Engine: Syncing Dashboard Analytics...');
     
-    const appointments = await window.dbAPI.getAppointments();
-    
-    // Total Revenue Sync (Whole Clinic)
-    let allTxns = [];
-    if (window.dbAPI.db && window.dbAPI.useFirebase) {
-        try {
-            const snap = await window.dbAPI.getCollection('payments').get();
-            snap.forEach(doc => allTxns.push(doc.data()));
-        } catch(e) { console.error('Error loading payments:', e); }
-    } else {
-        allTxns = window.dbAPI ? window.dbAPI.getLocalData('dentalPayments', []) : (JSON.parse(localStorage.getItem('dentalPayments')) || []);
-    }
+    const [appointments, allTxns] = await Promise.all([
+        window.dbAPI.getAppointments(),
+        (async () => {
+            if (window.dbAPI.db && window.dbAPI.useFirebase) {
+                try {
+                    const snap = await window.dbAPI.getCollection('payments').get();
+                    const list = [];
+                    snap.forEach(doc => list.push(doc.data()));
+                    return list;
+                } catch(e) {
+                    console.error('Error loading payments:', e);
+                    return [];
+                }
+            }
+            return window.dbAPI ? window.dbAPI.getLocalData('dentalPayments', []) : (JSON.parse(localStorage.getItem('dentalPayments')) || []);
+        })()
+    ]);
     
     const revenue = allTxns.filter(t => t.type === 'payment').reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
 
