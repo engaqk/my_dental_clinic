@@ -200,11 +200,29 @@ async function verifyEmailDomainMx(email) {
 }
 
 async function discoverFromOverpass(existingEmailsSet) {
-    // Fast city/global Overpass queries (<2s) so Vercel 10s limit is never exceeded
-    const cityQueries = [
-        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["contact:email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["email"](18.4,73.7,18.7,74.0);node["amenity"="dentist"]["email"](12.8,77.4,13.2,77.8););out body 40;', region: 'India', defaultCity: 'India' },
-        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["contact:email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["email"](51.3,-0.5,51.7,0.3););out body 40;', region: 'UAE', defaultCity: 'Dubai' },
-        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"];node["amenity"="dentist"]["contact:email"];);out body 120;', region: 'Global', defaultCity: 'International' }
+    // Rotating daily pool of city/region Overpass queries (<2.5s each) so fresh clinics are found every single day
+    const cityClusters = [
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["contact:email"](18.8,72.7,19.3,73.1);node["amenity"="dentist"]["email"](18.4,73.7,18.7,74.0););out body 50;', region: 'India', defaultCity: 'Mumbai / Pune' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](12.8,77.4,13.2,77.8);node["amenity"="dentist"]["contact:email"](12.8,77.4,13.2,77.8);node["amenity"="dentist"]["email"](17.2,78.3,17.6,78.6););out body 50;', region: 'India', defaultCity: 'Bengaluru / Hyderabad' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](28.4,76.9,28.9,77.4);node["amenity"="dentist"]["contact:email"](28.4,76.9,28.9,77.4);node["amenity"="dentist"]["email"](22.9,72.4,23.2,72.7););out body 50;', region: 'India', defaultCity: 'Delhi NCR / Ahmedabad' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](12.9,80.1,13.2,80.35);node["amenity"="dentist"]["contact:email"](12.9,80.1,13.2,80.35);node["amenity"="dentist"]["email"](9.8,76.2,10.1,76.4););out body 50;', region: 'India', defaultCity: 'Chennai / Kochi' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["contact:email"](24.9,54.9,25.4,55.5);node["amenity"="dentist"]["email"](24.3,54.2,24.6,54.6););out body 50;', region: 'UAE', defaultCity: 'Dubai / Abu Dhabi' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](51.3,-0.5,51.7,0.3);node["amenity"="dentist"]["contact:email"](51.3,-0.5,51.7,0.3););out body 50;', region: 'UK', defaultCity: 'London' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](53.3,-2.5,53.6,-1.4);node["amenity"="dentist"]["contact:email"](53.3,-2.5,53.6,-1.4);node["amenity"="dentist"]["email"](52.3,-2.0,52.6,-1.7););out body 50;', region: 'UK', defaultCity: 'Manchester / Birmingham' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](43.5,-79.7,43.9,-79.1);node["amenity"="dentist"]["contact:email"](43.5,-79.7,43.9,-79.1);node["amenity"="dentist"]["email"](49.1,-123.3,49.4,-122.7););out body 50;', region: 'USA', defaultCity: 'Toronto / Vancouver' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](40.5,-74.3,40.9,-73.7);node["amenity"="dentist"]["contact:email"](40.5,-74.3,40.9,-73.7);node["amenity"="dentist"]["email"](41.7,-87.9,42.0,-87.5););out body 50;', region: 'USA', defaultCity: 'New York / Chicago' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](33.7,-118.6,34.3,-118.0);node["amenity"="dentist"]["contact:email"](33.7,-118.6,34.3,-118.0);node["amenity"="dentist"]["email"](30.1,-97.9,30.5,-97.5););out body 50;', region: 'USA', defaultCity: 'Los Angeles / Austin' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](1.15,103.6,1.48,104.05);node["amenity"="dentist"]["contact:email"](1.15,103.6,1.48,104.05););out body 50;', region: 'Singapore', defaultCity: 'Singapore' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](-34.1,150.8,-33.6,151.4);node["amenity"="dentist"]["email"](-38.0,144.7,-37.6,145.2););out body 50;', region: 'Australia', defaultCity: 'Sydney / Melbourne' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"];node["amenity"="dentist"]["contact:email"];);out body 250;', region: 'Global', defaultCity: 'International' }
+    ];
+
+    const dayIndex = Math.floor(Date.now() / 86400000);
+    const rot = dayIndex % (cityClusters.length - 1);
+    const orderedClusters = [
+        ...cityClusters.slice(rot, cityClusters.length - 1),
+        ...cityClusters.slice(0, rot),
+        cityClusters[cityClusters.length - 1]
     ];
 
     const candidates = [];
@@ -212,8 +230,10 @@ async function discoverFromOverpass(existingEmailsSet) {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'test.com'];
 
-    for (const qItem of cityQueries) {
-        if (candidates.length >= 25) break;
+    // Query at most 4 clusters per invocation to stay safely under Vercel 10s limit
+    for (let i = 0; i < Math.min(4, orderedClusters.length); i++) {
+        const qItem = orderedClusters[i];
+        if (candidates.length >= 24) break;
         try {
             const resp = await fetch('https://overpass-api.de/api/interpreter', {
                 method: 'POST',
