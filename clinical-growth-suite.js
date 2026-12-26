@@ -1,0 +1,626 @@
+/**
+ * clinical-growth-suite.js
+ * Isolated, Zero-Regression Growth & Patient Experience Suite:
+ * 1. Instant "Smile Goal" Visual Treatment Simulator (Before/After Slider + Shade + Veneer/Aligner Guides)
+ * 2. Smart "Chair-Gap Filler" Waitlist & 1-Tap Cancellation Rescue
+ * 3. Interactive "Tooth Pain & Urgency Triage" Pre-Visit Assistant
+ * 4. Multi-Stage "Treatment Journey Timeline" & Automated Post-Op Care Drip
+ * 5. Automated "Happy Visit -> 5-Star Google Review" & Referral Loop (with Private Recovery Shield)
+ */
+(function (window) {
+  'use strict';
+
+  function getTenantId() {
+    return (window.dbAPI && window.dbAPI.tenantId)
+      ? window.dbAPI.tenantId
+      : (sessionStorage.getItem('activeTenantSlug') || localStorage.getItem('activeTenantId') || 'default');
+  }
+
+  function getClinicName() {
+    const s = window.currentClinicSettings || {};
+    return s.clinic_name || s.name || 'Dental Clinic';
+  }
+
+  function readStore(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`cgs_${getTenantId()}_${key}`);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeStore(key, val) {
+    try {
+      localStorage.setItem(`cgs_${getTenantId()}_${key}`, JSON.stringify(val));
+    } catch (e) {}
+    if (window.dbAPI && window.dbAPI.useFirebase && window.dbAPI.db) {
+      try {
+        window.dbAPI.getCollection('growth_suite').doc(key).set({ data: val, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+  }
+
+  function ensureModalRoot() {
+    let root = document.getElementById('cgsModalRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'cgsModalRoot';
+      root.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.68); z-index:9998; align-items:center; justify-content:center; padding:1rem; overflow-y:auto;';
+      root.addEventListener('click', (e) => {
+        if (e.target === root) closeModal();
+      });
+      document.body.appendChild(root);
+    }
+    return root;
+  }
+
+  function openModalShell(title, subtitle, bodyHtml, maxWidth = '820px') {
+    const root = ensureModalRoot();
+    root.innerHTML = `
+      <div style="background:#FFFFFF; border-radius:20px; width:100%; max-width:${maxWidth}; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,23,42,0.32); border:1px solid #E2E8F0;">
+        <div style="position:sticky; top:0; z-index:5; background:linear-gradient(135deg,#0F766E 0%,#0D9488 100%); color:#FFFFFF; padding:1rem 1.35rem; display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+          <div>
+            <div style="font-weight:900; font-size:1.08rem;">${title}</div>
+            <div style="font-size:0.76rem; opacity:0.9;">${subtitle}</div>
+          </div>
+          <button type="button" onclick="ClinicalGrowthSuite.closeModal()" style="background:rgba(255,255,255,0.2); border:none; color:#FFFFFF; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1.15rem; flex-shrink:0;">&times;</button>
+        </div>
+        <div id="cgsModalBody" style="padding:1.35rem;">${bodyHtml}</div>
+      </div>
+    `;
+    root.style.display = 'flex';
+  }
+
+  function closeModal() {
+    const root = document.getElementById('cgsModalRoot');
+    if (root) root.style.display = 'none';
+  }
+
+  // =========================================================================
+  // 1. INSTANT "SMILE GOAL" VISUAL TREATMENT SIMULATOR
+  // =========================================================================
+  let simState = {
+    imageSrc: '',
+    splitPct: 52,
+    shade: 'B1',
+    veneerGrid: true,
+    alignerGuide: false
+  };
+
+  const SHADE_FILTERS = {
+    Natural: 'none',
+    A2: 'brightness(1.06) contrast(1.03) saturate(0.92)',
+    A1: 'brightness(1.13) contrast(1.06) saturate(0.84)',
+    B1: 'brightness(1.20) contrast(1.09) saturate(0.75)'
+  };
+
+  function getDemoSmileSvgDataUrl() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
+      <defs>
+        <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E11D48" stop-opacity="0.78"/><stop offset="100%" stop-color="#9F1239" stop-opacity="0.88"/></linearGradient>
+        <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDE6D2"/><stop offset="100%" stop-color="#F5CBB0"/></linearGradient>
+      </defs>
+      <rect width="600" height="340" fill="url(#skin)"/>
+      <path d="M90,170 Q300,70 510,170 Q300,295 90,170 Z" fill="url(#lip)"/>
+      <path d="M135,170 Q300,122 465,170 Q300,235 135,170 Z" fill="#1F2937"/>
+      <g fill="#FEF3C7" stroke="#E5E7EB" stroke-width="2">
+        <rect x="165" y="144" width="38" height="44" rx="8"/>
+        <rect x="206" y="140" width="42" height="48" rx="9"/>
+        <rect x="251" y="138" width="47" height="52" rx="10"/>
+        <rect x="302" y="138" width="47" height="52" rx="10"/>
+        <rect x="352" y="140" width="42" height="48" rx="9"/>
+        <rect x="397" y="144" width="38" height="44" rx="8"/>
+      </g>
+    </svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function openSmileSimulator(patientName = '') {
+    if (!simState.imageSrc) simState.imageSrc = getDemoSmileSvgDataUrl();
+    openModalShell(
+      '<i class="fas fa-magic"></i> Instant Smile Goal Visual Simulator',
+      `Chairside Before / After Preview${patientName ? ' • ' + patientName : ''}`,
+      renderSmileSimulatorInner()
+    );
+  }
+
+  function renderSmileSimulatorInner() {
+    const afterFilter = SHADE_FILTERS[simState.shade] || SHADE_FILTERS.B1;
+    return `
+      <div style="display:grid; grid-template-columns:1fr; gap:1rem;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; justify-content:space-between; background:#F8FAFC; padding:0.75rem 1rem; border-radius:12px; border:1px solid #E2E8F0;">
+          <label style="display:inline-flex; align-items:center; gap:6px; background:#0D9488; color:#FFFFFF; padding:7px 14px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+            <i class="fas fa-camera"></i> Upload Patient Smile Photo
+            <input type="file" accept="image/*" style="display:none;" onchange="ClinicalGrowthSuite.onSmilePhotoSelected(event)">
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span style="font-size:0.75rem; font-weight:800; color:#475569;">Shade:</span>
+            ${['Natural', 'A2', 'A1', 'B1'].map(sh => `
+              <button type="button" onclick="ClinicalGrowthSuite.updateSim({shade:'${sh}'})" style="padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer; border:1.5px solid ${simState.shade === sh ? '#0D9488' : '#CBD5E1'}; background:${simState.shade === sh ? '#0D9488' : '#FFFFFF'}; color:${simState.shade === sh ? '#FFFFFF' : '#334155'};">${sh}</button>
+            `).join('')}
+            <button type="button" onclick="ClinicalGrowthSuite.updateSim({veneerGrid:${!simState.veneerGrid}})" style="padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer; border:1.5px solid ${simState.veneerGrid ? '#6366F1' : '#CBD5E1'}; background:${simState.veneerGrid ? '#EEF2FF' : '#FFFFFF'}; color:${simState.veneerGrid ? '#4338CA' : '#475569'};">Veneer Grid</button>
+            <button type="button" onclick="ClinicalGrowthSuite.updateSim({alignerGuide:${!simState.alignerGuide}})" style="padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer; border:1.5px solid ${simState.alignerGuide ? '#0284C7' : '#CBD5E1'}; background:${simState.alignerGuide ? '#E0F2FE' : '#FFFFFF'}; color:${simState.alignerGuide ? '#0369A1' : '#475569'};">Aligner Arch</button>
+          </div>
+        </div>
+
+        <div style="position:relative; width:100%; height:310px; border-radius:16px; overflow:hidden; border:2px solid #CBD5E1; background:#0F172A;">
+          <img src="${simState.imageSrc}" alt="Before Smile" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+          <div style="position:absolute; inset:0; width:${simState.splitPct}%; overflow:hidden; border-right:3px solid #FFFFFF;">
+            <img src="${simState.imageSrc}" alt="Target Smile" style="width:100%; max-width:none; height:100%; object-fit:cover; filter:${afterFilter};">
+            ${simState.veneerGrid ? `<div style="position:absolute; inset:0; background-image:linear-gradient(to right, rgba(99,102,241,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.22) 1px, transparent 1px); background-size:46px 46px; pointer-events:none;"></div>` : ''}
+            ${simState.alignerGuide ? `<div style="position:absolute; left:18%; right:18%; top:34%; bottom:26%; border:2.5px dashed #38BDF8; border-radius:50%; pointer-events:none;"></div>` : ''}
+          </div>
+          <span style="position:absolute; top:10px; left:12px; background:rgba(13,148,136,0.92); color:#FFFFFF; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px;">TARGET (${simState.shade})</span>
+          <span style="position:absolute; top:10px; right:12px; background:rgba(15,23,42,0.82); color:#FFFFFF; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px;">BEFORE</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#475569;">Before / After Split:</span>
+          <input type="range" min="10" max="90" value="${simState.splitPct}" oninput="ClinicalGrowthSuite.updateSim({splitPct:Number(this.value)})" style="flex:1; accent-color:#0D9488;">
+          <span style="font-size:0.8rem; font-weight:900; color:#0D9488;">${simState.splitPct}%</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateSim(patch) {
+    simState = { ...simState, ...patch };
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderSmileSimulatorInner();
+  }
+
+  function onSmilePhotoSelected(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => updateSim({ imageSrc: e.target.result });
+    reader.readAsDataURL(file);
+  }
+
+  // =========================================================================
+  // 2. SMART "CHAIR-GAP FILLER" WAITLIST & 1-TAP CANCELLATION RESCUE
+  // =========================================================================
+  async function openGapFillerModal() {
+    let appts = [];
+    if (window.dbAPI && typeof window.dbAPI.getAppointments === 'function') {
+      try { appts = await window.dbAPI.getAppointments(); } catch (e) {}
+    }
+    const gaps = (appts || []).filter(a => ['cancelled', 'no-show', 'no show'].includes(String(a.status || '').toLowerCase())).slice(0, 6);
+    const waitlist = readStore('waitlist', []);
+
+    const gapsHtml = gaps.length
+      ? gaps.map(g => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:0.7rem 0.9rem;">
+            <div>
+              <div style="font-weight:800; font-size:0.85rem; color:#991B1B;">Open Slot: ${g.date || 'Today'} • ${g.time || 'Priority Slot'}</div>
+              <div style="font-size:0.74rem; color:#7F1D1D;">Released from ${g.name || 'Patient'} (${g.status})</div>
+            </div>
+            <span style="font-size:0.72rem; font-weight:800; background:#FFFFFF; color:#DC2626; padding:4px 10px; border-radius:99px; border:1px solid #FCA5A5;">Ready to Fill</span>
+          </div>
+        `).join('')
+      : `<div style="background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:10px; padding:0.85rem; font-size:0.82rem; color:#64748B;">No cancelled slots detected right now — add priority waitlist patients below so you can fill cancellations in 1 tap.</div>`;
+
+    const waitHtml = waitlist.length
+      ? waitlist.map((w, idx) => {
+          const slotTxt = gaps[0] ? `${gaps[0].date || 'Today'} at ${gaps[0].time || 'Next Available'}` : 'Today (Priority Open Slot)';
+          const msg = encodeURIComponent(`Hello ${w.name}, a priority dental appointment slot just opened for ${slotTxt} at ${getClinicName()}. Reply YES to confirm your visit!`);
+          const cleanPhone = String(w.mobile || '').replace(/[^\d]/g, '');
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:0.75rem 0.95rem;">
+              <div>
+                <div style="font-weight:800; font-size:0.88rem; color:#0F172A;">${w.name} <span style="font-size:0.75rem; color:#64748B;">(${w.mobile})</span></div>
+                <div style="font-size:0.75rem; color:#0D9488; font-weight:700;">${w.procedure || 'Consultation / Hygiene'} • Prefers ${w.prefTime || 'Anytime'}</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Invite</a>
+                <button type="button" onclick="ClinicalGrowthSuite.removeWaitlist(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:6px 10px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer;">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:0.82rem; color:#64748B; padding:0.5rem 0;">Waitlist is empty. Add patients who want an earlier appointment.</div>`;
+
+    openModalShell(
+      '<i class="fas fa-bolt"></i> Smart Chair-Gap Filler & Cancellation Rescue',
+      'Turn empty cancelled chairs into filled production in 1 tap',
+      `
+        <div style="display:flex; flex-direction:column; gap:1.1rem;">
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">Detected Open Chair Gaps</div>
+            <div style="display:flex; flex-direction:column; gap:6px;">${gapsHtml}</div>
+          </div>
+
+          <div style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.86rem; color:#0F766E; margin-bottom:8px;">Add Patient to Earlier-Slot Waitlist</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+              <input id="cgsWaitName" type="text" placeholder="Patient Name" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsWaitMobile" type="tel" placeholder="WhatsApp Number" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsWaitProc" type="text" placeholder="Treatment (e.g. Scaling)" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.addWaitlist()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem 0.9rem; cursor:pointer;">+ Add Waitlist</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">Priority Waitlist (${waitlist.length})</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">${waitHtml}</div>
+          </div>
+        </div>
+      `
+    );
+  }
+
+  function addWaitlist() {
+    const name = (document.getElementById('cgsWaitName')?.value || '').trim();
+    const mobile = (document.getElementById('cgsWaitMobile')?.value || '').trim();
+    const procedure = (document.getElementById('cgsWaitProc')?.value || '').trim();
+    if (!name || !mobile) { alert('Enter patient name and WhatsApp number.'); return; }
+    const list = readStore('waitlist', []);
+    list.unshift({ name, mobile, procedure: procedure || 'Priority Consultation', prefTime: 'Earliest Open Slot', addedAt: new Date().toISOString() });
+    writeStore('waitlist', list);
+    openGapFillerModal();
+  }
+
+  function removeWaitlist(idx) {
+    const list = readStore('waitlist', []);
+    list.splice(idx, 1);
+    writeStore('waitlist', list);
+    openGapFillerModal();
+  }
+
+  // =========================================================================
+  // 3. INTERACTIVE "TOOTH PAIN & URGENCY TRIAGE" PRE-VISIT ASSISTANT
+  // =========================================================================
+  let triageState = { zone: 'Upper Right', symptoms: [] };
+
+  function openPainTriageModal() {
+    openModalShell(
+      '<i class="fas fa-stethoscope"></i> Interactive Tooth Pain & Urgency Triage',
+      'Tap the affected mouth area and symptoms to get instant priority guidance',
+      renderPainTriageInner(),
+      '640px'
+    );
+  }
+
+  function computeTriageScore() {
+    const s = triageState.symptoms;
+    if (s.includes('Swelling / Abscess') || s.includes('Severe Throbbing Pain') || s.includes('Knocked-Out / Broken Tooth')) {
+      return { level: 'Same-Day Emergency', color: '#DC2626', bg: '#FEF2F2', tip: 'Avoid chewing on this side. Apply a cold compress externally and book our earliest same-day slot.' };
+    }
+    if (s.includes('Sharp Cold / Sweet Pain') || s.includes('Lost Crown / Filling')) {
+      return { level: '48-Hr Priority Care', color: '#D97706', bg: '#FFFBEB', tip: 'Avoid extreme hot/cold drinks. Keep the area clean with warm saltwater rinses.' };
+    }
+    return { level: 'Routine Preventive Visit', color: '#059669', bg: '#ECFDF5', tip: 'Standard checkup & digital scan recommended at your preferred appointment time.' };
+  }
+
+  function renderPainTriageInner() {
+    const zones = ['Upper Right', 'Upper Front', 'Upper Left', 'Lower Right', 'Lower Front', 'Lower Left'];
+    const syms = ['Sharp Cold / Sweet Pain', 'Severe Throbbing Pain', 'Swelling / Abscess', 'Knocked-Out / Broken Tooth', 'Lost Crown / Filling', 'Bleeding Gums', 'Routine Checkup'];
+    const score = computeTriageScore();
+
+    return `
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">1. Which Area Needs Attention?</div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+            ${zones.map(z => `
+              <button type="button" onclick="ClinicalGrowthSuite.setTriageZone('${z}')" style="padding:10px 8px; border-radius:10px; font-size:0.8rem; font-weight:800; cursor:pointer; border:1.5px solid ${triageState.zone === z ? '#0D9488' : '#CBD5E1'}; background:${triageState.zone === z ? '#0D9488' : '#FFFFFF'}; color:${triageState.zone === z ? '#FFFFFF' : '#334155'};">${z}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">2. Select Symptoms</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${syms.map(sym => {
+              const active = triageState.symptoms.includes(sym);
+              return `<button type="button" onclick="ClinicalGrowthSuite.toggleTriageSymptom('${sym}')" style="padding:7px 12px; border-radius:99px; font-size:0.78rem; font-weight:700; cursor:pointer; border:1.5px solid ${active ? '#0D9488' : '#CBD5E1'}; background:${active ? '#CCFBF1' : '#F8FAFC'}; color:${active ? '#0F766E' : '#334155'};">${active ? '✓ ' : ''}${sym}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div style="background:${score.bg}; border:1.5px solid ${score.color}; border-radius:14px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:800; color:${score.color}; text-transform:uppercase;">Priority Triage Result</div>
+          <div style="font-size:1.15rem; font-weight:900; color:#0F172A; margin:2px 0 4px;">${score.level}</div>
+          <div style="font-size:0.82rem; color:#334155;">${score.tip}</div>
+        </div>
+
+        <button type="button" onclick="ClinicalGrowthSuite.applyTriageToBooking()" style="background:#0D9488; color:#FFFFFF; border:none; padding:0.85rem; border-radius:12px; font-weight:900; font-size:0.92rem; cursor:pointer;">
+          Attach Triage Summary to My Booking
+        </button>
+      </div>
+    `;
+  }
+
+  function setTriageZone(z) {
+    triageState.zone = z;
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderPainTriageInner();
+  }
+
+  function toggleTriageSymptom(sym) {
+    if (triageState.symptoms.includes(sym)) {
+      triageState.symptoms = triageState.symptoms.filter(x => x !== sym);
+    } else {
+      triageState.symptoms.push(sym);
+    }
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderPainTriageInner();
+  }
+
+  function applyTriageToBooking() {
+    const score = computeTriageScore();
+    const summary = `[Triage: ${score.level}] Area: ${triageState.zone}${triageState.symptoms.length ? ' | Symptoms: ' + triageState.symptoms.join(', ') : ''}`;
+    const reasonEl = document.getElementById('reason');
+    if (reasonEl) {
+      reasonEl.value = summary;
+      reasonEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const list = readStore('triage_logs', []);
+    list.unshift({ zone: triageState.zone, symptoms: [...triageState.symptoms], level: score.level, createdAt: new Date().toISOString() });
+    writeStore('triage_logs', list.slice(0, 50));
+    closeModal();
+  }
+
+  // =========================================================================
+  // 4. MULTI-STAGE "TREATMENT JOURNEY TIMELINE" & POST-OP CARE DRIP
+  // =========================================================================
+  const JOURNEY_TEMPLATES = {
+    implant: { label: 'Dental Implant (4 Stages)', stages: ['3D CBCT & Implant Placement', 'Osseointegration Healing Check (4 Wks)', 'Abutment & Digital Impression', 'Final Zirconia Crown Delivery'] },
+    rct: { label: 'Root Canal + Crown (3 Stages)', stages: ['Access & Biomechanical Cleaning', 'Obturation & Core Build-Up', 'Final Crown Preparation & Cementation'] },
+    aligner: { label: 'Clear Aligners (4 Milestones)', stages: ['Digital Scan & 3D Smile Plan', 'Tray Set 1–8 Progress Check', 'Mid-Course Refinement Scan', 'Final Retainer & Whitening'] }
+  };
+
+  function openJourneyModal() {
+    const journeys = readStore('journeys', [
+      { id: 'j_demo', patientName: 'Sample Treatment Plan', mobile: '', templateKey: 'implant', completedStages: [0] }
+    ]);
+    const cardsHtml = journeys.map((j, jIdx) => {
+      const tpl = JOURNEY_TEMPLATES[j.templateKey] || JOURNEY_TEMPLATES.implant;
+      const doneSet = new Set(j.completedStages || []);
+      const cleanPhone = String(j.mobile || '').replace(/[^\d]/g, '');
+      const postOpMsg = encodeURIComponent(`Hello ${j.patientName}, checking in from ${getClinicName()} on your ${tpl.label}! How is your recovery feeling today (1 = Great, 5 = Need Doctor Call)?`);
+      return `
+        <div style="background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:14px; padding:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">${j.patientName}</div>
+              <div style="font-size:0.76rem; color:#0D9488; font-weight:800;">${tpl.label} • ${doneSet.size}/${tpl.stages.length} Completed</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${postOpMsg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Post-Op Check-In</a>` : ''}
+              <button type="button" onclick="ClinicalGrowthSuite.deleteJourney(${jIdx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">Remove</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px;">
+            ${tpl.stages.map((st, sIdx) => {
+              const isDone = doneSet.has(sIdx);
+              return `<button type="button" onclick="ClinicalGrowthSuite.toggleJourneyStage(${jIdx}, ${sIdx})" style="text-align:left; padding:8px 10px; border-radius:10px; cursor:pointer; font-size:0.76rem; font-weight:700; border:1.5px solid ${isDone ? '#10B981' : '#CBD5E1'}; background:${isDone ? '#ECFDF5' : '#F8FAFC'}; color:${isDone ? '#065F46' : '#334155'};">
+                ${isDone ? '✓' : (sIdx + 1) + '.'} ${st}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    openModalShell(
+      '<i class="fas fa-tasks"></i> Multi-Stage Treatment Journey & Post-Op Care',
+      'Track multi-visit Implants, RCT + Crowns & Aligners + 1-Tap Post-Op WhatsApp Check-Ins',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.85rem; color:#0F766E; margin-bottom:8px;">Start New Treatment Journey</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+              <input id="cgsJName" type="text" placeholder="Patient Name" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsJMobile" type="tel" placeholder="WhatsApp Number" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <select id="cgsJTpl" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1; height:auto;">
+                <option value="implant">Dental Implant (4 Stages)</option>
+                <option value="rct">Root Canal + Crown (3 Stages)</option>
+                <option value="aligner">Clear Aligners (4 Milestones)</option>
+              </select>
+              <button type="button" onclick="ClinicalGrowthSuite.addJourney()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem 0.9rem; cursor:pointer;">+ Create Journey</button>
+            </div>
+          </div>
+          ${cardsHtml}
+        </div>
+      `
+    );
+  }
+
+  function addJourney() {
+    const patientName = (document.getElementById('cgsJName')?.value || '').trim();
+    const mobile = (document.getElementById('cgsJMobile')?.value || '').trim();
+    const templateKey = document.getElementById('cgsJTpl')?.value || 'implant';
+    if (!patientName) { alert('Enter patient name.'); return; }
+    const list = readStore('journeys', []);
+    list.unshift({ id: 'j_' + Date.now(), patientName, mobile, templateKey, completedStages: [] });
+    writeStore('journeys', list);
+    openJourneyModal();
+  }
+
+  function toggleJourneyStage(jIdx, sIdx) {
+    const list = readStore('journeys', []);
+    if (!list[jIdx]) return;
+    const set = new Set(list[jIdx].completedStages || []);
+    if (set.has(sIdx)) set.delete(sIdx);
+    else set.add(sIdx);
+    list[jIdx].completedStages = [...set];
+    writeStore('journeys', list);
+    openJourneyModal();
+  }
+
+  function deleteJourney(jIdx) {
+    const list = readStore('journeys', []);
+    list.splice(jIdx, 1);
+    writeStore('journeys', list);
+    openJourneyModal();
+  }
+
+  // =========================================================================
+  // 5. SMART 5-STAR GOOGLE REVIEW SHIELD & REFERRAL LOOP
+  // =========================================================================
+  function openReviewShieldModal(mode = 'doctor') {
+    const cfg = readStore('review_cfg', { googleReviewUrl: 'https://g.page/r/' });
+    const alerts = readStore('private_recovery_alerts', []);
+    const referrals = readStore('referral_passes', []);
+
+    if (mode === 'patient') {
+      openModalShell(
+        '<i class="fas fa-star"></i> How Was Your Visit Today?',
+        `Quick 1-Tap Feedback for ${getClinicName()}`,
+        renderPatientReviewInner(cfg),
+        '560px'
+      );
+      return;
+    }
+
+    openModalShell(
+      '<i class="fas fa-star"></i> 5-Star Review Shield & Referral Loop',
+      'Route happy patients to Google Reviews + VIP Referral Passes; keep concerns private',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.84rem; color:#0F172A; margin-bottom:6px;">Clinic Google Review Link</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="cgsGoogleUrl" type="url" value="${cfg.googleReviewUrl || ''}" placeholder="https://g.page/r/your-clinic/review" style="flex:1; min-width:220px; padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.saveGoogleReviewUrl()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem 1rem; cursor:pointer;">Save Link</button>
+              <button type="button" onclick="ClinicalGrowthSuite.openReviewShieldModal('patient')" style="background:#EEF2FF; color:#4338CA; border:1.5px solid #C7D2FE; border-radius:8px; font-weight:800; padding:0.55rem 1rem; cursor:pointer;">Preview Patient Flow</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:#991B1B; text-transform:uppercase; margin-bottom:6px;">Private Recovery Alerts (${alerts.length})</div>
+            ${alerts.length ? alerts.map(a => `
+              <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:0.7rem 0.9rem; margin-bottom:6px; font-size:0.82rem;">
+                <strong>${a.patient || 'Patient'}</strong>: ${a.note || 'Requested follow-up'} <span style="color:#64748B;">(${new Date(a.createdAt).toLocaleDateString()})</span>
+              </div>
+            `).join('') : '<div style="font-size:0.82rem; color:#64748B;">No private recovery alerts yet.</div>'}
+          </div>
+
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:#065F46; text-transform:uppercase; margin-bottom:6px;">VIP Family/Friend Referral Passes Issued (${referrals.length})</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${referrals.length ? referrals.map(r => `<span style="background:#ECFDF5; border:1px solid #6EE7B7; color:#065F46; padding:4px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">${r.code}</span>`).join('') : '<span style="font-size:0.82rem; color:#64748B;">Referral passes appear here when happy patients rate their visit.</span>'}
+            </div>
+          </div>
+        </div>
+      `
+    );
+  }
+
+  function renderPatientReviewInner(cfg) {
+    return `
+      <div id="cgsPatientReviewStep" style="text-align:center; display:flex; flex-direction:column; gap:1rem;">
+        <p style="margin:0; font-size:0.92rem; color:#334155;">Tap below to let us know how your experience was today:</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <button type="button" onclick="ClinicalGrowthSuite.handlePatientRating('happy')" style="background:#ECFDF5; border:2px solid #10B981; border-radius:14px; padding:1.25rem 0.75rem; cursor:pointer; font-weight:900; color:#065F46; font-size:0.95rem;">
+            <div style="font-size:2rem; margin-bottom:4px;">😊</div>
+            Great Experience!
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.handlePatientRating('concern')" style="background:#FFFBEB; border:2px solid #F59E0B; border-radius:14px; padding:1.25rem 0.75rem; cursor:pointer; font-weight:900; color:#92400E; font-size:0.95rem;">
+            <div style="font-size:2rem; margin-bottom:4px;">😐</div>
+            Needs Attention
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function handlePatientRating(choice) {
+    const step = document.getElementById('cgsPatientReviewStep');
+    if (!step) return;
+    const cfg = readStore('review_cfg', { googleReviewUrl: 'https://g.page/r/' });
+    if (choice === 'happy') {
+      const code = `VIP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 899)}`;
+      const refs = readStore('referral_passes', []);
+      refs.unshift({ code, createdAt: new Date().toISOString() });
+      writeStore('referral_passes', refs.slice(0, 50));
+      step.innerHTML = `
+        <div style="background:#ECFDF5; border:1.5px solid #10B981; border-radius:14px; padding:1.2rem;">
+          <div style="font-weight:900; font-size:1.05rem; color:#065F46; margin-bottom:6px;">Thank You! You Unlocked a VIP Family Pass</div>
+          <div style="font-size:0.84rem; color:#047857; margin-bottom:10px;">Share code <strong style="background:#FFFFFF; padding:2px 8px; border-radius:6px; border:1px solid #6EE7B7;">${code}</strong> with family &amp; friends for priority care.</div>
+          <a href="${cfg.googleReviewUrl || 'https://www.google.com'}" target="_blank" style="display:inline-flex; align-items:center; gap:6px; background:#0D9488; color:#FFFFFF; padding:0.75rem 1.25rem; border-radius:10px; font-weight:900; text-decoration:none;"><i class="fab fa-google"></i> Leave a 5-Star Google Review</a>
+        </div>
+      `;
+    } else {
+      step.innerHTML = `
+        <div style="text-align:left; background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:14px; padding:1rem;">
+          <div style="font-weight:900; font-size:0.95rem; color:#92400E; margin-bottom:6px;">We Want to Make This Right Privately</div>
+          <textarea id="cgsPrivateNote" rows="3" placeholder="Tell our Clinic Director what we can improve..." style="width:100%; padding:0.65rem; border-radius:8px; border:1.5px solid #FCD34D; margin-bottom:8px;"></textarea>
+          <button type="button" onclick="ClinicalGrowthSuite.submitPrivateAlert()" style="width:100%; background:#D97706; color:#FFFFFF; border:none; padding:0.7rem; border-radius:8px; font-weight:800; cursor:pointer;">Send Privately to Clinic Director</button>
+        </div>
+      `;
+    }
+  }
+
+  function submitPrivateAlert() {
+    const note = (document.getElementById('cgsPrivateNote')?.value || '').trim();
+    const alerts = readStore('private_recovery_alerts', []);
+    alerts.unshift({ patient: (document.getElementById('patientWelcomeName')?.innerText || 'Patient'), note: note || 'Requested follow-up', createdAt: new Date().toISOString() });
+    writeStore('private_recovery_alerts', alerts.slice(0, 50));
+    const step = document.getElementById('cgsPatientReviewStep');
+    if (step) step.innerHTML = `<div style="background:#ECFDF5; border:1px solid #10B981; border-radius:12px; padding:1rem; font-weight:800; color:#065F46;">Thank you — our Clinic Director has been notified privately and will reach out shortly.</div>`;
+  }
+
+  function saveGoogleReviewUrl() {
+    const url = (document.getElementById('cgsGoogleUrl')?.value || '').trim();
+    writeStore('review_cfg', { googleReviewUrl: url });
+    alert('Google Review link saved!');
+  }
+
+  // Growth Hub Launcher (all 4 doctor tools in 1 clean drawer/modal)
+  function openGrowthHub() {
+    openModalShell(
+      '<i class="fas fa-rocket"></i> Practice Growth & Patient Experience Hub',
+      'High-conversion clinical tools designed to maximize case acceptance, chair utilization & 5-star reviews',
+      `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+          <button type="button" onclick="ClinicalGrowthSuite.openSmileSimulator()" style="text-align:left; background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#0D9488; margin-bottom:6px;"><i class="fas fa-magic"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Smile Goal Simulator</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Before/After chairside preview with Whitening Shades, Veneer Grid &amp; Aligner Arch.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openGapFillerModal()" style="text-align:left; background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#2563EB; margin-bottom:6px;"><i class="fas fa-bolt"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Chair-Gap Filler</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Auto-detect cancelled slots &amp; 1-tap WhatsApp rescue invites for waitlist patients.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openJourneyModal()" style="text-align:left; background:#F5F3FF; border:1.5px solid #DDD6FE; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#7C3AED; margin-bottom:6px;"><i class="fas fa-tasks"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Treatment Journeys</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Multi-visit Implant/RCT/Aligner stage tracker &amp; 1-tap Post-Op WhatsApp check-ins.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openReviewShieldModal('doctor')" style="text-align:left; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#D97706; margin-bottom:6px;"><i class="fas fa-star"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">5-Star Review Shield</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Route happy visits to Google Reviews + VIP passes; keep concerns private.</div>
+          </button>
+        </div>
+      `
+    );
+  }
+
+  window.ClinicalGrowthSuite = {
+    openGrowthHub,
+    closeModal,
+    openSmileSimulator,
+    updateSim,
+    onSmilePhotoSelected,
+    openGapFillerModal,
+    addWaitlist,
+    removeWaitlist,
+    openPainTriageModal,
+    setTriageZone,
+    toggleTriageSymptom,
+    applyTriageToBooking,
+    openJourneyModal,
+    addJourney,
+    toggleJourneyStage,
+    deleteJourney,
+    openReviewShieldModal,
+    handlePatientRating,
+    submitPrivateAlert,
+    saveGoogleReviewUrl
+  };
+})(window);

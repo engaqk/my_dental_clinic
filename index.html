@@ -547,7 +547,12 @@
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fas fa-notes-medical"></i> Clinical Concern</label>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:0.5rem;">
+                                <label style="margin-bottom:0;"><i class="fas fa-notes-medical"></i> Clinical Concern</label>
+                                <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openPainTriageModal()" style="background:#EEF2FF; border:1px solid #C7D2FE; color:#4338CA; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-stethoscope"></i> Quick Pain &amp; Priority Check
+                                </button>
+                            </div>
                             <textarea id="reason" rows="3" required="" minlength="10" maxlength="500" placeholder="Briefly describe your treatment requirement..."></textarea>
                             <span class="invalid-feedback">Minimum 10 characters required.</span>
                         </div>
@@ -657,6 +662,7 @@
                         <button onclick="showDashboardTab('patients')" class="btn-primary" style="height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Patient Database"><i class="fas fa-users"></i> Patients</button>
                         <button onclick="showDashboardTab('schedule')" class="btn-primary" style="background: #0284C7; height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Appointment Calendar"><i class="fas fa-calendar-alt"></i> Schedule</button>
                         <button id="clinicOpsTabBtn" onclick="showDashboardTab('clinic-ops')" class="btn-primary" style="background: #0F766E; height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Sterilization, Stock &amp; Doctor Payouts"><i class="fas fa-clinic-medical"></i> Clinic Ops</button>
+                        <button id="growthHubDashBtn" type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openGrowthHub()" class="btn-primary" style="background: linear-gradient(135deg,#4F46E5 0%,#6366F1 100%); height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Smile Simulator, Chair-Gap Filler, Journeys &amp; 5-Star Review Shield"><i class="fas fa-rocket"></i> Growth Hub</button>
                         <span class="dash-toolbar-divider"></span>
                         <!-- Practice Setup & Admin -->
                         <button onclick="showDashboardTab('qr')" class="btn-primary" style="background: var(--accent); height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Get Booking QR"><i class="fas fa-qrcode"></i> Booking QR</button>
@@ -1262,6 +1268,8 @@
                     <button class="profile-tab-btn" id="pTabBtnDiagnoses" onclick="switchPatientPortalTab('diagnoses')">My Diagnoses</button>
                     <button class="profile-tab-btn" id="pTabBtnFinances" onclick="switchPatientPortalTab('finances')">Invoices &amp; Bills</button>
                     <button class="profile-tab-btn" id="pTabBtnProfile" onclick="switchPatientPortalTab('profile')"><i class="fas fa-user-edit"></i> My Profile &amp; Contact</button>
+                    <button type="button" class="profile-tab-btn" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openJourneyModal()" style="background:#F5F3FF; color:#6D28D9; border-color:#DDD6FE;"><i class="fas fa-tasks"></i> Treatment Journey</button>
+                    <button type="button" class="profile-tab-btn" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openReviewShieldModal('patient')" style="background:#FFFBEB; color:#B45309; border-color:#FDE68A;"><i class="fas fa-star"></i> Rate Visit &amp; VIP Pass</button>
                 </div>
 
                 <!-- Tab Contents -->
@@ -2913,6 +2921,7 @@
     <script src="clinical-suite-v2.js?v=47.9" defer></script>
     <script src="guided-tour.js?v=48.3.3" defer></script>
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
+    <script src="clinical-growth-suite.js?v=48.4.0" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {
