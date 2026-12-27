@@ -36,7 +36,8 @@ function formatWhatsAppNumber(raw) {
 
 document.addEventListener('DOMContentLoaded', async () => {
     // Initialize multilingual system
-    const savedLanguage = localStorage.getItem('dentalLanguage') || 'en';
+    let savedLanguage = localStorage.getItem('dentalLanguage') || 'en-US';
+    if (savedLanguage === 'en') savedLanguage = 'en-US';
     if (typeof changeLanguage !== 'undefined') {
         changeLanguage(savedLanguage);
     }
@@ -3263,67 +3264,98 @@ function changeLanguage(lang) {
 
 function applyLanguage(lang) {
     if (typeof translations === 'undefined' || !translations) return;
-    const dict = translations[lang] || translations['en'];
+    const normLang = (lang === 'en') ? 'en-US' : lang;
+    const dict = translations[normLang] || translations['en-US'] || translations['en'];
     if (!dict) return;
-    
+
+    // Apply document lang & RTL/LTR direction (full Arabic Middle East support)
+    document.documentElement.lang = normLang;
+    document.documentElement.dir = dict.dir || (normLang === 'ar' ? 'rtl' : 'ltr');
+
     // Set active select value
     const selector = document.getElementById('langSelect');
-    if (selector) selector.value = lang;
+    if (selector) selector.value = translations[normLang] ? normLang : 'en-US';
 
-    // Update navigation links
+    // Update navigation links & header controls
     if (document.getElementById('home-nav')) document.getElementById('home-nav').innerText = dict.nav_home;
     if (document.getElementById('features-nav')) document.getElementById('features-nav').innerText = dict.nav_services;
     if (document.getElementById('patient-portal-nav')) document.getElementById('patient-portal-nav').innerText = dict.nav_portal;
     if (document.getElementById('dashboard-nav')) document.getElementById('dashboard-nav').innerText = dict.nav_clinical;
-    
-    // Booking Form
-    const bookingFormLabel = document.querySelector('#home .hero-label');
-    if (bookingFormLabel) bookingFormLabel.innerText = dict.sec_schedule;
-    const bookingFormTitle = document.querySelector('#home .section-title');
-    if (bookingFormTitle) bookingFormTitle.innerText = dict.sec_booking_title;
-    const bookingFormSub = document.querySelector('#home p');
-    if (bookingFormSub && (bookingFormSub.innerText || bookingFormSub.textContent || '').includes('consultation')) bookingFormSub.innerText = dict.sec_booking_sub;
+    const tourNavSpan = document.querySelector('#tour-nav span');
+    if (tourNavSpan && dict.nav_tour) tourNavSpan.innerText = dict.nav_tour;
+    const headerAppSpan = document.querySelector('#headerAppDownloadBtn span');
+    if (headerAppSpan && dict.nav_install) headerAppSpan.innerText = dict.nav_install;
+    const headerTourSpan = document.querySelector('#headerTourBtn span');
+    if (headerTourSpan && dict.nav_tour) headerTourSpan.innerText = dict.nav_tour;
 
-    const labelName = document.querySelector('label[for="name"]') || document.querySelectorAll('#bookingForm label')[0];
-    if (labelName) labelName.innerHTML = `<i class="fas fa-user-circle"></i> ` + dict.lbl_name;
+    // Showcase Hero & Global Trust Bar
+    const heroTrustPill = document.querySelector('#tenantShowcaseHero .hero-trust-pill');
+    if (heroTrustPill && dict.hero_trust_pill) heroTrustPill.innerHTML = `<i class="fas fa-globe"></i> ${dict.hero_trust_pill}`;
+    const heroRatingPill = document.querySelector('#tenantShowcaseHero .hero-rating-pill');
+    if (heroRatingPill && dict.hero_rating_pill) heroRatingPill.innerHTML = `<i class="fas fa-award" style="color: #F59E0B;"></i> ${dict.hero_rating_pill}`;
+    const heroHeading = document.querySelector('#tenantShowcaseHero .hero-main-heading');
+    if (heroHeading && dict.hero_heading) heroHeading.innerText = dict.hero_heading;
+    const heroSubCopy = document.querySelector('#tenantShowcaseHero .hero-sub-value-copy');
+    if (heroSubCopy && dict.hero_sub_copy) heroSubCopy.innerText = dict.hero_sub_copy;
+    const heroBookBtn = document.querySelector('#tenantShowcaseHero .btn-hero-book');
+    if (heroBookBtn && dict.btn_book_priority) heroBookBtn.innerHTML = `<i class="fas fa-calendar-alt"></i> ${dict.btn_book_priority}`;
+    const heroAppBtn = document.getElementById('heroAppDownloadBtn');
+    if (heroAppBtn && dict.btn_mobile_app) heroAppBtn.innerHTML = `<i class="fas fa-mobile-alt"></i> ${dict.btn_mobile_app}`;
+    const heroChatBtn = document.getElementById('heroChatReceptionBtn');
+    if (heroChatBtn && dict.btn_chat_reception) heroChatBtn.innerHTML = `<i class="fab fa-whatsapp"></i> ${dict.btn_chat_reception}`;
+    const trustItems = document.querySelectorAll('#tenantShowcaseHero .hero-global-trust-item');
+    if (trustItems.length >= 4) {
+        if (dict.trust_hipaa) trustItems[0].innerHTML = `<i class="fas fa-shield-alt"></i> ${dict.trust_hipaa}`;
+        if (dict.trust_fdi) trustItems[1].innerHTML = `<i class="fas fa-tooth"></i> ${dict.trust_fdi}`;
+        if (dict.trust_cloud) trustItems[2].innerHTML = `<i class="fas fa-bolt"></i> ${dict.trust_cloud}`;
+        if (dict.trust_app) trustItems[3].innerHTML = `<i class="fas fa-mobile-alt"></i> ${dict.trust_app}`;
+    }
+
+    // Booking Form
+    const bookingFormLabel = document.querySelector('#home .appointment-form .hero-label');
+    if (bookingFormLabel) bookingFormLabel.innerText = dict.sec_schedule;
+    const bookingFormTitle = document.querySelector('#home .appointment-form .section-title');
+    if (bookingFormTitle) bookingFormTitle.innerText = dict.sec_booking_title;
+    const bookingFormSub = document.querySelector('#home .appointment-form p');
+    if (bookingFormSub) bookingFormSub.innerText = dict.sec_booking_sub;
+    const lookupLink = document.querySelector('#home .appointment-form a[onclick*="openPatientLookupModal"]');
+    if (lookupLink && dict.link_already_booked) lookupLink.innerHTML = `<i class="fas fa-calendar-check"></i> ${dict.link_already_booked}`;
+
+    const bookingLabels = document.querySelectorAll('#bookingForm > .form-group label, #bookingForm .form-row .form-group label');
+    if (bookingLabels[0]) bookingLabels[0].innerHTML = `<i class="fas fa-user-circle"></i> ` + dict.lbl_name;
     const inputName = document.getElementById('name');
     if (inputName) inputName.placeholder = dict.placeholder_name;
 
-    const labelEmail = document.querySelector('label[for="email"]') || document.querySelectorAll('#bookingForm label')[1];
-    if (labelEmail) labelEmail.innerHTML = `<i class="fas fa-envelope"></i> ` + dict.lbl_email;
+    if (bookingLabels[1]) bookingLabels[1].innerHTML = `<i class="fas fa-envelope"></i> ` + dict.lbl_email;
     const inputEmail = document.getElementById('email');
     if (inputEmail) inputEmail.placeholder = dict.lbl_email;
 
-    const labelMobile = document.querySelector('label[for="mobile"]') || document.querySelectorAll('#bookingForm label')[2];
-    if (labelMobile) labelMobile.innerHTML = `<i class="fab fa-whatsapp"></i> ` + dict.lbl_whatsapp;
-
-    const labelPlace = document.querySelector('label[for="place"]') || document.querySelectorAll('#bookingForm label')[3];
-    if (labelPlace) labelPlace.innerHTML = `<i class="fas fa-map-marker-alt"></i> ` + dict.lbl_location;
+    if (bookingLabels[2]) bookingLabels[2].innerHTML = `<i class="fab fa-whatsapp"></i> ` + dict.lbl_whatsapp;
+    if (bookingLabels[3]) bookingLabels[3].innerHTML = `<i class="fas fa-map-marker-alt"></i> ` + dict.lbl_location;
     const inputPlace = document.getElementById('place');
     if (inputPlace) inputPlace.placeholder = dict.placeholder_location;
 
-    const labelDate = document.querySelector('label[for="appointmentDate"]') || document.querySelectorAll('#bookingForm label')[4];
-    if (labelDate) labelDate.innerHTML = `<i class="fas fa-calendar-alt"></i> ` + dict.lbl_date;
+    if (bookingLabels[4]) bookingLabels[4].innerHTML = `<i class="fas fa-calendar-day"></i> ` + dict.lbl_date;
+    if (bookingLabels[5]) bookingLabels[5].innerHTML = `<i class="fas fa-clock"></i> ` + dict.lbl_time;
+    if (bookingLabels[6]) bookingLabels[6].innerHTML = `<i class="fas fa-notes-medical"></i> ` + dict.lbl_reason;
 
-    const labelTime = document.querySelector('label[for="appointmentTime"]') || document.querySelectorAll('#bookingForm label')[5];
-    if (labelTime) labelTime.innerHTML = `<i class="fas fa-clock"></i> ` + dict.lbl_time;
+    const triageQuickBtn = document.querySelector('#bookingForm button[onclick*="openPainTriageModal"]');
+    if (triageQuickBtn && dict.btn_quick_triage) triageQuickBtn.innerHTML = `<i class="fas fa-stethoscope"></i> ${dict.btn_quick_triage}`;
+    const medIntakeLabel = document.querySelector('#btnToggleMedicalIntake label');
+    if (medIntakeLabel && dict.lbl_medical_intake) medIntakeLabel.innerHTML = `<i class="fas fa-heartbeat" style="color: var(--primary);"></i> ${dict.lbl_medical_intake}`;
 
-    const labelReason = document.querySelector('label[for="reason"]') || document.querySelectorAll('#bookingForm label')[6];
-    if (labelReason) labelReason.innerHTML = `<i class="fas fa-comment-medical"></i> ` + dict.lbl_reason;
-    
-    // Update reason placeholder or options if select
-    const reasonSelect = document.getElementById('reason');
-    if (reasonSelect) {
-        if (reasonSelect.options && reasonSelect.options.length >= 7) {
-            reasonSelect.options[0].text = dict.reason_select;
-            reasonSelect.options[1].text = dict.reason_implant;
-            reasonSelect.options[2].text = dict.reason_ortho;
-            reasonSelect.options[3].text = dict.reason_rct;
-            reasonSelect.options[4].text = dict.reason_cosmetic;
-            reasonSelect.options[5].text = dict.reason_cleaning;
-            reasonSelect.options[6].text = dict.reason_checkup;
+    const reasonEl = document.getElementById('reason');
+    if (reasonEl) {
+        if (reasonEl.options && reasonEl.options.length >= 7) {
+            reasonEl.options[0].text = dict.reason_select;
+            reasonEl.options[1].text = dict.reason_implant;
+            reasonEl.options[2].text = dict.reason_ortho;
+            reasonEl.options[3].text = dict.reason_rct;
+            reasonEl.options[4].text = dict.reason_cosmetic;
+            reasonEl.options[5].text = dict.reason_cleaning;
+            reasonEl.options[6].text = dict.reason_checkup;
         } else {
-            reasonSelect.placeholder = dict.placeholder_reason || "Briefly describe your treatment requirement...";
+            reasonEl.placeholder = dict.placeholder_reason || "Briefly describe your treatment requirement...";
         }
     }
 
@@ -3386,6 +3418,12 @@ function applyLanguage(lang) {
     if (pTabBtnDiagnoses) pTabBtnDiagnoses.innerText = dict.tab_diagnoses;
     const pTabBtnFinances = document.getElementById('pTabBtnFinances');
     if (pTabBtnFinances) pTabBtnFinances.innerText = dict.tab_bills;
+    const pTabBtnProfile = document.getElementById('pTabBtnProfile');
+    if (pTabBtnProfile && dict.tab_profile) pTabBtnProfile.innerHTML = `<i class="fas fa-user-edit"></i> ${dict.tab_profile}`;
+    const pTabJourney = document.querySelector('#patientPortalDashboard button[onclick*="openJourneyModal"]');
+    if (pTabJourney && dict.tab_journey) pTabJourney.innerHTML = `<i class="fas fa-tasks"></i> ${dict.tab_journey}`;
+    const pTabRate = document.querySelector('#patientPortalDashboard button[onclick*="openReviewShieldModal"]');
+    if (pTabRate && dict.tab_rate_visit) pTabRate.innerHTML = `<i class="fas fa-star"></i> ${dict.tab_rate_visit}`;
 
     const titleTimeline = document.querySelector('#patientTimelineSection h3');
     if (titleTimeline) titleTimeline.innerText = dict.title_history;
@@ -3421,6 +3459,13 @@ function applyLanguage(lang) {
         dashTabs[1].innerText = dict.tab_qr;
         dashTabs[2].innerText = dict.tab_broadcast;
     }
+
+    const growthHubBtn = document.getElementById('growthHubDashBtn');
+    if (growthHubBtn && dict.dash_btn_growth) growthHubBtn.innerHTML = `<i class="fas fa-rocket"></i> ${dict.dash_btn_growth}`;
+    const clinicOpsBtn = document.getElementById('clinicOpsTabBtn');
+    if (clinicOpsBtn && dict.dash_btn_ops) clinicOpsBtn.innerHTML = `<i class="fas fa-clinic-medical"></i> ${dict.dash_btn_ops}`;
+    const dashTourBtn = document.getElementById('dashTourBtn');
+    if (dashTourBtn && dict.dash_btn_guide) dashTourBtn.innerHTML = `<i class="fas fa-route"></i> ${dict.dash_btn_guide}`;
 
     const statLabels = document.querySelectorAll('#dashboard .stat-box span:first-child');
     if (statLabels.length >= 3) {
