@@ -783,6 +783,245 @@
     }
   }
 
+  // =========================================================================
+  // 8. "MORNING HUDDLE" 60-SECOND DAILY CLINIC BRIEFING (#2)
+  // =========================================================================
+  async function openMorningHuddleModal() {
+    let appts = [];
+    if (window.dbAPI && typeof window.dbAPI.getAppointments === 'function') {
+      try { appts = await window.dbAPI.getAppointments(); } catch (e) {}
+    }
+    const todayStr = new Date().toISOString().split('T')[0];
+    const todaysAppts = (appts || []).filter(a => String(a.date || '').startsWith(todayStr));
+    const displayAppts = todaysAppts.length ? todaysAppts : (appts || []).filter(a => String(a.status || '').toLowerCase() !== 'cancelled').slice(0, 6);
+
+    const comfortProfiles = readStore('comfort_profiles', []);
+    const comfortNames = new Set(comfortProfiles.map(c => String(c.patientName || '').toLowerCase().trim()));
+    const flaggedAppts = displayAppts.filter(a =>
+      (a.medicalAlerts && a.medicalAlerts.length) ||
+      String(a.reason || '').includes('[Comfort:') ||
+      comfortNames.has(String(a.name || '').toLowerCase().trim())
+    );
+    const pendingAppts = displayAppts.filter(a => ['pending', ''].includes(String(a.status || '').toLowerCase()));
+    const highValueAppts = displayAppts.filter(a => /implant|crown|rct|root canal|aligner|veneer|ortho/i.test(String(a.reason || '')));
+
+    let labCases = [];
+    try {
+      labCases = JSON.parse(localStorage.getItem(`dental_lab_cases_${getTenantId()}`) || localStorage.getItem('dentalLabCases') || '[]');
+    } catch (e) {}
+    const pendingLabs = (labCases || []).filter(l => !['delivered', 'completed', 'fitted'].includes(String(l.status || '').toLowerCase())).slice(0, 5);
+
+    openModalShell(
+      '<i class="fas fa-sun"></i> Morning Huddle — 60-Second Daily Clinic Briefing',
+      `Live Readiness Summary for ${todayStr} • ${displayAppts.length} Scheduled Visit(s)`,
+      `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;">
+          <div style="background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:14px; padding:1rem;">
+            <div style="font-weight:900; font-size:0.88rem; color:#0F766E; margin-bottom:6px;"><i class="fas fa-gem"></i> High-Value Procedures (${highValueAppts.length})</div>
+            ${highValueAppts.length ? highValueAppts.map(a => `<div style="font-size:0.8rem; color:#115E59; margin-bottom:4px;">• <strong>${a.name}</strong> (${a.time || 'TBD'}) — ${String(a.reason || '').slice(0, 48)}</div>`).join('') : '<div style="font-size:0.8rem; color:#64748B;">No high-ticket restorative/ortho cases tagged yet.</div>'}
+          </div>
+          <div style="background:#FEF2F2; border:1.5px solid #FECACA; border-radius:14px; padding:1rem;">
+            <div style="font-weight:900; font-size:0.88rem; color:#991B1B; margin-bottom:6px;"><i class="fas fa-heartbeat"></i> Medical Alerts &amp; Comfort Banners (${flaggedAppts.length})</div>
+            ${flaggedAppts.length ? flaggedAppts.map(a => `<div style="font-size:0.8rem; color:#7F1D1D; margin-bottom:4px;">• <strong>${a.name}</strong> (${a.time || 'TBD'}) — Review chart before seating</div>`).join('') : '<div style="font-size:0.8rem; color:#64748B;">No special medical or anxiety flags in active queue.</div>'}
+          </div>
+          <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:14px; padding:1rem;">
+            <div style="font-weight:900; font-size:0.88rem; color:#92400E; margin-bottom:6px;"><i class="fas fa-flask"></i> Pending Lab Crowns &amp; Cases (${pendingLabs.length})</div>
+            ${pendingLabs.length ? pendingLabs.map(l => `<div style="font-size:0.8rem; color:#78350F; margin-bottom:4px;">• <strong>${l.patientName || l.patient || 'Case'}</strong> — ${l.workType || l.caseType || 'Crown/Lab'} (${l.status || 'In Lab'})</div>`).join('') : '<div style="font-size:0.8rem; color:#64748B;">All prosthetic lab cases are marked ready/delivered.</div>'}
+          </div>
+          <div style="background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:14px; padding:1rem;">
+            <div style="font-weight:900; font-size:0.88rem; color:#1E40AF; margin-bottom:6px;"><i class="fas fa-clock"></i> Unconfirmed Slots (${pendingAppts.length})</div>
+            ${pendingAppts.length ? pendingAppts.slice(0, 4).map(a => {
+              const ph = String(a.mobile || '').replace(/[^\d]/g, '');
+              const wa = encodeURIComponent(`Hello ${a.name}, quick reminder for your dental visit at ${getClinicName()} (${a.date || todayStr} at ${a.time || ''}). Reply YES to confirm!`);
+              return `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.8rem; margin-bottom:5px;"><span><strong>${a.name}</strong> (${a.time || 'TBD'})</span>${ph ? `<a href="https://wa.me/${ph}?text=${wa}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800; text-decoration:none;">Confirm</a>` : ''}</div>`;
+            }).join('') : '<div style="font-size:0.8rem; color:#64748B;">All upcoming slots confirmed!</div>'}
+          </div>
+        </div>
+      `
+    );
+  }
+
+  // =========================================================================
+  // 9. SMART "ANTIBIOTIC & PHARMACOLOGY SAFETY GUARD" (#3)
+  // =========================================================================
+  let pharmaState = {
+    risk: 'Pregnancy / Lactation',
+    drug: 'Ibuprofen (NSAID)',
+    pedWeightKg: 22
+  };
+
+  const PHARMA_RULES = {
+    'Pregnancy / Lactation': {
+      'Ibuprofen (NSAID)': { status: 'AVOID (3rd Trimester)', color: '#DC2626', bg: '#FEF2F2', note: 'NSAIDs are contraindicated in the 3rd trimester (premature ductus arteriosus closure).', alt: 'Use Paracetamol / Acetaminophen 500–650 mg.' },
+      'Metronidazole': { status: 'CAUTION (Avoid 1st Trimester)', color: '#D97706', bg: '#FFFBEB', note: 'Avoid in 1st trimester and lactation if possible.', alt: 'Prefer Amoxicillin (Category B) when clinically appropriate.' },
+      'Amoxicillin': { status: 'SAFE (Category B)', color: '#059669', bg: '#ECFDF5', note: 'First-line dental antibiotic in pregnancy when no penicillin allergy exists.', alt: 'Standard 500 mg TID if indicated.' },
+      'Paracetamol / Acetaminophen': { status: 'SAFE (First-Line Analgesic)', color: '#059669', bg: '#ECFDF5', note: 'Safest analgesic option across trimesters at standard therapeutic dose.', alt: 'Max 3 g/day.' },
+      'Lidocaine + Epinephrine': { status: 'SAFE (Aspirate & Limit Dose)', color: '#059669', bg: '#ECFDF5', note: '2% Lidocaine with 1:100,000 epinephrine is safe in 2nd trimester & emergencies.', alt: 'Use minimal effective carpules.' }
+    },
+    'Blood Thinners (Warfarin / Aspirin)': {
+      'Ibuprofen (NSAID)': { status: 'AVOID (Bleeding Risk)', color: '#DC2626', bg: '#FEF2F2', note: 'NSAIDs increase GI bleeding and potentiate anticoagulants.', alt: 'Use Paracetamol / Acetaminophen instead.' },
+      'Metronidazole': { status: 'AVOID WITH WARFARIN', color: '#DC2626', bg: '#FEF2F2', note: 'Inhibits warfarin metabolism and spikes INR/bleeding risk.', alt: 'Prefer Amoxicillin or Azithromycin.' },
+      'Amoxicillin': { status: 'CAUTION (Monitor INR)', color: '#D97706', bg: '#FFFBEB', note: 'Mild INR elevation possible with prolonged courses.', alt: 'Keep course short (3–5 days) and check recent INR.' }
+    },
+    'Kidney Impairment': {
+      'Ibuprofen (NSAID)': { status: 'AVOID (Nephrotoxic)', color: '#DC2626', bg: '#FEF2F2', note: 'NSAIDs reduce renal perfusion and can precipitate acute kidney injury.', alt: 'Use Paracetamol / Acetaminophen.' },
+      'Amoxicillin': { status: 'CAUTION (Dose Adjust if eGFR <30)', color: '#D97706', bg: '#FFFBEB', note: 'Extend dosing interval to q12h–q24h in severe CKD.', alt: 'Verify renal function.' }
+    },
+    'Liver Impairment': {
+      'Paracetamol / Acetaminophen': { status: 'CAUTION (Reduce Max Dose)', color: '#D97706', bg: '#FFFBEB', note: 'Limit total daily dose to <=2 g/day; avoid in severe hepatic failure.', alt: 'Consult physician before prolonged use.' },
+      'Metronidazole': { status: 'CAUTION (Reduce Dose 50%)', color: '#D97706', bg: '#FFFBEB', note: 'Hepatically metabolized; reduce dose in cirrhosis.', alt: 'Prefer Amoxicillin if no allergy.' }
+    },
+    'Pediatric Patient': {
+      'Amoxicillin': { status: 'WEIGHT-BASED DOSE', color: '#0284C7', bg: '#EFF6FF', note: 'Standard pediatric dental dose: 25–50 mg/kg/day divided every 8 hours.', alt: 'Verify penicillin allergy first.' },
+      'Ibuprofen (NSAID)': { status: 'WEIGHT-BASED DOSE', color: '#0284C7', bg: '#EFF6FF', note: 'Pediatric analgesic dose: 5–10 mg/kg/dose every 6–8 hours (age >=6 months).', alt: 'Give after food.' },
+      'Paracetamol / Acetaminophen': { status: 'WEIGHT-BASED DOSE', color: '#0284C7', bg: '#EFF6FF', note: 'Pediatric analgesic dose: 10–15 mg/kg/dose every 4–6 hours.', alt: 'Max 5 doses/24h.' }
+    }
+  };
+
+  function getPharmaEvaluation() {
+    const rule = (PHARMA_RULES[pharmaState.risk] && PHARMA_RULES[pharmaState.risk][pharmaState.drug]) || {
+      status: 'STANDARD CLINICAL CHECK',
+      color: '#059669',
+      bg: '#ECFDF5',
+      note: 'No major specific flag mapped for this pair — confirm patient allergies & renal/hepatic baseline.',
+      alt: 'Follow standard dental formulary.'
+    };
+    let pedCalc = '';
+    if (pharmaState.risk === 'Pediatric Patient') {
+      const w = Math.max(5, Number(pharmaState.pedWeightKg) || 20);
+      if (pharmaState.drug === 'Amoxicillin') {
+        pedCalc = `Calculated for ${w} kg: ~${Math.round((w * 30) / 3)}–${Math.round((w * 50) / 3)} mg per dose (3× daily).`;
+      } else if (pharmaState.drug === 'Ibuprofen (NSAID)') {
+        pedCalc = `Calculated for ${w} kg: ${Math.round(w * 5)}–${Math.round(w * 10)} mg per dose (q6–8h).`;
+      } else if (pharmaState.drug === 'Paracetamol / Acetaminophen') {
+        pedCalc = `Calculated for ${w} kg: ${Math.round(w * 10)}–${Math.round(w * 15)} mg per dose (q4–6h).`;
+      }
+    }
+    return { ...rule, pedCalc };
+  }
+
+  function openPharmacologyGuardModal() {
+    openModalShell(
+      '<i class="fas fa-pills"></i> Smart Antibiotic & Pharmacology Safety Guard',
+      'Cross-check dental medications against high-risk conditions & calculate pediatric weight-based doses',
+      renderPharmaGuardInner(),
+      '660px'
+    );
+  }
+
+  function renderPharmaGuardInner() {
+    const risks = Object.keys(PHARMA_RULES);
+    const drugs = ['Amoxicillin', 'Metronidazole', 'Ibuprofen (NSAID)', 'Paracetamol / Acetaminophen', 'Lidocaine + Epinephrine'];
+    const evalRes = getPharmaEvaluation();
+    return `
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div>
+          <div style="font-size:0.76rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">1. Patient Risk Profile</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${risks.map(r => `<button type="button" onclick="ClinicalGrowthSuite.updatePharma({risk:'${r}'})" style="padding:7px 11px; border-radius:99px; font-size:0.76rem; font-weight:800; cursor:pointer; border:1.5px solid ${pharmaState.risk === r ? '#0D9488' : '#CBD5E1'}; background:${pharmaState.risk === r ? '#0D9488' : '#FFFFFF'}; color:${pharmaState.risk === r ? '#FFFFFF' : '#334155'};">${r}</button>`).join('')}
+          </div>
+        </div>
+        ${pharmaState.risk === 'Pediatric Patient' ? `
+          <div style="display:flex; align-items:center; gap:10px; background:#F8FAFC; padding:0.75rem 1rem; border-radius:10px; border:1px solid #E2E8F0;">
+            <label style="font-size:0.82rem; font-weight:800; color:#0F172A;">Child Weight (kg):</label>
+            <input type="number" min="5" max="70" value="${pharmaState.pedWeightKg}" oninput="ClinicalGrowthSuite.updatePharma({pedWeightKg:Number(this.value)})" style="width:90px; padding:0.4rem 0.6rem; border-radius:8px; border:1.5px solid #0D9488;">
+          </div>
+        ` : ''}
+        <div>
+          <div style="font-size:0.76rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">2. Planned Medication</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${drugs.map(d => `<button type="button" onclick="ClinicalGrowthSuite.updatePharma({drug:'${d}'})" style="padding:7px 11px; border-radius:99px; font-size:0.76rem; font-weight:800; cursor:pointer; border:1.5px solid ${pharmaState.drug === d ? '#4F46E5' : '#CBD5E1'}; background:${pharmaState.drug === d ? '#EEF2FF' : '#FFFFFF'}; color:${pharmaState.drug === d ? '#4338CA' : '#334155'};">${d}</button>`).join('')}
+          </div>
+        </div>
+        <div style="background:${evalRes.bg}; border:1.5px solid ${evalRes.color}; border-radius:14px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:900; color:${evalRes.color}; text-transform:uppercase;">${evalRes.status}</div>
+          <div style="font-size:0.9rem; font-weight:800; color:#0F172A; margin:4px 0;">${evalRes.note}</div>
+          ${evalRes.pedCalc ? `<div style="font-size:0.84rem; font-weight:900; color:#0369A1; margin:4px 0;"><i class="fas fa-calculator"></i> ${evalRes.pedCalc}</div>` : ''}
+          <div style="font-size:0.8rem; color:#334155; margin-top:4px;"><strong>Recommendation:</strong> ${evalRes.alt}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updatePharma(patch) {
+    pharmaState = { ...pharmaState, ...patch };
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderPharmaGuardInner();
+  }
+
+  // =========================================================================
+  // 10. POST-SURGERY "SMART BLEEDING & DRY-SOCKET RECOVERY CHECK" (#5)
+  // =========================================================================
+  function openPostSurgeryCheckModal(mode = 'patient') {
+    const alerts = readStore('postop_red_alerts', []);
+    if (mode === 'doctor') {
+      openModalShell(
+        '<i class="fas fa-first-aid"></i> Post-Surgery Red-Flag Recovery Alerts',
+        'Patients reporting severe Day-3+ pain, uncontrolled bleeding, or fever after extraction/implant',
+        alerts.length
+          ? alerts.map(a => `
+              <div style="background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:0.9rem; margin-bottom:8px;">
+                <div style="font-weight:900; color:#991B1B; font-size:0.92rem;">🚨 ${a.patientName} (${a.mobile || 'No phone'}) — ${a.symptom}</div>
+                <div style="font-size:0.78rem; color:#7F1D1D; margin-top:3px;">Reported: ${new Date(a.createdAt).toLocaleString()}</div>
+              </div>
+            `).join('')
+          : '<div style="font-size:0.85rem; color:#64748B;">No post-surgery red-flag alerts reported.</div>'
+      );
+      return;
+    }
+
+    openModalShell(
+      '<i class="fas fa-first-aid"></i> Post-Surgery Smart Recovery & Bleeding Check',
+      'Instant guidance after tooth extraction or implant placement',
+      `
+        <div id="cgsPostOpBody" style="display:flex; flex-direction:column; gap:0.9rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input id="cgsPostOpName" type="text" placeholder="Your Name" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+            <input id="cgsPostOpMobile" type="tel" placeholder="Mobile Number" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+          </div>
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase;">What are you experiencing?</div>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+            <button type="button" onclick="ClinicalGrowthSuite.evaluatePostOp('normal_oozing', false)" style="text-align:left; background:#ECFDF5; border:1.5px solid #10B981; border-radius:10px; padding:0.75rem 1rem; font-weight:800; color:#065F46; cursor:pointer;">Mild Pink Saliva / Light Oozing (First 24 hrs)</button>
+            <button type="button" onclick="ClinicalGrowthSuite.evaluatePostOp('normal_swelling', false)" style="text-align:left; background:#ECFDF5; border:1.5px solid #10B981; border-radius:10px; padding:0.75rem 1rem; font-weight:800; color:#065F46; cursor:pointer;">Mild Cheek Swelling or Jaw Stiffness (Day 1–2)</button>
+            <button type="button" onclick="ClinicalGrowthSuite.evaluatePostOp('Dry Socket Alert (Severe Day-3+ Pain)', true)" style="text-align:left; background:#FEF2F2; border:1.5px solid #EF4444; border-radius:10px; padding:0.75rem 1rem; font-weight:800; color:#991B1B; cursor:pointer;">🚨 Severe Throbbing Pain Worsening on Day 3+ (Dry Socket Risk)</button>
+            <button type="button" onclick="ClinicalGrowthSuite.evaluatePostOp('Uncontrolled Bright Red Bleeding', true)" style="text-align:left; background:#FEF2F2; border:1.5px solid #EF4444; border-radius:10px; padding:0.75rem 1rem; font-weight:800; color:#991B1B; cursor:pointer;">🚨 Heavy Bright-Red Bleeding Not Stopping After 30 Min Gauze Bite</button>
+            <button type="button" onclick="ClinicalGrowthSuite.evaluatePostOp('Fever / Pus / Foul Taste', true)" style="text-align:left; background:#FEF2F2; border:1.5px solid #EF4444; border-radius:10px; padding:0.75rem 1rem; font-weight:800; color:#991B1B; cursor:pointer;">🚨 Fever, Pus, or Spreading Swelling</button>
+          </div>
+          <div id="cgsPostOpResult"></div>
+        </div>
+      `,
+      '600px'
+    );
+  }
+
+  function evaluatePostOp(symptom, isRedFlag) {
+    const resEl = document.getElementById('cgsPostOpResult');
+    if (!resEl) return;
+    if (!isRedFlag) {
+      const tip = symptom === 'normal_oozing'
+        ? 'Light pink-tinged saliva is completely normal for 24 hours. Bite firmly on a clean damp gauze pad for 30 minutes, avoid spitting, straws, and hot drinks today.'
+        : 'Peak swelling occurs at 24–48 hours. Apply an ice pack (15 min on / 15 min off) today, sleep slightly elevated, and take prescribed medications on schedule.';
+      resEl.innerHTML = `
+        <div style="background:#ECFDF5; border:1.5px solid #10B981; border-radius:12px; padding:1rem; color:#065F46;">
+          <div style="font-weight:900; margin-bottom:4px;"><i class="fas fa-check-circle"></i> Normal Healing Milestone</div>
+          <div style="font-size:0.84rem; line-height:1.5;">${tip}</div>
+        </div>
+      `;
+    } else {
+      const patientName = (document.getElementById('cgsPostOpName')?.value || '').trim() || 'Surgical Patient';
+      const mobile = (document.getElementById('cgsPostOpMobile')?.value || '').trim();
+      const alerts = readStore('postop_red_alerts', []);
+      alerts.unshift({ patientName, mobile, symptom, createdAt: new Date().toISOString() });
+      writeStore('postop_red_alerts', alerts.slice(0, 50));
+      resEl.innerHTML = `
+        <div style="background:#FEF2F2; border:1.5px solid #DC2626; border-radius:12px; padding:1rem; color:#991B1B;">
+          <div style="font-weight:900; margin-bottom:4px;"><i class="fas fa-exclamation-triangle"></i> Priority Doctor Call Alert Logged</div>
+          <div style="font-size:0.84rem; line-height:1.5;">We have flagged <strong>${symptom}</strong> for our dental team. Bite gently on sterile gauze and contact the clinic immediately for a priority same-day check.</div>
+        </div>
+      `;
+    }
+  }
+
   // Growth Hub Launcher (all doctor tools in 1 clean drawer/modal)
   function openGrowthHub() {
     openModalShell(
@@ -790,6 +1029,21 @@
       'High-conversion clinical tools designed to maximize case acceptance, chair utilization & 5-star reviews',
       `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+          <button type="button" onclick="ClinicalGrowthSuite.openMorningHuddleModal()" style="text-align:left; background:#FFF7ED; border:1.5px solid #FED7AA; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#EA580C; margin-bottom:6px;"><i class="fas fa-sun"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Morning Huddle Briefing</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">60-second daily readiness: VIP cases, lab crowns due, medical alerts &amp; confirmations.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openPharmacologyGuardModal()" style="text-align:left; background:#EEF2FF; border:1.5px solid #C7D2FE; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#4F46E5; margin-bottom:6px;"><i class="fas fa-pills"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Pharmacology Safety Guard</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Pregnancy, blood thinner &amp; organ Rx checks + pediatric weight-based dose calculator.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openPostSurgeryCheckModal('doctor')" style="text-align:left; background:#FEF2F2; border:1.5px solid #FECACA; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#DC2626; margin-bottom:6px;"><i class="fas fa-first-aid"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Post-Surgery Red Alerts</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Review surgical patients reporting Day-3+ dry-socket pain or active bleeding.</div>
+          </button>
           <button type="button" onclick="ClinicalGrowthSuite.openSmileSimulator()" style="text-align:left; background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:14px; padding:1.1rem; cursor:pointer;">
             <div style="font-size:1.35rem; color:#0D9488; margin-bottom:6px;"><i class="fas fa-magic"></i></div>
             <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Smile Goal Simulator</div>
@@ -849,6 +1103,11 @@
     openVisualExplainerModal,
     openComfortConciergeModal,
     toggleComfortPref,
-    saveComfortProfile
+    saveComfortProfile,
+    openMorningHuddleModal,
+    openPharmacologyGuardModal,
+    updatePharma,
+    openPostSurgeryCheckModal,
+    evaluatePostOp
   };
 })(window);
