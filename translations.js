@@ -378,6 +378,25 @@ const translations = {
     dash_total_patients: "TOTALE PAZIENTI", dash_earnings: "RICAVI TOTALI", dash_visits: "VISITE IN ATTESA"
   },
 
+  nl: {
+    ...enBase,
+    nav_home: "Home", nav_services: "Behandelingen", nav_book: "Afspraak", nav_portal: "Mijn Portaal", nav_clinical: "Praktijkportaal", nav_install: "Download App", nav_tour: "Rondleiding", nav_logout: "Uitloggen",
+    hero_trust_pill: "Tandartspraktijk van Internationale Standaard",
+    hero_heading: "Precisie Tandheelkunde & Complete Praktijksuite",
+    btn_book_priority: "Prioriteitsafspraak Boeken", btn_mobile_app: "Mobiele App",
+    sec_schedule: "Afspraak Boeken", sec_booking_title: "Reserveer Uw Tijdslot", sec_booking_sub: "Vul het formulier in voor een prioriteitsconsult.",
+    link_already_booked: "Al geboekt? Bekijk of annuleer afspraak",
+    lbl_name: "Volledige Naam Patiënt", lbl_email: "E-mailadres", lbl_whatsapp: "Mobiel / WhatsApp", lbl_location: "Stad",
+    lbl_date: "Voorkeursdatum", lbl_time: "Tijdslot", lbl_reason: "Reden van Bezoek",
+    btn_quick_triage: "Snelle Pijn- & Urgentiecheck", lbl_medical_intake: "Gezondheids- & Allergievragenlijst",
+    btn_book: "AFSPRAAK BEVESTIGEN",
+    sec_expertise: "ONZE EXPERTISE", sec_services_title: "Gespecialiseerde Behandelingen",
+    portal_title: "Mijn Patiëntenportaal", btn_google: "Inloggen met Google",
+    tab_history: "Geschiedenis", tab_diagnoses: "Diagnoses", tab_bills: "Facturen", tab_profile: "Mijn Profiel", tab_journey: "Behandeltraject", tab_rate_visit: "Beoordelen & VIP-pas",
+    dash_btn_patients: "Patiënten", dash_btn_schedule: "Agenda", dash_btn_ops: "Praktijk", dash_btn_growth: "Groei",
+    dash_total_patients: "TOTAAL PATIËNTEN", dash_earnings: "TOTALE OMZET", dash_visits: "OPENSTAANDE BEZOEKEN"
+  },
+
   zh: {
     ...enBase,
     nav_home: "首页", nav_services: "诊疗项目", nav_book: "预约就诊", nav_portal: "患者门户", nav_clinical: "医生工作台", nav_install: "下载应用", nav_tour: "导览", nav_logout: "退出",

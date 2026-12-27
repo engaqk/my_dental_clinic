@@ -252,7 +252,7 @@
     <meta name="twitter:description" id="twitterDescMeta" content="Instant chairside appointments, interactive visual odontogram charting &amp; verified prescriptions.">
     <meta name="twitter:image" id="twitterImageMeta" content="/api/tenant-icon?size=512&amp;format=png">
     <link rel="image_src" id="imageSrcLink" href="/api/tenant-icon?size=512&amp;format=png">
-    <script src="translations.js?v=48.4.2" defer></script>
+    <script src="translations.js?v=48.4.4" defer></script>
 </head>
 <body>
     <header>
@@ -312,20 +312,24 @@
                     <i class="fas fa-route"></i> <span class="hide-on-tiny">Tour</span>
                 </button>
 
-                <!-- Standard Worldwide Healthcare Language Selector -->
-                <div class="lang-selector-container">
-                    <select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select" aria-label="Language">
-                        <option value="en">EN</option>
-                        <option value="ar">العربية</option>
-                        <option value="es">ES</option>
-                        <option value="fr">FR</option>
-                        <option value="de">DE</option>
-                        <option value="pt">PT</option>
-                        <option value="it">IT</option>
-                        <option value="zh">中文</option>
-                        <option value="ja">日本語</option>
-                        <option value="hi">HI</option>
-                        <option value="gu">GU</option>
+                <!-- Compact 2-Letter Pill + Full Native Dropdown Language Selector -->
+                <div class="lang-selector-container" style="position: relative; display: inline-flex; align-items: center;">
+                    <span id="langCodePill" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1.5px solid var(--primary, #0D9488); color: var(--primary-dark, #0F766E); border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 800; pointer-events: none; white-space: nowrap;">
+                        <span id="langCodeText">EN</span> <i class="fas fa-chevron-down" style="font-size: 0.62rem;"></i>
+                    </span>
+                    <select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select" aria-label="Language" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                        <option value="en">English (EN)</option>
+                        <option value="ar">العربية (Arabic - AR)</option>
+                        <option value="de">Deutsch (German - DE)</option>
+                        <option value="fr">Français (French - FR)</option>
+                        <option value="es">Español (Spanish - ES)</option>
+                        <option value="pt">Português (Portuguese - PT)</option>
+                        <option value="it">Italiano (Italian - IT)</option>
+                        <option value="nl">Nederlands (Dutch - NL)</option>
+                        <option value="zh">中文 (Chinese - ZH)</option>
+                        <option value="ja">日本語 (Japanese - JA)</option>
+                        <option value="hi">हिंदी (Hindi - HI)</option>
+                        <option value="gu">ગુજરાતી (Gujarati - GU)</option>
                     </select>
                 </div>
 
@@ -2929,7 +2933,7 @@
     <script src="auth.js?v=47.5" defer></script>
     <script src="emailTemplates.js?v=47.5" defer></script>
     <script src="activityTracker.js?v=47.5" defer></script>
-    <script src="script.js?v=48.4.2" defer></script>
+    <script src="script.js?v=48.4.4" defer></script>
     <script src="premium-features.js?v=47.5" defer></script>
     <script src="clinical-suite-pro.js?v=47.8" defer></script>
     <script src="clinical-suite-v2.js?v=47.9" defer></script>

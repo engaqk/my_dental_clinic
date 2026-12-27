@@ -3272,9 +3272,12 @@ function applyLanguage(lang) {
     document.documentElement.lang = normLang;
     document.documentElement.dir = dict.dir || (normLang === 'ar' ? 'rtl' : 'ltr');
 
-    // Set active select value
+    // Set active select value & 2-letter header pill
     const selector = document.getElementById('langSelect');
-    if (selector) selector.value = translations[normLang] ? normLang : 'en';
+    const activeCode = translations[normLang] ? normLang : 'en';
+    if (selector) selector.value = activeCode;
+    const codeTextEl = document.getElementById('langCodeText');
+    if (codeTextEl) codeTextEl.innerText = activeCode.toUpperCase().slice(0, 2);
 
     // Update navigation links & header controls
     if (document.getElementById('home-nav')) document.getElementById('home-nav').innerText = dict.nav_home;
