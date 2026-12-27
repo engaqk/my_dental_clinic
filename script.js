@@ -3290,6 +3290,10 @@ function applyLanguage(lang) {
     if (headerAppSpan && dict.nav_install) headerAppSpan.innerText = dict.nav_install;
     const headerTourSpan = document.querySelector('#headerTourBtn span');
     if (headerTourSpan && dict.nav_tour) headerTourSpan.innerText = dict.nav_tour;
+    const headerHowToSpan = document.querySelector('#headerHowToUseBtn span');
+    if (headerHowToSpan && dict.btn_how_to_use) headerHowToSpan.innerText = dict.btn_how_to_use;
+    const headerUpgSpan = document.querySelector('#headerUpgradeBtn .upgrade-btn-label');
+    if (headerUpgSpan && dict.btn_upgrade) headerUpgSpan.innerText = dict.btn_upgrade;
 
     // Showcase Hero & Global Trust Bar
     const heroTrustPill = document.querySelector('#tenantShowcaseHero .hero-trust-pill');
@@ -3354,6 +3358,8 @@ function applyLanguage(lang) {
 
     const triageQuickBtn = document.querySelector('#bookingForm button[onclick*="openPainTriageModal"]');
     if (triageQuickBtn && dict.btn_quick_triage) triageQuickBtn.innerHTML = `<i class="fas fa-stethoscope"></i> ${dict.btn_quick_triage}`;
+    const comfortQuickBtn = document.querySelector('#bookingForm button[onclick*="openComfortConciergeModal"]');
+    if (comfortQuickBtn && dict.btn_comfort_prefs) comfortQuickBtn.innerHTML = `<i class="fas fa-spa"></i> ${dict.btn_comfort_prefs}`;
     const medIntakeLabel = document.querySelector('#btnToggleMedicalIntake label');
     if (medIntakeLabel && dict.lbl_medical_intake) medIntakeLabel.innerHTML = `<i class="fas fa-heartbeat" style="color: var(--primary);"></i> ${dict.lbl_medical_intake}`;
 
@@ -3437,6 +3443,10 @@ function applyLanguage(lang) {
     if (pTabJourney && dict.tab_journey) pTabJourney.innerHTML = `<i class="fas fa-tasks"></i> ${dict.tab_journey}`;
     const pTabRate = document.querySelector('#patientPortalDashboard button[onclick*="openReviewShieldModal"]');
     if (pTabRate && dict.tab_rate_visit) pTabRate.innerHTML = `<i class="fas fa-star"></i> ${dict.tab_rate_visit}`;
+    const pTabComfort = document.querySelector('#patientPortalDashboard button[onclick*="openComfortConciergeModal"]');
+    if (pTabComfort && dict.btn_comfort_prefs) pTabComfort.innerHTML = `<i class="fas fa-spa"></i> ${dict.btn_comfort_prefs}`;
+    const pTabPostOp = document.querySelector('#patientPortalDashboard button[onclick*="openPostSurgeryCheckModal"]');
+    if (pTabPostOp && dict.btn_post_surgery) pTabPostOp.innerHTML = `<i class="fas fa-first-aid"></i> ${dict.btn_post_surgery}`;
 
     const titleTimeline = document.querySelector('#patientTimelineSection h3');
     if (titleTimeline) titleTimeline.innerText = dict.title_history;
@@ -3479,6 +3489,14 @@ function applyLanguage(lang) {
     if (clinicOpsBtn && dict.dash_btn_ops) clinicOpsBtn.innerHTML = `<i class="fas fa-clinic-medical"></i> ${dict.dash_btn_ops}`;
     const dashTourBtn = document.getElementById('dashTourBtn');
     if (dashTourBtn && dict.dash_btn_guide) dashTourBtn.innerHTML = `<i class="fas fa-route"></i> ${dict.dash_btn_guide}`;
+    const dashHowToBtn = document.getElementById('dashHowToUseBtn');
+    if (dashHowToBtn && dict.btn_how_to_use) dashHowToBtn.innerHTML = `<i class="fas fa-book-open"></i> ${dict.btn_how_to_use}`;
+    const morningHuddleBtn = document.getElementById('morningHuddleDashBtn');
+    if (morningHuddleBtn && dict.btn_morning_huddle) morningHuddleBtn.innerHTML = `<i class="fas fa-sun"></i> ${dict.btn_morning_huddle}`;
+    const rxGuardBtn = document.getElementById('rxPharmacologyGuardBtn');
+    if (rxGuardBtn && dict.btn_pharma_guard) rxGuardBtn.innerHTML = `<i class="fas fa-pills"></i> ${dict.btn_pharma_guard}`;
+    const footerDesc = document.querySelector('footer.clinic-global-footer p');
+    if (footerDesc && dict.footer_desc) footerDesc.innerText = dict.footer_desc;
 
     const statLabels = document.querySelectorAll('#dashboard .stat-box span:first-child');
     if (statLabels.length >= 3) {
