@@ -36,8 +36,8 @@ function formatWhatsAppNumber(raw) {
 
 document.addEventListener('DOMContentLoaded', async () => {
     // Initialize multilingual system
-    let savedLanguage = localStorage.getItem('dentalLanguage') || 'en-US';
-    if (savedLanguage === 'en') savedLanguage = 'en-US';
+    let savedLanguage = localStorage.getItem('dentalLanguage') || 'en';
+    if (savedLanguage.startsWith('en-')) savedLanguage = 'en';
     if (typeof changeLanguage !== 'undefined') {
         changeLanguage(savedLanguage);
     }
@@ -3264,8 +3264,8 @@ function changeLanguage(lang) {
 
 function applyLanguage(lang) {
     if (typeof translations === 'undefined' || !translations) return;
-    const normLang = (lang === 'en') ? 'en-US' : lang;
-    const dict = translations[normLang] || translations['en-US'] || translations['en'];
+    const normLang = (lang && lang.startsWith('en')) ? 'en' : (lang || 'en');
+    const dict = translations[normLang] || translations['en'];
     if (!dict) return;
 
     // Apply document lang & RTL/LTR direction (full Arabic Middle East support)
@@ -3274,7 +3274,7 @@ function applyLanguage(lang) {
 
     // Set active select value
     const selector = document.getElementById('langSelect');
-    if (selector) selector.value = translations[normLang] ? normLang : 'en-US';
+    if (selector) selector.value = translations[normLang] ? normLang : 'en';
 
     // Update navigation links & header controls
     if (document.getElementById('home-nav')) document.getElementById('home-nav').innerText = dict.nav_home;
@@ -3310,6 +3310,16 @@ function applyLanguage(lang) {
         if (dict.trust_cloud) trustItems[2].innerHTML = `<i class="fas fa-bolt"></i> ${dict.trust_cloud}`;
         if (dict.trust_app) trustItems[3].innerHTML = `<i class="fas fa-mobile-alt"></i> ${dict.trust_app}`;
     }
+
+    // Translate all 12 Hero USP Cards
+    const uspItems = document.querySelectorAll('#tenantShowcaseHero .hero-usp-item');
+    uspItems.forEach((item, idx) => {
+        const n = idx + 1;
+        const tEl = item.querySelector('.usp-text-content strong');
+        const dEl = item.querySelector('.usp-text-content span');
+        if (tEl && dict['usp_' + n + '_t']) tEl.innerText = dict['usp_' + n + '_t'];
+        if (dEl && dict['usp_' + n + '_d']) dEl.innerText = dict['usp_' + n + '_d'];
+    });
 
     // Booking Form
     const bookingFormLabel = document.querySelector('#home .appointment-form .hero-label');
