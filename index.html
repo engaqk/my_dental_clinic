@@ -311,6 +311,9 @@
                 <button type="button" id="headerTourBtn" onclick="GuidedTour.start()" aria-label="Interactive Guide" title="Take Interactive Guided Tour" style="display: inline-flex; align-items: center; gap: 5px; background: #EEF2FF; border: 1.5px solid #C7D2FE; color: #4338CA; font-weight: 800; font-size: 0.74rem; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap;">
                     <i class="fas fa-route"></i> <span class="hide-on-tiny">Tour</span>
                 </button>
+                <button type="button" id="headerHowToUseBtn" onclick="GuidedTour.openHowToUsePopup('patient')" aria-label="How to Use" title="1-Screen How to Use Guide" style="display: inline-flex; align-items: center; gap: 5px; background: #F0FDFA; border: 1.5px solid #99F6E4; color: #0F766E; font-weight: 800; font-size: 0.74rem; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap;">
+                    <i class="fas fa-book-open"></i> <span class="hide-on-tiny">How to Use</span>
+                </button>
 
                 <!-- Compact 2-Letter Pill + Full Native Dropdown Language Selector -->
                 <div class="lang-selector-container" style="position: relative; display: inline-flex; align-items: center;">
@@ -677,6 +680,7 @@
                         <button id="securityLogsBtn" onclick="openSecurityLogsModal()" class="btn-primary" style="background: #475569; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Logs"><i class="fas fa-shield-alt"></i> Logs</button>
                         <button id="manageClinicsBtn" onclick="showDashboardTab('superadmin')" class="btn-primary" style="background: #8B5CF6; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: none;" title="Super Admin"><i class="fas fa-building"></i> Super Admin</button>
                         <button id="dashTourBtn" type="button" onclick="GuidedTour.start('doctor')" class="btn-primary" style="background: #EEF2FF; color: #4338CA; border: 1.5px solid #C7D2FE; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Interactive Clinical Portal Guide"><i class="fas fa-route"></i> Guide</button>
+                        <button id="dashHowToUseBtn" type="button" onclick="GuidedTour.openHowToUsePopup('doctor')" class="btn-primary" style="background: #F0FDFA; color: #0F766E; border: 1.5px solid #99F6E4; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="1-Screen How to Use Quick Guide"><i class="fas fa-book-open"></i> How to Use</button>
                         <button id="dashUpgradeBtn" type="button" onclick="window.DentalUpgradePlans && window.DentalUpgradePlans.openUpgradeModal()" class="btn-primary" style="background: #FFFBEB; color: #92400E; border: 1.5px solid #F59E0B; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Plans & 1-Month Free Trial"><i class="fas fa-crown" style="color:#D97706;"></i> <span class="upgrade-btn-label">Upgrade</span> <span class="upgrade-btn-tag" style="background:#F59E0B; color:#FFFFFF; font-size:0.65rem; font-weight:900; padding:1px 6px; border-radius:999px;">30D TRIAL</span></button>
                         <button onclick="logout()" class="btn-primary" style="background: #EF4444; color: #FFFFFF; height: 38px; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer;" title="Logout Session"><i class="fas fa-sign-out-alt"></i> Logout</button>
                     </div>
@@ -2932,7 +2936,7 @@
     <script src="premium-features.js?v=47.5" defer></script>
     <script src="clinical-suite-pro.js?v=47.8" defer></script>
     <script src="clinical-suite-v2.js?v=47.9" defer></script>
-    <script src="guided-tour.js?v=48.3.3" defer></script>
+    <script src="guided-tour.js?v=48.4.7" defer></script>
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
     <script src="clinical-growth-suite.js?v=48.4.6" defer></script>
     <script>
