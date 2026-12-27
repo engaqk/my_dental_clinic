@@ -557,9 +557,14 @@
                         <div class="form-group">
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:0.5rem;">
                                 <label style="margin-bottom:0;"><i class="fas fa-notes-medical"></i> Clinical Concern</label>
-                                <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openPainTriageModal()" style="background:#EEF2FF; border:1px solid #C7D2FE; color:#4338CA; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-                                    <i class="fas fa-stethoscope"></i> Quick Pain &amp; Priority Check
-                                </button>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openPainTriageModal()" style="background:#EEF2FF; border:1px solid #C7D2FE; color:#4338CA; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                        <i class="fas fa-stethoscope"></i> Quick Pain &amp; Priority Check
+                                    </button>
+                                    <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openComfortConciergeModal('patient')" style="background:#F0FDFA; border:1px solid #99F6E4; color:#0F766E; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                        <i class="fas fa-spa"></i> Comfort Preferences
+                                    </button>
+                                </div>
                             </div>
                             <textarea id="reason" rows="3" required="" minlength="10" maxlength="500" placeholder="Briefly describe your treatment requirement..."></textarea>
                             <span class="invalid-feedback">Minimum 10 characters required.</span>
@@ -1278,6 +1283,7 @@
                     <button class="profile-tab-btn" id="pTabBtnProfile" onclick="switchPatientPortalTab('profile')"><i class="fas fa-user-edit"></i> My Profile &amp; Contact</button>
                     <button type="button" class="profile-tab-btn" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openJourneyModal()" style="background:#F5F3FF; color:#6D28D9; border-color:#DDD6FE;"><i class="fas fa-tasks"></i> Treatment Journey</button>
                     <button type="button" class="profile-tab-btn" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openReviewShieldModal('patient')" style="background:#FFFBEB; color:#B45309; border-color:#FDE68A;"><i class="fas fa-star"></i> Rate Visit &amp; VIP Pass</button>
+                    <button type="button" class="profile-tab-btn" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openComfortConciergeModal('patient')" style="background:#F0FDFA; color:#0F766E; border-color:#99F6E4;"><i class="fas fa-spa"></i> Comfort Preferences</button>
                 </div>
 
                 <!-- Tab Contents -->
@@ -2929,7 +2935,7 @@
     <script src="clinical-suite-v2.js?v=47.9" defer></script>
     <script src="guided-tour.js?v=48.3.3" defer></script>
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
-    <script src="clinical-growth-suite.js?v=48.4.0" defer></script>
+    <script src="clinical-growth-suite.js?v=48.4.3" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {

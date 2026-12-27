@@ -569,7 +569,221 @@
     alert('Google Review link saved!');
   }
 
-  // Growth Hub Launcher (all 4 doctor tools in 1 clean drawer/modal)
+  // =========================================================================
+  // 6. LIVE DOCTOR-TO-PATIENT VISUAL EXPLAINER (PROCEDURE STORYCARDS)
+  // =========================================================================
+  const EXPLAINER_TOPICS = {
+    crown_rct: {
+      title: 'Why a Crown is Needed After Root Canal',
+      badge: 'TOOTH PROTECTION',
+      steps: [
+        { label: '1. Treated Tooth', desc: 'After root canal, the tooth becomes hollow and brittle under chewing force.' },
+        { label: '2. Core Build-Up', desc: 'Internal reinforcement seals the canal and restores structural strength.' },
+        { label: '3. Full Crown Shield', desc: 'A custom ceramic/zirconia crown wraps the tooth to prevent fracture.' }
+      ],
+      svg: `<svg viewBox="0 0 540 130" style="width:100%; height:auto; background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0;">
+        <g transform="translate(30,15)"><rect x="20" y="15" width="55" height="65" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/><path d="M47,20 L47,75" stroke="#DC2626" stroke-width="3" stroke-dasharray="4 3"/><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">Hollow Risk</text></g>
+        <text x="165" y="60" font-size="22" font-weight="900" fill="#0D9488">→</text>
+        <g transform="translate(215,15)"><rect x="20" y="15" width="55" height="65" rx="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/><rect x="35" y="22" width="25" height="40" rx="6" fill="#38BDF8"/><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">Core Seal</text></g>
+        <text x="350" y="60" font-size="22" font-weight="900" fill="#0D9488">→</text>
+        <g transform="translate(400,15)"><rect x="16" y="10" width="63" height="70" rx="16" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/><text x="47" y="50" font-size="12" font-weight="900" text-anchor="middle" fill="#0F766E">CROWN</text><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#065F46">Protected</text></g>
+      </svg>`,
+      takeaway: 'Without a crown, up to 65% of root-canal-treated back teeth risk vertical fracture within 2 years.'
+    },
+    implant_bridge: {
+      title: 'Dental Implant vs. 3-Unit Bridge',
+      badge: 'MISSING TOOTH OPTIONS',
+      steps: [
+        { label: 'Option A: Implant', desc: 'Replaces only the missing tooth root; neighboring healthy teeth stay 100% untouched.' },
+        { label: 'Bone Preservation', desc: 'Titanium root stimulates jawbone and prevents facial bone shrinkage.' },
+        { label: 'Option B: Bridge', desc: 'Requires reshaping the 2 adjacent healthy teeth to anchor a 3-unit span.' }
+      ],
+      svg: `<svg viewBox="0 0 540 130" style="width:100%; height:auto; background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0;">
+        <g transform="translate(30,15)"><rect x="10" y="20" width="35" height="50" rx="10" fill="#E2E8F0"/><rect x="55" y="15" width="40" height="45" rx="10" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.5"/><rect x="68" y="60" width="14" height="28" rx="3" fill="#64748B"/><rect x="105" y="20" width="35" height="50" rx="10" fill="#E2E8F0"/><text x="75" y="105" font-size="11" font-weight="800" text-anchor="middle" fill="#0F766E">Implant (Adjacent Intact)</text></g>
+        <g transform="translate(320,15)"><rect x="10" y="18" width="130" height="42" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/><text x="75" y="44" font-size="11" font-weight="800" text-anchor="middle" fill="#92400E">3-UNIT BRIDGE</text><text x="75" y="105" font-size="11" font-weight="700" text-anchor="middle" fill="#64748B">Joins 3 Teeth</text></g>
+      </svg>`,
+      takeaway: 'An implant protects your adjacent natural teeth and preserves jawbone density long-term.'
+    },
+    rct_extract: {
+      title: 'Root Canal Save vs. Extraction',
+      badge: 'TOOTH PRESERVATION',
+      steps: [
+        { label: 'Save Natural Tooth', desc: 'Root canal removes infection inside the tooth while keeping your natural root & bite.' },
+        { label: 'Natural Chewing Force', desc: 'Nothing matches natural periodontal ligament sensation when chewing.' },
+        { label: 'Avoid Shifting', desc: 'Extraction leaves a gap that causes neighboring teeth to tilt unless replaced.' }
+      ],
+      svg: `<svg viewBox="0 0 540 130" style="width:100%; height:auto; background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0;">
+        <g transform="translate(65,15)"><rect x="20" y="12" width="55" height="65" rx="14" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/><text x="47" y="49" font-size="11" font-weight="900" text-anchor="middle" fill="#065F46">SAVED</text><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#065F46">Natural Bite Intact</text></g>
+        <g transform="translate(335,15)"><rect x="20" y="12" width="55" height="65" rx="14" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 3"/><text x="47" y="49" font-size="11" font-weight="900" text-anchor="middle" fill="#991B1B">GAP</text><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#991B1B">Needs Implant/Bridge</text></g>
+      </svg>`,
+      takeaway: 'Preserving your natural tooth is faster, more comfortable, and more cost-effective than extraction + replacement.'
+    },
+    gum_therapy: {
+      title: 'Routine Scaling vs. Deep Gum Therapy',
+      badge: 'PERIODONTAL HEALTH',
+      steps: [
+        { label: '1. Plaque & Tartar', desc: 'Hardened tartar beneath the gumline causes bleeding, swelling, and bone loss.' },
+        { label: '2. Deep Cleaning', desc: 'Gentle ultrasonic scaling & root planing clears deep pockets comfortably.' },
+        { label: '3. Gum Reattachment', desc: 'Healthy pink gums tighten back around the tooth, halting mobility.' }
+      ],
+      svg: `<svg viewBox="0 0 540 130" style="width:100%; height:auto; background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0;">
+        <g transform="translate(65,15)"><rect x="20" y="12" width="55" height="65" rx="12" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/><text x="47" y="49" font-size="11" font-weight="800" text-anchor="middle" fill="#991B1B">5mm Pocket</text><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#991B1B">Inflamed Gum</text></g>
+        <text x="250" y="60" font-size="22" font-weight="900" fill="#0D9488">→</text>
+        <g transform="translate(345,15)"><rect x="20" y="12" width="55" height="65" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/><text x="47" y="49" font-size="11" font-weight="800" text-anchor="middle" fill="#065F46">2mm Tight</text><text x="47" y="98" font-size="11" font-weight="700" text-anchor="middle" fill="#065F46">Healthy Support</text></g>
+      </svg>`,
+      takeaway: 'Early deep gum therapy stops silent bone loss and protects teeth for life.'
+    }
+  };
+
+  let activeExplainerKey = 'crown_rct';
+
+  function openVisualExplainerModal(topicKey = null) {
+    if (topicKey && EXPLAINER_TOPICS[topicKey]) activeExplainerKey = topicKey;
+    const topic = EXPLAINER_TOPICS[activeExplainerKey] || EXPLAINER_TOPICS.crown_rct;
+    const tabsHtml = Object.keys(EXPLAINER_TOPICS).map(k => {
+      const t = EXPLAINER_TOPICS[k];
+      const active = k === activeExplainerKey;
+      return `<button type="button" onclick="ClinicalGrowthSuite.openVisualExplainerModal('${k}')" style="padding:7px 12px; border-radius:99px; font-size:0.76rem; font-weight:800; cursor:pointer; border:1.5px solid ${active ? '#0D9488' : '#CBD5E1'}; background:${active ? '#0D9488' : '#FFFFFF'}; color:${active ? '#FFFFFF' : '#334155'};">${t.title}</button>`;
+    }).join('');
+
+    const waMsg = encodeURIComponent(`From ${getClinicName()} — *${topic.title}*\n\n${topic.steps.map(s => `• ${s.label}: ${s.desc}`).join('\n')}\n\nKey Takeaway: ${topic.takeaway}`);
+
+    openModalShell(
+      '<i class="fas fa-chalkboard-teacher"></i> Live Doctor-to-Patient Visual Explainer',
+      'Chairside procedure storycards you can show patients & share with family on WhatsApp',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">${tabsHtml}</div>
+          <div style="background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:16px; padding:1.1rem;">
+            <span style="display:inline-block; background:#CCFBF1; color:#0F766E; font-size:0.7rem; font-weight:900; padding:3px 10px; border-radius:99px; margin-bottom:6px;">${topic.badge}</span>
+            <h3 style="margin:0 0 0.75rem 0; font-size:1.15rem; font-weight:900; color:#0F172A;">${topic.title}</h3>
+            ${topic.svg}
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:1rem;">
+              ${topic.steps.map(s => `
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:0.75rem;">
+                  <div style="font-weight:900; font-size:0.84rem; color:#0F766E; margin-bottom:3px;">${s.label}</div>
+                  <div style="font-size:0.78rem; color:#475569; line-height:1.45;">${s.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:0.75rem 0.9rem; margin-top:0.9rem; font-size:0.82rem; color:#92400E; font-weight:700;">
+              <i class="fas fa-lightbulb" style="color:#D97706;"></i> ${topic.takeaway}
+            </div>
+          </div>
+          <a href="https://wa.me/?text=${waMsg}" target="_blank" style="display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#10B981; color:#FFFFFF; padding:0.8rem 1.2rem; border-radius:12px; font-weight:900; text-decoration:none;">
+            <i class="fab fa-whatsapp"></i> Share Visual Summary with Patient / Family
+          </a>
+        </div>
+      `
+    );
+  }
+
+  // =========================================================================
+  // 7. PRE-PROCEDURE ANXIETY & COMFORT CONCIERGE
+  // =========================================================================
+  const COMFORT_OPTIONS = [
+    'Topical Numbing Gel First',
+    'Pause Signal (Hand-Raise)',
+    'Explain Every Step Calmly',
+    'No Lecture — Gentle Encouragement',
+    'Quiet Room / Music / Earphones',
+    'Extra Breaks During Treatment'
+  ];
+
+  let activeComfortPrefs = [];
+
+  function openComfortConciergeModal(mode = 'patient') {
+    const savedProfiles = readStore('comfort_profiles', []);
+    if (mode === 'doctor') {
+      const listHtml = savedProfiles.length
+        ? savedProfiles.map(p => `
+            <div style="background:#F0FDFA; border:1.5px solid #5EEAD4; border-radius:12px; padding:0.85rem 1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                <strong style="font-size:0.92rem; color:#0F172A;"><i class="fas fa-heart" style="color:#0D9488;"></i> ${p.patientName} ${p.mobile ? `(${p.mobile})` : ''}</strong>
+                <span style="font-size:0.72rem; font-weight:800; color:#0F766E;">Comfort Banner Active</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${(p.prefs || []).map(pr => `<span style="background:#FFFFFF; border:1px solid #99F6E4; color:#0F766E; padding:3px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">✓ ${pr}</span>`).join('')}
+              </div>
+            </div>
+          `).join('')
+        : `<div style="font-size:0.84rem; color:#64748B;">No patient comfort profiles saved yet. Patients can choose their comfort preferences on the booking form or patient portal.</div>`;
+
+      openModalShell(
+        '<i class="fas fa-spa"></i> Anxiety & Comfort Concierge — Chairside Alerts',
+        'Teal Comfort Banners showing each patient’s anxiety & comfort preferences before they sit in the chair',
+        `<div style="display:flex; flex-direction:column; gap:0.85rem;">${listHtml}</div>`
+      );
+      return;
+    }
+
+    openModalShell(
+      '<i class="fas fa-spa"></i> Pre-Procedure Comfort Concierge',
+      'Let our dental team know how we can make your visit calm, gentle & anxiety-free',
+      renderComfortPatientInner(),
+      '600px'
+    );
+  }
+
+  function renderComfortPatientInner() {
+    const preName = (document.getElementById('name')?.value || document.getElementById('patientWelcomeName')?.innerText || '').replace('Welcome, ', '').trim();
+    const preMobile = (document.getElementById('mobile')?.value || '').trim();
+    return `
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input id="cgsComfortName" type="text" value="${preName}" placeholder="Your Name" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+          <input id="cgsComfortMobile" type="tel" value="${preMobile}" placeholder="Mobile (Optional)" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+        </div>
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:8px;">Tap Your Comfort Preferences</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${COMFORT_OPTIONS.map(opt => {
+              const active = activeComfortPrefs.includes(opt);
+              return `<button type="button" onclick="ClinicalGrowthSuite.toggleComfortPref('${opt}')" style="padding:8px 12px; border-radius:99px; font-size:0.8rem; font-weight:800; cursor:pointer; border:1.5px solid ${active ? '#0D9488' : '#CBD5E1'}; background:${active ? '#CCFBF1' : '#F8FAFC'}; color:${active ? '#0F766E' : '#334155'};">${active ? '✓ ' : ''}${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div id="cgsComfortSavedMsg" style="display:none; background:#ECFDF5; border:1px solid #10B981; color:#065F46; padding:0.75rem; border-radius:10px; font-size:0.82rem; font-weight:800;"></div>
+        <button type="button" onclick="ClinicalGrowthSuite.saveComfortProfile()" style="background:#0D9488; color:#FFFFFF; border:none; padding:0.85rem; border-radius:12px; font-weight:900; font-size:0.92rem; cursor:pointer;">
+          Save Comfort Preferences for My Doctor
+        </button>
+      </div>
+    `;
+  }
+
+  function toggleComfortPref(opt) {
+    if (activeComfortPrefs.includes(opt)) {
+      activeComfortPrefs = activeComfortPrefs.filter(x => x !== opt);
+    } else {
+      activeComfortPrefs.push(opt);
+    }
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderComfortPatientInner();
+  }
+
+  function saveComfortProfile() {
+    if (!activeComfortPrefs.length) { alert('Please select at least one comfort preference.'); return; }
+    const patientName = (document.getElementById('cgsComfortName')?.value || '').trim() || 'Patient';
+    const mobile = (document.getElementById('cgsComfortMobile')?.value || '').trim();
+    const list = readStore('comfort_profiles', []);
+    list.unshift({ patientName, mobile, prefs: [...activeComfortPrefs], createdAt: new Date().toISOString() });
+    writeStore('comfort_profiles', list.slice(0, 100));
+
+    const reasonEl = document.getElementById('reason');
+    if (reasonEl && !reasonEl.value.includes('[Comfort:')) {
+      const tag = `[Comfort: ${activeComfortPrefs.join(', ')}]`;
+      reasonEl.value = reasonEl.value ? `${reasonEl.value} ${tag}` : tag;
+      reasonEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    const msg = document.getElementById('cgsComfortSavedMsg');
+    if (msg) {
+      msg.style.display = 'block';
+      msg.innerHTML = `<i class="fas fa-check-circle"></i> Saved! Your doctor will see a Teal Comfort Banner for your visit.`;
+    }
+  }
+
+  // Growth Hub Launcher (all doctor tools in 1 clean drawer/modal)
   function openGrowthHub() {
     openModalShell(
       '<i class="fas fa-rocket"></i> Practice Growth & Patient Experience Hub',
@@ -580,6 +794,16 @@
             <div style="font-size:1.35rem; color:#0D9488; margin-bottom:6px;"><i class="fas fa-magic"></i></div>
             <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Smile Goal Simulator</div>
             <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Before/After chairside preview with Whitening Shades, Veneer Grid &amp; Aligner Arch.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openVisualExplainerModal()" style="text-align:left; background:#ECFEFF; border:1.5px solid #A5F3FC; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#0891B2; margin-bottom:6px;"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Visual Procedure Explainer</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Interactive SVG storycards (Crown after RCT, Implant vs Bridge) + WhatsApp share.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openComfortConciergeModal('doctor')" style="text-align:left; background:#F0FDF4; border:1.5px solid #BBF7D0; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#16A34A; margin-bottom:6px;"><i class="fas fa-spa"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Comfort Concierge</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">View patient anxiety &amp; comfort preferences as Teal Chairside Banners.</div>
           </button>
           <button type="button" onclick="ClinicalGrowthSuite.openGapFillerModal()" style="text-align:left; background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:14px; padding:1.1rem; cursor:pointer;">
             <div style="font-size:1.35rem; color:#2563EB; margin-bottom:6px;"><i class="fas fa-bolt"></i></div>
@@ -621,6 +845,10 @@
     openReviewShieldModal,
     handlePatientRating,
     submitPrivateAlert,
-    saveGoogleReviewUrl
+    saveGoogleReviewUrl,
+    openVisualExplainerModal,
+    openComfortConciergeModal,
+    toggleComfortPref,
+    saveComfortProfile
   };
 })(window);
