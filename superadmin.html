@@ -420,6 +420,12 @@
                         </div>
                         <div class="form-group">
                             <label style="display: block; font-weight: 800; font-size: 0.78rem; margin-bottom: 0.35rem; color: #475569; text-transform: uppercase;">
+                                Clinic / Doctor Email (For Weekly Updates)
+                            </label>
+                            <input type="email" id="newEmail" placeholder="e.g. doctor@clinic.com" class="form-input" style="height: 42px; width: 100%; box-sizing: border-box; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 0 0.85rem;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; font-weight: 800; font-size: 0.78rem; margin-bottom: 0.35rem; color: #475569; text-transform: uppercase;">
                                 Clinic Brand Theme Color
                             </label>
                             <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
@@ -1225,7 +1231,12 @@
                 renderEmailMarketingTenants(emailTenants);
 
                 // Render Admin Tenants list
-                container.innerHTML = adminTenants.map(t => {
+                container.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.85rem; padding:0.75rem 1rem; background:#F0FDFA; border:1px solid #99F6E4; border-radius:10px;">
+                        <span style="font-size:0.8rem; font-weight:700; color:#0F766E;"><i class="fas fa-envelope-open-text"></i> Weekly Curated Value Emails run automatically for all Admin Tenants with an email address.</span>
+                        <button type="button" onclick="triggerWeeklyAdminNurtureNow()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; padding:6px 12px; font-size:0.76rem; font-weight:800; cursor:pointer;">Send Weekly Email Now</button>
+                    </div>
+                ` + adminTenants.map(t => {
                     const color = t.primary_color || '#0D9488';
                     const adminUser = t.admin_user || (t.id === 'default' ? 'admin' : (t.id + 'admin'));
                     const adminPass = t.admin_pass || 'admin';
@@ -1241,6 +1252,7 @@
                                     <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                                         <strong style="font-size: 1.05rem; color: #0F172A;">${t.name || t.id}</strong>
                                         <span class="tenant-badge-pill">Slug: ${t.id}</span>
+                                        ${t.email ? `<span style="font-size: 0.72rem; font-weight: 700; background: #EFF6FF; color: #1D4ED8; padding: 2px 8px; border-radius: 99px;">${t.email}</span>` : `<span style="font-size: 0.72rem; font-weight: 700; background: #FEF2F2; color: #B91C1C; padding: 2px 8px; border-radius: 99px;">No Email Set</span>`}
                                         ${isDefault ? '<span style="font-size: 0.7rem; font-weight: 800; background: #DCFCE7; color: #16A34A; padding: 2px 7px; border-radius: 99px;">Primary</span>' : ''}
                                     </div>
                                     <div style="font-size: 0.82rem; color: #64748B; margin-top: 2px;">
@@ -1253,6 +1265,9 @@
                             </div>
 
                             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                                <button onclick="setAdminTenantEmail('${t.id}', '${(t.email || '').replace(/'/g, '')}')" class="btn-portal-back" style="font-size: 0.8rem; font-weight: 700; cursor: pointer; color: #0F766E; border-color: #99F6E4; background: #F0FDFA; padding: 0.45rem 0.75rem;" title="Set Contact Email for Weekly Emails">
+                                    <i class="fas fa-envelope"></i> Set Email
+                                </button>
                                 <button onclick="openEditTenantModal('${t.id}')" class="btn-portal-back" style="font-size: 0.82rem; font-weight: 700; cursor: pointer; color: #4338CA; border-color: #C7D2FE; background: #EEF2FF; padding: 0.45rem 0.85rem;" title="Edit Name &amp; Brand Theme">
                                     <i class="fas fa-palette" style="color: ${color};"></i> Edit Theme &amp; Details
                                 </button>
@@ -1351,6 +1366,7 @@
                     await db.collection('tenants').doc(slug).set({
                         name: name,
                         subtitle: subtitle,
+                        email: clinicEmail,
                         primary_color: color,
                         admin_user: adminUser,
                         admin_pass: adminPass,
@@ -1365,6 +1381,7 @@
                         clinic_name: name,
                         subtitle: subtitle,
                         doctor_name: subtitle,
+                        email: clinicEmail,
                         primary_color: color,
                         admin_user: adminUser,
                         admin_pass: adminPass,
@@ -1411,11 +1428,43 @@
             }
         }
 
+        async function setAdminTenantEmail(slug, currentEmail) {
+            const nextEmail = prompt(`Enter Clinic / Doctor Email for "${slug}" (used for weekly curated emails):`, currentEmail || '');
+            if (nextEmail === null) return;
+            const clean = nextEmail.trim().toLowerCase();
+            if (!clean || !clean.includes('@')) { alert('Please enter a valid email address.'); return; }
+            try {
+                if (window.dbAPI && window.dbAPI.db) {
+                    const db = window.dbAPI.db;
+                    await Promise.all([
+                        db.collection('tenants').doc(slug).set({ email: clean }, { merge: true }),
+                        db.collection('tenants').doc(slug).collection('settings').doc('clinic').set({ email: clean }, { merge: true }),
+                        db.collection('super_admin_tenants').doc(slug).set({ email: clean }, { merge: true }).catch(() => {})
+                    ]);
+                }
+                alert(`Email updated to ${clean} for ${slug}!`);
+                loadAllTenants();
+            } catch (err) {
+                alert('Error updating email: ' + err.message);
+            }
+        }
+
+        async function triggerWeeklyAdminNurtureNow() {
+            try {
+                const resp = await fetch('/api/daily-outreach?action=weekly-admin-nurture&force=true', { method: 'POST' });
+                const data = await resp.json();
+                alert(`Weekly Nurture Complete!\nAdmin Tenants Checked: ${data.adminTenantsChecked || 0}\nEmails Sent: ${data.weeklySent || 0}\nSkipped (No Email / Already Sent): ${data.skipped || 0}`);
+            } catch (err) {
+                alert('Error triggering weekly nurture: ' + err.message);
+            }
+        }
+
         async function submitCreateTenant(e) {
             e.preventDefault();
             const slug = document.getElementById('newSlug').value.toLowerCase().trim();
             const name = document.getElementById('newName').value.trim();
             const subtitle = document.getElementById('newSubtitle').value.trim();
+            const clinicEmail = (document.getElementById('newEmail')?.value || '').trim().toLowerCase();
             const color = document.getElementById('newColorPicker').value || document.getElementById('newColorHex').value || '#0D9488';
             const gateEnabled = document.getElementById('newAccessGateEnabled') ? document.getElementById('newAccessGateEnabled').checked : true;
             const accessPin = (document.getElementById('newAccessPin') ? document.getElementById('newAccessPin').value.trim() : '') || '1234';
@@ -1437,6 +1486,7 @@
                     await db.collection('tenants').doc(slug).set({
                         name: name,
                         subtitle: subtitle,
+                        email: clinicEmail,
                         primary_color: color,
                         admin_user: slug + 'admin',
                         admin_pass: 'admin',
@@ -1459,6 +1509,7 @@
                         clinic_name: name,
                         subtitle: subtitle,
                         doctor_name: subtitle,
+                        email: clinicEmail,
                         primary_color: color,
                         admin_user: slug + 'admin',
                         admin_pass: 'admin',
