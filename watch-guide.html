@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Private &amp; Confidential Product Walkthrough | View Only</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -26,6 +26,17 @@
     .btn { display: inline-block; padding: 0.65rem 1.2rem; border-radius: 10px; font-weight: 800; font-size: 0.84rem; text-decoration: none; }
     .btn-primary { background: #0D9488; color: #FFFFFF; }
     .btn-amber { background: #F59E0B; color: #0F172A; }
+    .capture-guard-msg { display: none; position: absolute; inset: 0; z-index: 9; background: rgba(2,6,23,0.94); color: #FBBF24; font-weight: 900; font-size: 0.95rem; align-items: center; justify-content: center; text-align: center; padding: 1rem; }
+    @media (orientation: landscape) and (max-height: 540px) {
+      body { padding: 0.35rem; }
+      .topbar, .legal-box, .cta-row { display: none; }
+      .card { max-width: 100%; border-radius: 10px; }
+      video { max-height: calc(100vh - 54px); }
+    }
+    @media print {
+      body * { display: none !important; }
+      body::after { content: "Private & Confidential — Printing and Capture Prohibited"; display: block; padding: 2rem; font-weight: 800; }
+    }
   </style>
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
@@ -44,6 +55,7 @@
       <div class="video-shield" id="videoShield" oncontextmenu="return false;">
         <button type="button" class="center-play-btn" id="centerPlayBtn" aria-label="Play Walkthrough">&#9654;</button>
       </div>
+      <div class="capture-guard-msg" id="captureGuardMsg">🔒 Protected View-Only Stream — Screen Capture &amp; Saving Disabled</div>
       <div class="custom-controls">
         <button type="button" class="ctrl-btn" id="btnPlayPause">&#9654; Play</button>
         <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Video Progress">
@@ -150,23 +162,56 @@
       });
 
       fsBtn.addEventListener('click', function () {
-        if (!document.fullscreenElement) {
-          if (wrap.requestFullscreen) wrap.requestFullscreen();
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(wrap)).then(function () {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(function () {});
+              }
+            }).catch(function () {});
+          }
         } else {
+          if (screen.orientation && screen.orientation.unlock) {
+            try { screen.orientation.unlock(); } catch (e) {}
+          }
           if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
       });
 
-      // Block save/print/inspect shortcuts on view-only page
+      function triggerCaptureGuard() {
+        const g = document.getElementById('captureGuardMsg');
+        if (!g) return;
+        g.style.display = 'flex';
+        setTimeout(function () { g.style.display = 'none'; }, 1800);
+      }
+
+      // Block save/print/inspect/PrintScreen shortcuts on view-only page
       document.addEventListener('keydown', function (e) {
         const k = (e.key || '').toLowerCase();
-        if ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(k)) {
+        if (k === 'printscreen' || ((e.metaKey || e.ctrlKey) && e.shiftKey && ['s', '3', '4', '5', 'i', 'j', 'c'].includes(k))) {
           e.preventDefault();
+          triggerCaptureGuard();
           return false;
         }
-        if (k === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+        if ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(k)) {
           e.preventDefault();
+          triggerCaptureGuard();
           return false;
+        }
+        if (k === 'f12') {
+          e.preventDefault();
+          triggerCaptureGuard();
+          return false;
+        }
+      });
+      document.addEventListener('keyup', function (e) {
+        if ((e.key || '').toLowerCase() === 'printscreen') {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('').catch(function () {});
+          }
+          triggerCaptureGuard();
         }
       });
 
