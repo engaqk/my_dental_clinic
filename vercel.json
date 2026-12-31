@@ -24,37 +24,19 @@
   "headers": [
     {
       "source": "/(.*)",
-      "crons": [
-    {
-      "path": "/api/daily-outreach?action=run-batch",
-      "schedule": "15 4 * * *"
-    }
-  ],
-  "headers": [
+      "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {
       "source": "/(.*).(js|css|png|jpg|jpeg|svg|webp|woff2|ico)",
-      "crons": [
-    {
-      "path": "/api/daily-outreach?action=run-batch",
-      "schedule": "15 4 * * *"
-    }
-  ],
-  "headers": [
+      "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
       ]
     },
     {
       "source": "/downloads/(.*)",
-      "crons": [
-    {
-      "path": "/api/daily-outreach?action=run-batch",
-      "schedule": "15 4 * * *"
-    }
-  ],
-  "headers": [
+      "headers": [
         { "key": "Content-Disposition", "value": "inline" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Cache-Control", "value": "private, no-store" }
@@ -62,13 +44,7 @@
     },
     {
       "source": "/(sw.js|manifest.webmanifest|version.json)",
-      "crons": [
-    {
-      "path": "/api/daily-outreach?action=run-batch",
-      "schedule": "15 4 * * *"
-    }
-  ],
-  "headers": [
+      "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
     }
