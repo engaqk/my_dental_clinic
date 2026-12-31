@@ -834,10 +834,20 @@ function buildWeeklyAdminNurtureHtml(tenant, theme) {
 }
 
 async function runWeeklyAdminTenantNurture(forceWeekly = false) {
-    const [allTenants, outreachDocs] = await Promise.all([
-        fsListCollection('super_admin_tenants', 300),
-        fsListCollection('daily_outreach_records', 400)
+    const [tenantDocs, superDocs, outreachDocs] = await Promise.all([
+        fsListCollection('tenants', 300).catch(() => []),
+        fsListCollection('super_admin_tenants', 300).catch(() => []),
+        fsListCollection('daily_outreach_records', 400).catch(() => [])
     ]);
+
+    const mergedBySlug = new Map();
+    for (const t of [...tenantDocs, ...superDocs]) {
+        const slug = t.slug || t.id;
+        if (!slug || slug === 'default') continue;
+        const prev = mergedBySlug.get(slug) || {};
+        mergedBySlug.set(slug, { ...prev, ...t, slug });
+    }
+    const allTenants = Array.from(mergedBySlug.values());
 
     const nurtureMap = new Map();
     for (const d of outreachDocs) {
