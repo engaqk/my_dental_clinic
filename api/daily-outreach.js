@@ -494,13 +494,28 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
                 </div>
 
                 <!-- Primary Portal CTA -->
-                <div style="text-align:center; margin:22px 0;">
+                <div style="text-align:center; margin:22px 0 14px;">
                     <a href="${tenantUrl}" style="display:inline-block; background:#0D9488; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:15px; padding:14px 30px; border-radius:10px; box-shadow:0 4px 14px rgba(13,148,136,0.3);">
                         Open ${clinicName} Live Portal &rarr;
                     </a>
                 </div>
+
+                <!-- 80-Second Complete Video User Guide CTA -->
+                <div style="background:#EEF2FF; border:1.5px solid #C7D2FE; border-radius:12px; padding:14px 16px; margin:0 0 18px; text-align:center;">
+                    <div style="font-size:12px; font-weight:800; color:#4338CA; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
+                        🎬 Watch Full Step-by-Step Video Walkthrough (80 Sec)
+                    </div>
+                    <div style="font-size:12.5px; color:#334155; margin-bottom:12px; line-height:1.5;">
+                        See every patient &amp; doctor feature in action — Priority Booking, Pain Triage, FDI Charting, Digital Rx, Growth Hub &amp; Billing.
+                    </div>
+                    <a href="https://mydentalclinic01.vercel.app/downloads/user-guide.mp4" style="display:inline-block; background:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13.5px; padding:11px 22px; border-radius:9px;">
+                        &#9654; Watch Complete App Guide Video &rarr;
+                    </a>
+                </div>
+
                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569; margin-bottom:20px;">
                     <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7; font-weight:700;">${tenantUrl}</a><br>
+                    <strong>Video User Guide:</strong> <a href="https://mydentalclinic01.vercel.app/downloads/user-guide.mp4" style="color:#4F46E5; font-weight:700;">https://mydentalclinic01.vercel.app/downloads/user-guide.mp4</a><br>
                     <strong>Clinical Portal Access:</strong> Instant 1-Click Google Sign-In (No username or password required).
                 </div>
 
