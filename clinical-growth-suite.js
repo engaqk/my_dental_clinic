@@ -1022,6 +1022,237 @@
     }
   }
 
+  // =========================================================================
+  // 11. CHAIRSIDE "SPLIT-PAY & EMI / BNPL" CALCULATOR
+  // =========================================================================
+  let emiState = { amount: 45000, currency: '₹', downPct: 20, annualRate: 0, patientName: '', mobile: '' };
+
+  function openEmiSplitModal(prefillAmount = null) {
+    if (prefillAmount && Number(prefillAmount) > 0) emiState.amount = Number(prefillAmount);
+    openModalShell(
+      '<i class="fas fa-calculator"></i> Chairside Split-Pay &amp; Monthly EMI Estimator',
+      'Eliminate sticker shock on Implants, Aligners &amp; Crowns — share a 3/6/12-month plan on WhatsApp',
+      renderEmiCalcInner(),
+      '660px'
+    );
+  }
+
+  function calcMonthlyPayment(principal, months, annualRatePct) {
+    if (principal <= 0) return 0;
+    const r = (Number(annualRatePct) || 0) / 100 / 12;
+    if (r === 0) return Math.round(principal / months);
+    return Math.round((principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+  }
+
+  function renderEmiCalcInner() {
+    const amt = Math.max(0, Number(emiState.amount) || 0);
+    const down = Math.round(amt * ((Number(emiState.downPct) || 0) / 100));
+    const financed = Math.max(0, amt - down);
+    const m3 = calcMonthlyPayment(financed, 3, emiState.annualRate);
+    const m6 = calcMonthlyPayment(financed, 6, emiState.annualRate);
+    const m12 = calcMonthlyPayment(financed, 12, emiState.annualRate);
+    const cur = emiState.currency || '₹';
+    const cleanPhone = String(emiState.mobile || '').replace(/[^\d]/g, '');
+    const waText = encodeURIComponent(
+      `Hello${emiState.patientName ? ' ' + emiState.patientName : ''}, here is your flexible care plan from ${getClinicName()}:\n` +
+      `• Total Treatment Fee: ${cur}${amt.toLocaleString()}\n` +
+      `• Today's Down Payment (${emiState.downPct}%): ${cur}${down.toLocaleString()}\n` +
+      `• Monthly Options (${emiState.annualRate}% APR): ${cur}${m3.toLocaleString()}/mo (3 mo) | ${cur}${m6.toLocaleString()}/mo (6 mo) | ${cur}${m12.toLocaleString()}/mo (12 mo)\nReply with 3, 6, or 12 to confirm!`
+    );
+
+    return `
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+          <div>
+            <label style="font-size:0.72rem; font-weight:800; color:#475569; display:block; margin-bottom:3px;">Currency</label>
+            <select onchange="ClinicalGrowthSuite.updateEmiCalc({currency:this.value})" style="width:100%; padding:0.5rem; border-radius:8px; border:1.5px solid #CBD5E1; height:auto;">
+              ${['₹', '$', 'AED ', '€', '£'].map(c => `<option value="${c}" ${cur === c ? 'selected' : ''}>${c.trim()}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:800; color:#475569; display:block; margin-bottom:3px;">Treatment Fee</label>
+            <input type="number" min="0" value="${amt}" oninput="ClinicalGrowthSuite.updateEmiCalc({amount:Number(this.value)})" style="width:100%; padding:0.5rem; border-radius:8px; border:1.5px solid #0D9488; font-weight:800;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:800; color:#475569; display:block; margin-bottom:3px;">Down Payment (%)</label>
+            <input type="number" min="0" max="80" value="${emiState.downPct}" oninput="ClinicalGrowthSuite.updateEmiCalc({downPct:Number(this.value)})" style="width:100%; padding:0.5rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:800; color:#475569; display:block; margin-bottom:3px;">Interest % (0 = No-Cost)</label>
+            <input type="number" min="0" max="30" step="0.5" value="${emiState.annualRate}" oninput="ClinicalGrowthSuite.updateEmiCalc({annualRate:Number(this.value)})" style="width:100%; padding:0.5rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+          <div style="background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:12px; padding:0.85rem; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#0F766E;">3 MONTHS</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#0F172A; margin:3px 0;">${cur}${m3.toLocaleString()}/mo</div>
+          </div>
+          <div style="background:#ECFDF5; border:2px solid #10B981; border-radius:12px; padding:0.85rem; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#047857;">6 MONTHS (POPULAR)</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#065F46; margin:3px 0;">${cur}${m6.toLocaleString()}/mo</div>
+          </div>
+          <div style="background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:12px; padding:0.85rem; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:800; color:#1D4ED8;">12 MONTHS</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#0F172A; margin:3px 0;">${cur}${m12.toLocaleString()}/mo</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="text" value="${emiState.patientName}" placeholder="Patient Name (Optional)" oninput="emiState.patientName=this.value" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+          <input type="tel" value="${emiState.mobile}" placeholder="WhatsApp Number (Optional)" oninput="ClinicalGrowthSuite.updateEmiCalc({mobile:this.value})" style="padding:0.55rem 0.75rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+        </div>
+
+        <a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" style="display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#10B981; color:#FFFFFF; padding:0.8rem; border-radius:12px; font-weight:900; text-decoration:none;">
+          <i class="fab fa-whatsapp"></i> Send Monthly Payment Schedule on WhatsApp
+        </a>
+      </div>
+    `;
+  }
+
+  function updateEmiCalc(patch) {
+    emiState = { ...emiState, ...patch };
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderEmiCalcInner();
+  }
+
+  // =========================================================================
+  // 12. UNFINISHED TREATMENT & QUOTE REVENUE RECOVERY ENGINE
+  // =========================================================================
+  function openRevenueRecoveryModal() {
+    const items = readStore('recovery_quotes', []);
+    const openItems = items.filter(i => i.status !== 'won');
+    const recoverableTotal = openItems.reduce((sum, i) => sum + (Number(i.value) || 0), 0);
+
+    const listHtml = items.length
+      ? items.map((item, idx) => {
+          const cleanPhone = String(item.mobile || '').replace(/[^\d]/g, '');
+          const msg = encodeURIComponent(`Hello ${item.patientName}, checking in from ${getClinicName()} regarding your recommended ${item.procedure}. Completing it on time protects your tooth and avoids higher future costs — reply to reserve a priority slot this week!`);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:${item.status === 'won' ? '#ECFDF5' : '#FFFFFF'}; border:1.5px solid ${item.status === 'won' ? '#10B981' : '#E2E8F0'}; border-radius:12px; padding:0.8rem 0.95rem;">
+              <div>
+                <div style="font-weight:900; font-size:0.9rem; color:#0F172A;">${item.patientName} • <span style="color:#0D9488;">${item.currency || '₹'}${Number(item.value || 0).toLocaleString()}</span></div>
+                <div style="font-size:0.76rem; color:#475569;">${item.procedure} • Status: <strong>${item.status === 'won' ? 'Recovered ✓' : 'Pending Follow-Up'}</strong></div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${cleanPhone && item.status !== 'won' ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Follow Up</a>` : ''}
+                ${item.status !== 'won' ? `<button type="button" onclick="ClinicalGrowthSuite.markRecoveryWon(${idx})" style="background:#0D9488; color:#FFFFFF; border:none; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">Mark Booked</button>` : ''}
+                <button type="button" onclick="ClinicalGrowthSuite.removeRecoveryQuote(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:5px 9px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:0.84rem; color:#64748B;">No pending quotes logged yet. Add unfinished crowns, implants, or aligner quotes below to recover dormant clinic revenue.</div>`;
+
+    openModalShell(
+      '<i class="fas fa-hand-holding-usd"></i> Unfinished Treatment &amp; Quote Revenue Recovery',
+      `Recoverable Pipeline: ₹/${openItems.length ? recoverableTotal.toLocaleString() : '0'} across ${openItems.length} pending case(s)`,
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.85rem; color:#92400E; margin-bottom:8px;">Log Unfinished Treatment or Undecided Quote</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+              <input id="cgsRecName" type="text" placeholder="Patient Name" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsRecMobile" type="tel" placeholder="WhatsApp Number" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsRecProc" type="text" placeholder="e.g. Zirconia Crown after RCT" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsRecVal" type="number" placeholder="Est. Value (e.g. 12000)" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.addRecoveryQuote()" style="background:#D97706; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem; cursor:pointer;">+ Add to Recovery</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function addRecoveryQuote() {
+    const patientName = (document.getElementById('cgsRecName')?.value || '').trim();
+    const mobile = (document.getElementById('cgsRecMobile')?.value || '').trim();
+    const procedure = (document.getElementById('cgsRecProc')?.value || '').trim();
+    const value = Number(document.getElementById('cgsRecVal')?.value || 0);
+    if (!patientName || !procedure) { alert('Enter patient name and treatment.'); return; }
+    const list = readStore('recovery_quotes', []);
+    list.unshift({ patientName, mobile, procedure, value, currency: '₹', status: 'pending', createdAt: new Date().toISOString() });
+    writeStore('recovery_quotes', list);
+    openRevenueRecoveryModal();
+  }
+
+  function markRecoveryWon(idx) {
+    const list = readStore('recovery_quotes', []);
+    if (list[idx]) list[idx].status = 'won';
+    writeStore('recovery_quotes', list);
+    openRevenueRecoveryModal();
+  }
+
+  function removeRecoveryQuote(idx) {
+    const list = readStore('recovery_quotes', []);
+    list.splice(idx, 1);
+    writeStore('recovery_quotes', list);
+    openRevenueRecoveryModal();
+  }
+
+  // =========================================================================
+  // 13. "FAMILY HOUSEHOLD RECALL LINKER" (MULTI-CHAIR FAMILY BOOKINGS)
+  // =========================================================================
+  function openFamilyRecallModal() {
+    const households = readStore('family_households', []);
+    const listHtml = households.length
+      ? households.map((h, idx) => {
+          const cleanPhone = String(h.mobile || '').replace(/[^\d]/g, '');
+          const msg = encodeURIComponent(`Hello ${h.headName}, it's time for your family's 6-month dental checkup & hygiene clean at ${getClinicName()} (${h.members}). Reply to reserve back-to-back family chairs!`);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.8rem 0.95rem;">
+              <div>
+                <div style="font-weight:900; font-size:0.9rem; color:#0F172A;"><i class="fas fa-users" style="color:#0D9488;"></i> ${h.headName} Household</div>
+                <div style="font-size:0.76rem; color:#475569;">Members: <strong>${h.members}</strong> • Next Due: ${h.dueMonth || 'This Month'}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Book Family Block</a>` : ''}
+                <button type="button" onclick="ClinicalGrowthSuite.removeFamilyHousehold(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:5px 9px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:0.84rem; color:#64748B;">No family households linked yet. Group spouses, kids &amp; parents below to book 3–4 hygiene chairs in one WhatsApp invite.</div>`;
+
+    openModalShell(
+      '<i class="fas fa-users"></i> Family Household Recall Linker',
+      'Turn 1 hygiene reminder into 3–4 back-to-back family chair bookings',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.85rem; color:#0F766E; margin-bottom:8px;">Link New Family Household</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+              <input id="cgsFamHead" type="text" placeholder="Primary Contact Name" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsFamMobile" type="tel" placeholder="Family WhatsApp" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsFamMembers" type="text" placeholder="Members (e.g. Spouse + 2 Kids)" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.addFamilyHousehold()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem; cursor:pointer;">+ Link Family</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function addFamilyHousehold() {
+    const headName = (document.getElementById('cgsFamHead')?.value || '').trim();
+    const mobile = (document.getElementById('cgsFamMobile')?.value || '').trim();
+    const members = (document.getElementById('cgsFamMembers')?.value || '').trim();
+    if (!headName || !members) { alert('Enter primary contact name and family members.'); return; }
+    const list = readStore('family_households', []);
+    list.unshift({ headName, mobile, members, dueMonth: 'Ready for Recall', createdAt: new Date().toISOString() });
+    writeStore('family_households', list);
+    openFamilyRecallModal();
+  }
+
+  function removeFamilyHousehold(idx) {
+    const list = readStore('family_households', []);
+    list.splice(idx, 1);
+    writeStore('family_households', list);
+    openFamilyRecallModal();
+  }
+
   // Growth Hub Launcher (all doctor tools in 1 clean drawer/modal)
   function openGrowthHub() {
     openModalShell(
@@ -1029,6 +1260,21 @@
       'High-conversion clinical tools designed to maximize case acceptance, chair utilization & 5-star reviews',
       `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+          <button type="button" onclick="ClinicalGrowthSuite.openEmiSplitModal()" style="text-align:left; background:#ECFDF5; border:1.5px solid #6EE7B7; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#059669; margin-bottom:6px;"><i class="fas fa-calculator"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Split-Pay &amp; EMI Estimator</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">3/6/12-month payment splits + instant WhatsApp schedule to close high-value cases.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openRevenueRecoveryModal()" style="text-align:left; background:#FFFBEB; border:1.5px solid #FCD34D; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#D97706; margin-bottom:6px;"><i class="fas fa-hand-holding-usd"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Quote Revenue Recovery</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Track unfinished treatments &amp; undecided quotes with 1-tap WhatsApp follow-ups.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openFamilyRecallModal()" style="text-align:left; background:#F0FDFA; border:1.5px solid #5EEAD4; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#0D9488; margin-bottom:6px;"><i class="fas fa-users"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Family Recall Linker</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Book 3–4 family hygiene chairs in one block with 1-tap household invites.</div>
+          </button>
           <button type="button" onclick="ClinicalGrowthSuite.openMorningHuddleModal()" style="text-align:left; background:#FFF7ED; border:1.5px solid #FED7AA; border-radius:14px; padding:1.1rem; cursor:pointer;">
             <div style="font-size:1.35rem; color:#EA580C; margin-bottom:6px;"><i class="fas fa-sun"></i></div>
             <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Morning Huddle Briefing</div>
@@ -1108,6 +1354,15 @@
     openPharmacologyGuardModal,
     updatePharma,
     openPostSurgeryCheckModal,
-    evaluatePostOp
+    evaluatePostOp,
+    openEmiSplitModal,
+    updateEmiCalc,
+    openRevenueRecoveryModal,
+    addRecoveryQuote,
+    markRecoveryWon,
+    removeRecoveryQuote,
+    openFamilyRecallModal,
+    addFamilyHousehold,
+    removeFamilyHousehold
   };
 })(window);

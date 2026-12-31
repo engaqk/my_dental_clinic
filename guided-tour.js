@@ -453,7 +453,8 @@
             ['5-Star Review Shield', 'Growth Hub → Review Shield to set Google Review link & view private recovery alerts.'],
             ['Clinic Ops & Billing', 'Clinic Ops for Autoclave/Stock/Payouts; Billing for 3-tier quotes, E-Consent & Claim PDF.'],
             ['Upgrade & Free Trial', 'Header/Dashboard → Upgrade to view regional pricing & manage your 30-day free trial.'],
-            ['12-Language Switcher', 'Top header EN pill switches UI across 12 languages including Arabic (RTL).']
+            ['12-Language Switcher', 'Top header EN pill switches UI across 12 languages including Arabic (RTL).'],
+            ['Split-Pay / EMI & Recovery', 'Growth Hub / Case Builder → Split-Pay EMI, Quote Revenue Recovery & Family Recall Linker.']
         ];
 
         const patientItems = [
