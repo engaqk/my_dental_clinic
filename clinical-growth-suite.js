@@ -1437,6 +1437,316 @@
     openLoyaltyMilestonesModal();
   }
 
+  // =========================================================================
+  // 17. SMART SECOND OPINION & SPECIALIST REFERRAL BRIEF
+  // =========================================================================
+  function openReferralBriefModal() {
+    const saved = readStore('referral_briefs', []);
+    const listHtml = saved.length
+      ? saved.slice(0, 5).map(r => {
+          const wa = encodeURIComponent(`*Specialist Referral Brief — ${getClinicName()}*\n• To: ${r.specialty}\n• Patient: ${r.patientName} (Tooth: ${r.tooth})\n• Diagnosis/Allergies: ${r.allergies || 'NKDA'}\n• Clinical Notes: ${r.notes}`);
+          return `<div style="background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.8rem 0.95rem; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.88rem; color:#0F172A;">${r.patientName} → ${r.specialty} (Tooth #${r.tooth})</strong>
+              <a href="https://wa.me/?text=${wa}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:4px 10px; border-radius:8px; font-size:0.72rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Share Brief</a>
+            </div>
+            <div style="font-size:0.76rem; color:#475569; margin-top:4px;">Allergies: ${r.allergies || 'None'} • ${r.notes}</div>
+          </div>`;
+        }).join('')
+      : `<div style="font-size:0.82rem; color:#64748B;">No specialist referral briefs generated yet.</div>`;
+
+    openModalShell(
+      '<i class="fas fa-user-md"></i> Specialist Referral &amp; Second-Opinion Brief',
+      'Share tooth number, diagnosis &amp; allergies with specialists — without exposing clinic billing',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; padding:1rem;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+              <input id="cgsRefPat" type="text" placeholder="Patient Name" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsRefTooth" type="text" placeholder="Tooth # (e.g. FDI 46)" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <select id="cgsRefSpec" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; height:auto;">
+                <option value="Endodontist">Endodontist</option>
+                <option value="Oral & Maxillofacial Surgeon">Oral &amp; Maxillofacial Surgeon</option>
+                <option value="Orthodontist">Orthodontist</option>
+                <option value="Periodontist">Periodontist</option>
+              </select>
+            </div>
+            <input id="cgsRefAllergy" type="text" placeholder="Medical Alerts / Allergies (e.g. Penicillin Allergy, Diabetes)" style="width:100%; padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; margin-bottom:8px; box-sizing:border-box;">
+            <textarea id="cgsRefNotes" rows="2" placeholder="Clinical findings, vitality test & X-ray observations..." style="width:100%; padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; margin-bottom:8px; box-sizing:border-box;"></textarea>
+            <button type="button" onclick="ClinicalGrowthSuite.generateReferralBrief()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.65rem 1rem; cursor:pointer;">Generate Billing-Free Referral Brief</button>
+          </div>
+          <div>${listHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function generateReferralBrief() {
+    const patientName = (document.getElementById('cgsRefPat')?.value || '').trim();
+    const tooth = (document.getElementById('cgsRefTooth')?.value || '').trim() || 'Full Arch';
+    const specialty = document.getElementById('cgsRefSpec')?.value || 'Specialist';
+    const allergies = (document.getElementById('cgsRefAllergy')?.value || '').trim() || 'NKDA';
+    const notes = (document.getElementById('cgsRefNotes')?.value || '').trim() || 'For specialist evaluation.';
+    if (!patientName) { alert('Enter patient name.'); return; }
+    const list = readStore('referral_briefs', []);
+    list.unshift({ patientName, tooth, specialty, allergies, notes, createdAt: new Date().toISOString() });
+    writeStore('referral_briefs', list.slice(0, 30));
+    openReferralBriefModal();
+  }
+
+  // =========================================================================
+  // 18. CHAIRSIDE BEFORE & AFTER SMILE PORTFOLIO GALLERY
+  // =========================================================================
+  function openCaseGalleryModal() {
+    const cases = readStore('case_gallery', [
+      { title: 'Upper 6 Ceramic Veneers — Shade B1', category: 'Veneers', duration: '2 Visits', note: 'Closed midline diastema & bright natural symmetry.' },
+      { title: 'Clear Aligner Arch Correction', category: 'Clear Aligners', duration: '6 Months', note: 'Non-extraction crowding correction with digital refinement.' }
+    ]);
+    const cardsHtml = cases.map((c, idx) => `
+      <div style="background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:14px; padding:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="background:#CCFBF1; color:#0F766E; font-size:0.7rem; font-weight:900; padding:2px 8px; border-radius:99px;">${c.category} • ${c.duration || 'Completed'}</span>
+          <button type="button" onclick="ClinicalGrowthSuite.removeGalleryCase(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">&times;</button>
+        </div>
+        <div style="font-weight:900; font-size:0.92rem; color:#0F172A; margin-bottom:4px;">${c.title}</div>
+        <div style="font-size:0.78rem; color:#475569;">${c.note}</div>
+      </div>
+    `).join('');
+
+    openModalShell(
+      '<i class="fas fa-images"></i> Chairside Before &amp; After Case Portfolio',
+      'Show anonymized clinic results by treatment type to close cosmetic &amp; implant cases faster',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.84rem; color:#0F766E; margin-bottom:8px;">Add Portfolio Case</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+              <input id="cgsGalTitle" type="text" placeholder="Case Title (e.g. Molar Implant Crown)" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <select id="cgsGalCat" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; height:auto;">
+                <option value="Veneers">Veneers</option>
+                <option value="Clear Aligners">Clear Aligners</option>
+                <option value="Implant Crown">Implant Crown</option>
+                <option value="Whitening">Whitening</option>
+              </select>
+              <input id="cgsGalDur" type="text" placeholder="Duration (e.g. 2 Visits)" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsGalNote" type="text" placeholder="Result summary..." style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.addGalleryCase()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem; cursor:pointer;">+ Save Case</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">${cardsHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function addGalleryCase() {
+    const title = (document.getElementById('cgsGalTitle')?.value || '').trim();
+    const category = document.getElementById('cgsGalCat')?.value || 'Cosmetic';
+    const duration = (document.getElementById('cgsGalDur')?.value || '').trim() || 'Completed';
+    const note = (document.getElementById('cgsGalNote')?.value || '').trim() || 'Successful clinical outcome.';
+    if (!title) { alert('Enter case title.'); return; }
+    const list = readStore('case_gallery', []);
+    list.unshift({ title, category, duration, note });
+    writeStore('case_gallery', list);
+    openCaseGalleryModal();
+  }
+
+  function removeGalleryCase(idx) {
+    const list = readStore('case_gallery', []);
+    list.splice(idx, 1);
+    writeStore('case_gallery', list);
+    openCaseGalleryModal();
+  }
+
+  // =========================================================================
+  // 19. AUTOMATED HYGIENE / IMPLANT WARRANTY & MAINTENANCE TRACKER
+  // =========================================================================
+  function openWarrantyTrackerModal() {
+    const list = readStore('warranty_records', []);
+    const listHtml = list.length
+      ? list.map((w, idx) => {
+          const cleanPhone = String(w.mobile || '').replace(/[^\d]/g, '');
+          const msg = encodeURIComponent(`Hello ${w.patientName}, your ${w.warrantyYears}-Year ${w.treatment} Care Warranty at ${getClinicName()} stays active with your 6-month hygiene checkup! Reply to book your routine maintenance visit.`);
+          return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.8rem 0.95rem;">
+            <div>
+              <div style="font-weight:900; font-size:0.9rem; color:#0F172A;">🛡 ${w.patientName} — ${w.treatment}</div>
+              <div style="font-size:0.76rem; color:#059669; font-weight:800;">${w.warrantyYears}-Year Care Warranty • Requires 6-Month Hygiene Recall</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Send Warranty</a>` : ''}
+              <button type="button" onclick="ClinicalGrowthSuite.removeWarrantyRecord(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:5px 9px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">&times;</button>
+            </div>
+          </div>`;
+        }).join('')
+      : `<div style="font-size:0.84rem; color:#64748B;">No prosthetic warranties issued yet. Issue a 5-year Crown or 10-year Implant warranty tied to 6-month hygiene visits!</div>`;
+
+    openModalShell(
+      '<i class="fas fa-award"></i> Implant &amp; Crown Warranty Retention Tracker',
+      'Keep patients returning for 6-month hygiene checkups by tying care warranties to routine maintenance',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#ECFDF5; border:1.5px solid #6EE7B7; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.85rem; color:#065F46; margin-bottom:8px;">Issue Digital Care Warranty</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+              <input id="cgsWarName" type="text" placeholder="Patient Name" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsWarMobile" type="tel" placeholder="WhatsApp Number" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsWarTx" type="text" placeholder="e.g. Zirconia Crown #46" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <select id="cgsWarYrs" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; height:auto;">
+                <option value="5">5-Year Crown Warranty</option>
+                <option value="10">10-Year Implant Warranty</option>
+                <option value="3">3-Year Veneer Warranty</option>
+              </select>
+              <button type="button" onclick="ClinicalGrowthSuite.addWarrantyRecord()" style="background:#059669; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem; cursor:pointer;">+ Issue Warranty</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function addWarrantyRecord() {
+    const patientName = (document.getElementById('cgsWarName')?.value || '').trim();
+    const mobile = (document.getElementById('cgsWarMobile')?.value || '').trim();
+    const treatment = (document.getElementById('cgsWarTx')?.value || '').trim() || 'Dental Prosthesis';
+    const warrantyYears = document.getElementById('cgsWarYrs')?.value || '5';
+    if (!patientName) { alert('Enter patient name.'); return; }
+    const list = readStore('warranty_records', []);
+    list.unshift({ patientName, mobile, treatment, warrantyYears, createdAt: new Date().toISOString() });
+    writeStore('warranty_records', list);
+    openWarrantyTrackerModal();
+  }
+
+  function removeWarrantyRecord(idx) {
+    const list = readStore('warranty_records', []);
+    list.splice(idx, 1);
+    writeStore('warranty_records', list);
+    openWarrantyTrackerModal();
+  }
+
+  // =========================================================================
+  // 20. MULTI-CHAIR DOCTOR UTILIZATION & DAILY PRODUCTION PULSE
+  // =========================================================================
+  async function openProductionPulseModal() {
+    let appts = [];
+    if (window.dbAPI && typeof window.dbAPI.getAppointments === 'function') {
+      try { appts = await window.dbAPI.getAppointments(); } catch (e) {}
+    }
+    const cats = { 'Implants & Crowns': 0, 'Endo / RCT': 0, 'Ortho & Aligners': 0, 'Hygiene & Consults': 0 };
+    const dayCounts = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    (appts || []).forEach(a => {
+      const r = String(a.reason || '').toLowerCase();
+      if (/implant|crown|bridge|prostho/.test(r)) cats['Implants & Crowns']++;
+      else if (/rct|root|endo/.test(r)) cats['Endo / RCT']++;
+      else if (/ortho|aligner|brace/.test(r)) cats['Ortho & Aligners']++;
+      else cats['Hygiene & Consults']++;
+
+      if (a.date) {
+        const d = new Date(a.date);
+        if (!isNaN(d.getTime())) dayCounts[dayNames[d.getDay()]]++;
+      }
+    });
+
+    const total = Math.max(1, (appts || []).length);
+    const slowestDay = Object.entries(dayCounts).sort((a, b) => a[1] - b[1])[0];
+
+    openModalShell(
+      '<i class="fas fa-chart-pie"></i> Chair Utilization &amp; Procedure Mix Pulse',
+      `Live breakdown across ${(appts || []).length} recorded appointment(s)`,
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            ${Object.entries(cats).map(([k, v]) => {
+              const pct = Math.round((v / total) * 100);
+              return `<div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.9rem;">
+                <div style="font-size:0.74rem; font-weight:800; color:#475569;">${k}</div>
+                <div style="font-size:1.35rem; font-weight:900; color:#0F172A; margin:2px 0;">${v} <span style="font-size:0.78rem; color:#0D9488;">(${pct}%)</span></div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:0.95rem;">
+            <div style="font-weight:900; color:#92400E; font-size:0.88rem;"><i class="fas fa-lightbulb" style="color:#D97706;"></i> Capacity Opportunity</div>
+            <div style="font-size:0.82rem; color:#78350F; margin-top:4px;">Your lightest booking day is <strong>${slowestDay[0]}</strong> (${slowestDay[1]} visit(s)). Use <strong>Family Recall Linker</strong> or <strong>Chair-Gap Filler</strong> to pack those open hours.</div>
+          </div>
+        </div>
+      `
+    );
+  }
+
+  // =========================================================================
+  // 21. 1-TAP PRE-VISIT DIRECTIONS, PARKING & WHAT-TO-BRING CONCIERGE
+  // =========================================================================
+  function openVisitPrepModal(mode = 'patient') {
+    const cfg = readStore('visit_prep_cfg', {
+      mapsUrl: 'https://maps.google.com',
+      parkingTip: 'Free patient parking available right outside the clinic entrance.',
+      bringItems: 'Photo ID, Previous X-Rays (if any), and current medication list.'
+    });
+
+    if (mode === 'doctor') {
+      openModalShell(
+        '<i class="fas fa-map-marked-alt"></i> Pre-Visit Directions &amp; Prep Card Setup',
+        'Configure Google Maps link, parking instructions &amp; checklist shown to patients',
+        `
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:800; color:#334155;">Google Maps Link</label>
+              <input id="cgsPrepMaps" type="url" value="${cfg.mapsUrl || ''}" style="width:100%; padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:800; color:#334155;">Parking &amp; Arrival Instructions</label>
+              <input id="cgsPrepPark" type="text" value="${cfg.parkingTip || ''}" style="width:100%; padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:800; color:#334155;">What to Bring Checklist</label>
+              <input id="cgsPrepBring" type="text" value="${cfg.bringItems || ''}" style="width:100%; padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" onclick="ClinicalGrowthSuite.saveVisitPrepConfig()" style="background:#0D9488; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.65rem 1.1rem; cursor:pointer;">Save Prep Card</button>
+              <button type="button" onclick="ClinicalGrowthSuite.openVisitPrepModal('patient')" style="background:#EEF2FF; color:#4338CA; border:1.5px solid #C7D2FE; border-radius:8px; font-weight:800; padding:0.65rem 1.1rem; cursor:pointer;">Preview Patient Card</button>
+            </div>
+          </div>
+        `,
+        '600px'
+      );
+      return;
+    }
+
+    const wa = encodeURIComponent(`*Visit Prep Card — ${getClinicName()}*\n📍 Directions: ${cfg.mapsUrl}\n🚗 Parking: ${cfg.parkingTip}\n📋 What to Bring: ${cfg.bringItems}`);
+    openModalShell(
+      '<i class="fas fa-map-marked-alt"></i> Your Visit Prep &amp; Directions Card',
+      `Everything you need for a smooth arrival at ${getClinicName()}`,
+      `
+        <div style="display:flex; flex-direction:column; gap:0.9rem;">
+          <div style="background:#F0FDFA; border:1.5px solid #99F6E4; border-radius:12px; padding:0.9rem;">
+            <div style="font-weight:900; color:#0F766E; font-size:0.86rem;"><i class="fas fa-car"></i> Parking &amp; Arrival (Arrive 10 Mins Early)</div>
+            <div style="font-size:0.82rem; color:#115E59; margin-top:4px;">${cfg.parkingTip}</div>
+          </div>
+          <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.9rem;">
+            <div style="font-weight:900; color:#0F172A; font-size:0.86rem;"><i class="fas fa-clipboard-check" style="color:#0D9488;"></i> What to Bring</div>
+            <div style="font-size:0.82rem; color:#334155; margin-top:4px;">${cfg.bringItems}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="${cfg.mapsUrl || 'https://maps.google.com'}" target="_blank" style="flex:1; text-align:center; background:#0D9488; color:#FFFFFF; padding:0.75rem; border-radius:10px; font-weight:900; text-decoration:none;"><i class="fas fa-directions"></i> Open Google Maps</a>
+            <a href="https://wa.me/?text=${wa}" target="_blank" style="flex:1; text-align:center; background:#10B981; color:#FFFFFF; padding:0.75rem; border-radius:10px; font-weight:900; text-decoration:none;"><i class="fab fa-whatsapp"></i> Save / Share Card</a>
+          </div>
+        </div>
+      `,
+      '580px'
+    );
+  }
+
+  function saveVisitPrepConfig() {
+    writeStore('visit_prep_cfg', {
+      mapsUrl: (document.getElementById('cgsPrepMaps')?.value || '').trim(),
+      parkingTip: (document.getElementById('cgsPrepPark')?.value || '').trim(),
+      bringItems: (document.getElementById('cgsPrepBring')?.value || '').trim()
+    });
+    alert('Pre-Visit Prep Card saved!');
+  }
+
   // Growth Hub Launcher (all doctor tools in 1 clean drawer/modal)
   function openGrowthHub() {
     openModalShell(
@@ -1444,6 +1754,31 @@
       'High-conversion clinical tools designed to maximize case acceptance, chair utilization & 5-star reviews',
       `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+          <button type="button" onclick="ClinicalGrowthSuite.openReferralBriefModal()" style="text-align:left; background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#2563EB; margin-bottom:6px;"><i class="fas fa-user-md"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Specialist Referral Brief</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Billing-free second-opinion &amp; specialist brief with tooth # and allergies.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openCaseGalleryModal()" style="text-align:left; background:#F0FDFA; border:1.5px solid #5EEAD4; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#0D9488; margin-bottom:6px;"><i class="fas fa-images"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Before &amp; After Portfolio</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Showcase anonymized veneer, aligner &amp; implant results at chairside.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openWarrantyTrackerModal()" style="text-align:left; background:#ECFDF5; border:1.5px solid #6EE7B7; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#059669; margin-bottom:6px;"><i class="fas fa-award"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Care Warranty Tracker</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Issue 5/10-yr Crown &amp; Implant warranties tied to 6-month hygiene visits.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openProductionPulseModal()" style="text-align:left; background:#FFFBEB; border:1.5px solid #FCD34D; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#D97706; margin-bottom:6px;"><i class="fas fa-chart-pie"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Production &amp; Chair Pulse</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">See procedure mix and spot underbooked clinic days instantly.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openVisitPrepModal('doctor')" style="text-align:left; background:#F5F3FF; border:1.5px solid #DDD6FE; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#7C3AED; margin-bottom:6px;"><i class="fas fa-map-marked-alt"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Visit Prep &amp; Directions</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Configure Maps link, parking &amp; arrival checklist to cut late arrivals.</div>
+          </button>
           <button type="button" onclick="ClinicalGrowthSuite.openDelayCostModal()" style="text-align:left; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:14px; padding:1.1rem; cursor:pointer;">
             <div style="font-size:1.35rem; color:#DC2626; margin-bottom:6px;"><i class="fas fa-chart-line"></i></div>
             <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Delay Cost Comparator</div>
@@ -1568,6 +1903,17 @@
     toggleClaimCheck,
     openLoyaltyMilestonesModal,
     addLoyaltyMilestone,
-    removeLoyaltyMilestone
+    removeLoyaltyMilestone,
+    openReferralBriefModal,
+    generateReferralBrief,
+    openCaseGalleryModal,
+    addGalleryCase,
+    removeGalleryCase,
+    openWarrantyTrackerModal,
+    addWarrantyRecord,
+    removeWarrantyRecord,
+    openProductionPulseModal,
+    openVisitPrepModal,
+    saveVisitPrepConfig
   };
 })(window);

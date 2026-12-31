@@ -455,7 +455,8 @@
             ['Upgrade & Free Trial', 'Header/Dashboard → Upgrade to view regional pricing & manage your 30-day free trial.'],
             ['12-Language Switcher', 'Top header EN pill switches UI across 12 languages including Arabic (RTL).'],
             ['Split-Pay / EMI & Recovery', 'Growth Hub / Case Builder → Split-Pay EMI, Quote Revenue Recovery & Family Recall Linker.'],
-            ['Delay Risk, Claims & Loyalty', 'Growth Hub → Delay Cost Comparator, Claim Readiness Score & Birthday/Loyalty Gift Pass.']
+            ['Delay Risk, Claims & Loyalty', 'Growth Hub → Delay Cost Comparator, Claim Readiness Score & Birthday/Loyalty Gift Pass.'],
+            ['Referrals, Portfolio & Pulse', 'Growth Hub → Specialist Referral Brief, Before/After Portfolio, Warranty Tracker & Chair Pulse.']
         ];
 
         const patientItems = [
@@ -465,6 +466,7 @@
             ['My Smile Portal', 'Top menu → My Portal to view visit history, diagnoses, X-rays & invoices 24/7.'],
             ['Treatment Journey', 'Patient Portal → Treatment Journey to track multi-visit Implant, RCT & Aligner stages.'],
             ['Post-Surgery Check', 'Patient Portal → Post-Surgery Check for instant bleeding/swelling & dry-socket guidance.'],
+            ['Directions & Visit Prep', 'Patient Portal → Directions & Prep for Google Maps, parking & what-to-bring checklist.'],
             ['Rate Visit & VIP Pass', 'Patient Portal → Rate Visit to unlock a VIP Family Pass & leave a Google Review.'],
             ['Clinic Mobile App', 'Top header → Get App to install the dedicated clinic Android / iOS app.']
         ];
