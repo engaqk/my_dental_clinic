@@ -1353,7 +1353,7 @@ input:invalid:not(:focus):not(:placeholder-shown) ~ .invalid-feedback { display:
 
 .profile-modal .profile-header,
 #patientProfileModal .profile-header {
-  padding: 0.85rem 1.25rem 0.65rem !important;
+  padding: 0.85rem 3.35rem 0.65rem 1.25rem !important;
   margin-bottom: 0 !important;
   border-bottom: 1px solid #E2E8F0 !important;
   background: #FFFFFF !important;
@@ -3816,16 +3816,21 @@ body.modal-open .mobile-bottom-nav,
   display: flex;
   flex-direction: column;
   border-radius: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 #patientProfileModal .profile-content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1rem 1.25rem 1.5rem;
 }
 
 .clinical-domain-bar {
   display: flex;
+  flex-shrink: 0;
   gap: 0.45rem;
   padding: 0.6rem 1rem;
   background: #F1F5F9;
@@ -3839,6 +3844,7 @@ body.modal-open .mobile-bottom-nav,
 }
 
 .clinical-domain-btn {
+  flex-shrink: 0;
   border: 1.5px solid #CBD5E1;
   background: #FFFFFF;
   color: #334155;
@@ -3867,6 +3873,7 @@ body.modal-open .mobile-bottom-nav,
 }
 
 #clinicalTabNavWrapper {
+  flex-shrink: 0;
   background: #FFFFFF;
   border-bottom: 1.5px solid #E2E8F0;
   padding: 0.4rem 0.9rem;
