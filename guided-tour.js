@@ -454,7 +454,8 @@
             ['Clinic Ops & Billing', 'Clinic Ops for Autoclave/Stock/Payouts; Billing for 3-tier quotes, E-Consent & Claim PDF.'],
             ['Upgrade & Free Trial', 'Header/Dashboard → Upgrade to view regional pricing & manage your 30-day free trial.'],
             ['12-Language Switcher', 'Top header EN pill switches UI across 12 languages including Arabic (RTL).'],
-            ['Split-Pay / EMI & Recovery', 'Growth Hub / Case Builder → Split-Pay EMI, Quote Revenue Recovery & Family Recall Linker.']
+            ['Split-Pay / EMI & Recovery', 'Growth Hub / Case Builder → Split-Pay EMI, Quote Revenue Recovery & Family Recall Linker.'],
+            ['Delay Risk, Claims & Loyalty', 'Growth Hub → Delay Cost Comparator, Claim Readiness Score & Birthday/Loyalty Gift Pass.']
         ];
 
         const patientItems = [

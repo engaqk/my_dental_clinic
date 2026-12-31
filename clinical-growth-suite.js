@@ -1253,6 +1253,190 @@
     openFamilyRecallModal();
   }
 
+  // =========================================================================
+  // 14. CHAIRSIDE "TREATMENT DELAY COST & RISK" VISUAL COMPARATOR
+  // =========================================================================
+  const DELAY_SCENARIOS = {
+    cavity: {
+      label: 'Early Cavity / Tooth Decay',
+      today: { title: 'Treat Today: Composite Filling', time: '1 Visit (30 mins)', cost: '1× Base Cost', outcome: '99% Natural Tooth Preserved' },
+      mid: { title: 'Wait 6–12 Months: Root Canal + Crown', time: '2–3 Visits + Pain', cost: '4×–6× Higher Cost', outcome: 'Nerve Infected; Needs Crown' },
+      late: { title: 'Wait 24+ Months: Extraction + Implant', time: '3–6 Months Healing', cost: '10×–15× Higher Cost', outcome: 'Natural Tooth Lost' }
+    },
+    crown: {
+      label: 'Crown After Root Canal',
+      today: { title: 'Treat Today: Protective Crown', time: '2 Quick Visits', cost: '1× Base Cost', outcome: 'Tooth Sealed & Protected' },
+      mid: { title: 'Wait 6–12 Months: Cusp Fracture', time: 'Emergency Repair', cost: '2×–3× Higher Cost', outcome: 'Risk of Deep Split' },
+      late: { title: 'Wait 24+ Months: Vertical Root Split', time: 'Extraction + Implant', cost: '5×–8× Higher Cost', outcome: 'Tooth Cannot Be Saved' }
+    },
+    gum: {
+      label: 'Bleeding Gums / Periodontitis',
+      today: { title: 'Treat Today: Deep Gum Clean', time: '1–2 Comfortable Visits', cost: '1× Base Cost', outcome: 'Gums Tighten & Heal' },
+      mid: { title: 'Wait 6–12 Months: Bone Loss Starts', time: 'Periodontal Therapy', cost: '3×–4× Higher Cost', outcome: 'Recession & Sensitivity' },
+      late: { title: 'Wait 24+ Months: Loose Teeth + Grafts', time: 'Surgical Rehab', cost: '8×–12× Higher Cost', outcome: 'Risk of Tooth Loss' }
+    }
+  };
+
+  let activeDelayKey = 'cavity';
+
+  function openDelayCostModal(key = null) {
+    if (key && DELAY_SCENARIOS[key]) activeDelayKey = key;
+    const sc = DELAY_SCENARIOS[activeDelayKey] || DELAY_SCENARIOS.cavity;
+    const tabs = Object.keys(DELAY_SCENARIOS).map(k => {
+      const active = k === activeDelayKey;
+      return `<button type="button" onclick="ClinicalGrowthSuite.openDelayCostModal('${k}')" style="padding:6px 12px; border-radius:99px; font-size:0.76rem; font-weight:800; cursor:pointer; border:1.5px solid ${active ? '#0D9488' : '#CBD5E1'}; background:${active ? '#0D9488' : '#FFFFFF'}; color:${active ? '#FFFFFF' : '#334155'};">${DELAY_SCENARIOS[k].label}</button>`;
+    }).join('');
+    const waMsg = encodeURIComponent(`From ${getClinicName()} — *Why Treating ${sc.label} Early Saves Money & Your Natural Tooth:*\n• Today: ${sc.today.title} (${sc.today.cost})\n• In 6–12 Mo: ${sc.mid.title} (${sc.mid.cost})\n• In 24+ Mo: ${sc.late.title} (${sc.late.cost})`);
+
+    openModalShell(
+      '<i class="fas fa-chart-line"></i> Treatment Delay Cost &amp; Risk Comparator',
+      'Help hesitant patients see why acting early saves their natural tooth and 4×–10× in future costs',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">${tabs}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+            <div style="background:#ECFDF5; border:2px solid #10B981; border-radius:14px; padding:1rem;">
+              <div style="font-size:0.7rem; font-weight:900; color:#047857;">STAGE 1 • BEST CHOICE</div>
+              <div style="font-weight:900; font-size:0.95rem; color:#065F46; margin:4px 0;">${sc.today.title}</div>
+              <div style="font-size:0.78rem; color:#047857;">⏱ ${sc.today.time}<br>💰 ${sc.today.cost}<br>✓ ${sc.today.outcome}</div>
+            </div>
+            <div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:14px; padding:1rem;">
+              <div style="font-size:0.7rem; font-weight:900; color:#B45309;">STAGE 2 • IF DELAYED</div>
+              <div style="font-weight:900; font-size:0.95rem; color:#92400E; margin:4px 0;">${sc.mid.title}</div>
+              <div style="font-size:0.78rem; color:#92400E;">⏱ ${sc.mid.time}<br>💰 ${sc.mid.cost}<br>⚠ ${sc.mid.outcome}</div>
+            </div>
+            <div style="background:#FEF2F2; border:1.5px solid #EF4444; border-radius:14px; padding:1rem;">
+              <div style="font-size:0.7rem; font-weight:900; color:#B91C1C;">STAGE 3 • HIGH RISK</div>
+              <div style="font-weight:900; font-size:0.95rem; color:#991B1B; margin:4px 0;">${sc.late.title}</div>
+              <div style="font-size:0.78rem; color:#991B1B;">⏱ ${sc.late.time}<br>💰 ${sc.late.cost}<br>✕ ${sc.late.outcome}</div>
+            </div>
+          </div>
+          <a href="https://wa.me/?text=${waMsg}" target="_blank" style="display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#10B981; color:#FFFFFF; padding:0.8rem; border-radius:12px; font-weight:900; text-decoration:none;">
+            <i class="fab fa-whatsapp"></i> Share Delay Comparison with Patient on WhatsApp
+          </a>
+        </div>
+      `
+    );
+  }
+
+  // =========================================================================
+  // 15. INSURANCE / TAX CLAIM READINESS SCORE & PRE-AUTH CHECKLIST
+  // =========================================================================
+  const CLAIM_ITEMS = [
+    { id: 'xray', label: 'Pre-Op Radiograph / X-Ray Attached', pts: 25 },
+    { id: 'tooth', label: 'FDI / Universal Tooth Number Recorded', pts: 20 },
+    { id: 'note', label: 'Clinical Necessity & Diagnosis Note Logged', pts: 25 },
+    { id: 'consent', label: 'Signed E-Consent / Treatment Plan Approved', pts: 15 },
+    { id: 'itemized', label: 'Itemized Procedure & Tax Breakdown Ready', pts: 15 }
+  ];
+  let checkedClaimIds = ['tooth', 'itemized'];
+
+  function openClaimReadinessModal() {
+    openModalShell(
+      '<i class="fas fa-file-medical-alt"></i> Insurance &amp; Tax Claim Readiness Checker',
+      'Verify required clinical proof before generating claims so reimbursements never get rejected',
+      renderClaimReadinessInner(),
+      '620px'
+    );
+  }
+
+  function renderClaimReadinessInner() {
+    const score = CLAIM_ITEMS.reduce((s, it) => s + (checkedClaimIds.includes(it.id) ? it.pts : 0), 0);
+    const color = score >= 85 ? '#059669' : (score >= 50 ? '#D97706' : '#DC2626');
+    const bg = score >= 85 ? '#ECFDF5' : (score >= 50 ? '#FFFBEB' : '#FEF2F2');
+    const status = score === 100 ? '100% Claim-Ready ✓' : (score >= 85 ? 'Strong Claim Packet' : 'Missing Critical Proof');
+
+    return `
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div style="background:${bg}; border:2px solid ${color}; border-radius:14px; padding:1rem; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.72rem; font-weight:900; color:${color}; text-transform:uppercase;">Claim Approval Readiness</div>
+            <div style="font-size:1.15rem; font-weight:900; color:#0F172A;">${status}</div>
+          </div>
+          <div style="font-size:2rem; font-weight:900; color:${color};">${score}%</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${CLAIM_ITEMS.map(it => {
+            const on = checkedClaimIds.includes(it.id);
+            return `<button type="button" onclick="ClinicalGrowthSuite.toggleClaimCheck('${it.id}')" style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; border-radius:10px; cursor:pointer; font-weight:800; font-size:0.84rem; border:1.5px solid ${on ? '#10B981' : '#CBD5E1'}; background:${on ? '#ECFDF5' : '#FFFFFF'}; color:${on ? '#065F46' : '#334155'};">
+              <span>${on ? '✓' : '○'} ${it.label}</span>
+              <span style="font-size:0.74rem;">+${it.pts}%</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleClaimCheck(id) {
+    if (checkedClaimIds.includes(id)) checkedClaimIds = checkedClaimIds.filter(x => x !== id);
+    else checkedClaimIds.push(id);
+    const body = document.getElementById('cgsModalBody');
+    if (body) body.innerHTML = renderClaimReadinessInner();
+  }
+
+  // =========================================================================
+  // 16. PATIENT BIRTHDAY, ANNIVERSARY & LOYALTY MILESTONE ENGINE
+  // =========================================================================
+  function openLoyaltyMilestonesModal() {
+    const items = readStore('loyalty_milestones', []);
+    const listHtml = items.length
+      ? items.map((m, idx) => {
+          const cleanPhone = String(m.mobile || '').replace(/[^\d]/g, '');
+          const msg = encodeURIComponent(`Happy ${m.occasion || 'Smile Anniversary'} ${m.patientName}! 🎉 From all of us at ${getClinicName()}, enjoy a complimentary Digital Checkup & Polish pass this month. Reply to book!`);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.75rem 0.95rem;">
+              <div>
+                <div style="font-weight:900; font-size:0.9rem; color:#0F172A;">🎁 ${m.patientName}</div>
+                <div style="font-size:0.76rem; color:#7C3AED; font-weight:700;">${m.occasion || 'Birthday / Loyalty'} • ${m.dateLabel || 'This Month'}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="background:#10B981; color:#FFFFFF; padding:5px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; text-decoration:none;"><i class="fab fa-whatsapp"></i> Send Gift Pass</a>` : ''}
+                <button type="button" onclick="ClinicalGrowthSuite.removeLoyaltyMilestone(${idx})" style="background:#FEE2E2; color:#DC2626; border:none; padding:5px 9px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:0.84rem; color:#64748B;">Add patient birthdays or annual smile anniversaries below to send 1-tap complimentary checkup gift passes.</div>`;
+
+    openModalShell(
+      '<i class="fas fa-gift"></i> Patient Birthday &amp; Loyalty Milestone Engine',
+      'Turn special occasions into effortless hygiene bookings &amp; lifelong patient loyalty',
+      `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:#F5F3FF; border:1.5px solid #DDD6FE; border-radius:14px; padding:1rem;">
+            <div style="font-weight:800; font-size:0.85rem; color:#6D28D9; margin-bottom:8px;">Add Patient Milestone</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+              <input id="cgsLoyName" type="text" placeholder="Patient Name" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsLoyMobile" type="tel" placeholder="WhatsApp Number" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <input id="cgsLoyOcc" type="text" placeholder="e.g. Birthday / 1-Yr Crown" style="padding:0.55rem; border-radius:8px; border:1.5px solid #CBD5E1;">
+              <button type="button" onclick="ClinicalGrowthSuite.addLoyaltyMilestone()" style="background:#7C3AED; color:#FFFFFF; border:none; border-radius:8px; font-weight:800; padding:0.55rem; cursor:pointer;">+ Add Milestone</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        </div>
+      `
+    );
+  }
+
+  function addLoyaltyMilestone() {
+    const patientName = (document.getElementById('cgsLoyName')?.value || '').trim();
+    const mobile = (document.getElementById('cgsLoyMobile')?.value || '').trim();
+    const occasion = (document.getElementById('cgsLoyOcc')?.value || '').trim() || 'Birthday';
+    if (!patientName) { alert('Enter patient name.'); return; }
+    const list = readStore('loyalty_milestones', []);
+    list.unshift({ patientName, mobile, occasion, dateLabel: 'Active', createdAt: new Date().toISOString() });
+    writeStore('loyalty_milestones', list);
+    openLoyaltyMilestonesModal();
+  }
+
+  function removeLoyaltyMilestone(idx) {
+    const list = readStore('loyalty_milestones', []);
+    list.splice(idx, 1);
+    writeStore('loyalty_milestones', list);
+    openLoyaltyMilestonesModal();
+  }
+
   // Growth Hub Launcher (all doctor tools in 1 clean drawer/modal)
   function openGrowthHub() {
     openModalShell(
@@ -1260,6 +1444,21 @@
       'High-conversion clinical tools designed to maximize case acceptance, chair utilization & 5-star reviews',
       `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+          <button type="button" onclick="ClinicalGrowthSuite.openDelayCostModal()" style="text-align:left; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#DC2626; margin-bottom:6px;"><i class="fas fa-chart-line"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Delay Cost Comparator</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Show hesitant patients Today vs 6–12 Mo vs 24 Mo cost &amp; tooth risk.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openClaimReadinessModal()" style="text-align:left; background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#2563EB; margin-bottom:6px;"><i class="fas fa-file-medical-alt"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Claim Readiness Score</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">1-tap insurance/tax pre-auth checklist so reimbursements never get rejected.</div>
+          </button>
+          <button type="button" onclick="ClinicalGrowthSuite.openLoyaltyMilestonesModal()" style="text-align:left; background:#F5F3FF; border:1.5px solid #C4B5FD; border-radius:14px; padding:1.1rem; cursor:pointer;">
+            <div style="font-size:1.35rem; color:#7C3AED; margin-bottom:6px;"><i class="fas fa-gift"></i></div>
+            <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Birthday &amp; Loyalty Pass</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;">Send 1-tap complimentary checkup gift passes on patient milestones.</div>
+          </button>
           <button type="button" onclick="ClinicalGrowthSuite.openEmiSplitModal()" style="text-align:left; background:#ECFDF5; border:1.5px solid #6EE7B7; border-radius:14px; padding:1.1rem; cursor:pointer;">
             <div style="font-size:1.35rem; color:#059669; margin-bottom:6px;"><i class="fas fa-calculator"></i></div>
             <div style="font-weight:900; font-size:0.95rem; color:#0F172A;">Split-Pay &amp; EMI Estimator</div>
@@ -1363,6 +1562,12 @@
     removeRecoveryQuote,
     openFamilyRecallModal,
     addFamilyHousehold,
-    removeFamilyHousehold
+    removeFamilyHousehold,
+    openDelayCostModal,
+    openClaimReadinessModal,
+    toggleClaimCheck,
+    openLoyaltyMilestonesModal,
+    addLoyaltyMilestone,
+    removeLoyaltyMilestone
   };
 })(window);

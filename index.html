@@ -1885,9 +1885,14 @@
                             <h4 style="margin: 0; font-weight: 800; color: var(--secondary); display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;">
                                 <i class="fas fa-gem" style="color: var(--primary);"></i> Case Acceptance Builder (Good / Better / Best &amp; Milestones)
                             </h4>
-                            <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openEmiSplitModal(document.getElementById('cbBetterPrice')?.value)" style="background:#ECFDF5; border:1.5px solid #6EE7B7; color:#065F46; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-                                <i class="fas fa-calculator"></i> Split-Pay / EMI Estimator
-                            </button>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openEmiSplitModal(document.getElementById('cbBetterPrice')?.value)" style="background:#ECFDF5; border:1.5px solid #6EE7B7; color:#065F46; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-calculator"></i> Split-Pay / EMI Estimator
+                                </button>
+                                <button type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openDelayCostModal()" style="background:#FEF2F2; border:1.5px solid #FCA5A5; color:#991B1B; font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-chart-line"></i> Delay Cost Impact
+                                </button>
+                            </div>
                         </div>
                         <input type="text" id="cbCaseTitle" placeholder="Case Title (e.g. Tooth #46 Crown Options)" class="form-control" style="width:100%; height:36px; border-radius:8px; border:1px solid #CBD5E1; padding:0 0.75rem; font-size:0.84rem; margin-bottom:0.65rem; box-sizing:border-box;">
                         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.6rem; margin-bottom:0.75rem;">
@@ -2941,9 +2946,9 @@
     <script src="premium-features.js?v=47.5" defer></script>
     <script src="clinical-suite-pro.js?v=47.8" defer></script>
     <script src="clinical-suite-v2.js?v=47.9" defer></script>
-    <script src="guided-tour.js?v=48.5.0" defer></script>
+    <script src="guided-tour.js?v=48.5.1" defer></script>
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
-    <script src="clinical-growth-suite.js?v=48.5.0" defer></script>
+    <script src="clinical-growth-suite.js?v=48.5.1" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {
