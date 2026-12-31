@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Private &amp; Confidential Product Walkthrough | View Only</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0F172A; color: #F8FAFC; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; }
+    .card { width: 100%; max-width: 980px; background: #1E293B; border: 1px solid #334155; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .topbar { background: linear-gradient(135deg, #0F766E, #0D9488); padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .badge { background: rgba(15,23,42,0.55); color: #FEF3C7; border: 1px solid rgba(254,243,199,0.35); font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px; }
+    .player-wrap { position: relative; background: #020617; width: 100%; }
+    video { width: 100%; max-height: 70vh; display: block; outline: none; }
+    .wm-overlay { position: absolute; top: 12px; right: 14px; background: rgba(15,23,42,0.68); color: #E2E8F0; font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); pointer-events: none; letter-spacing: 0.4px; }
+    .legal-box { padding: 1rem 1.25rem; background: #0F172A; border-top: 1px solid #334155; font-size: 0.78rem; color: #CBD5E1; line-height: 1.55; }
+    .legal-title { color: #FBBF24; font-weight: 800; margin-bottom: 4px; font-size: 0.8rem; }
+    .cta-row { padding: 0.9rem 1.25rem; background: #1E293B; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 0.65rem 1.2rem; border-radius: 10px; font-weight: 800; font-size: 0.84rem; text-decoration: none; }
+    .btn-primary { background: #0D9488; color: #FFFFFF; }
+    .btn-amber { background: #F59E0B; color: #0F172A; }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+  <div class="card">
+    <div class="topbar">
+      <div>
+        <div style="font-weight: 900; font-size: 1rem;">Complete Platform Walkthrough (View-Only Stream)</div>
+        <div style="font-size: 0.75rem; opacity: 0.9;">20-Section Guided Tour with Voiceover &amp; Captions</div>
+      </div>
+      <span class="badge">🔒 PRIVATE &amp; CONFIDENTIAL • NO DOWNLOAD</span>
+    </div>
+
+    <div class="player-wrap" oncontextmenu="return false;">
+      <video id="protectedGuideVideo" controls controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture oncontextmenu="return false;" playsinline preload="metadata">
+        <source src="/downloads/user-guide.mp4" type="video/mp4">
+        Your browser does not support protected HTML5 video playback.
+      </video>
+      <div class="wm-overlay">PRIVATE &amp; CONFIDENTIAL &bull; &copy; PROCONIX&trade;</div>
+    </div>
+
+    <div class="legal-box">
+      <div class="legal-title" id="regionalLegalHeader">⚖️ Proprietary Intellectual Property &amp; Copyright Notice</div>
+      <div id="regionalLegalBody">
+        This product walkthrough and all software workflows, visual designs, and clinical interfaces shown herein are the private, confidential, copyrighted, and trademarked intellectual property of <strong>Proconix Software&trade;</strong>. Strictly authorized for online viewing only. Downloading, screen-recording, copying, reverse-engineering, or redistributing any part of this stream on any device is strictly prohibited under applicable law.
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a href="/" class="btn btn-primary">&larr; Open Live Clinic Portal</a>
+      <a href="https://proconixsoftware.vercel.app/appointmentwithcto" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Book 1-on-1 CTO Walkthrough &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Block save/print/inspect shortcuts on view-only page
+      document.addEventListener('keydown', function (e) {
+        const k = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(k)) {
+          e.preventDefault();
+          return false;
+        }
+        if (k === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+          e.preventDefault();
+          return false;
+        }
+      });
+
+      // Region-specific legal & copyright notice based on browser timezone
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const bodyEl = document.getElementById('regionalLegalBody');
+        const headEl = document.getElementById('regionalLegalHeader');
+        let regNote = '';
+        if (/America\//i.test(tz)) {
+          regNote = 'Protected under United States &amp; Canadian Federal Copyright, DMCA, and Trade Secret Laws (17 U.S.C. &sect; 101 et seq.).';
+        } else if (/Europe\//i.test(tz)) {
+          regNote = 'Protected under UK &amp; European Union Copyright, Database Rights, and Trade Secrets Directive (EU 2016/943).';
+        } else if (/Australia\//i.test(tz)) {
+          regNote = 'Protected under the Australian Copyright Act 1968 and Trade Marks Act 1995.';
+        } else if (/Dubai|Riyadh|Qatar|Kuwait|Muscat|Bahrain/i.test(tz)) {
+          regNote = 'Protected under UAE &amp; GCC Federal Copyright, Neighbouring Rights, and Trademark Laws.';
+        } else {
+          regNote = 'Protected under the Copyright Act, Trade Marks Act, and Information Technology IP Laws.';
+        }
+        if (headEl) headEl.innerHTML = '&#9878;&#65039; Private, Confidential &amp; Copyrighted Product Notice';
+        if (bodyEl) {
+          bodyEl.innerHTML = '<strong>PRIVATE &amp; CONFIDENTIAL &bull; &copy; 2026 Proconix Software&trade;. All Rights Reserved.</strong> ' +
+            regNote + ' This walkthrough is strictly licensed for online viewing only. Downloading, saving, recording, copying, or redistributing this material from any device is strictly prohibited.';
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

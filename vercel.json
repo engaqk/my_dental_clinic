@@ -12,6 +12,7 @@
     { "source": "/download", "destination": "/api/download-app" },
     { "source": "/app", "destination": "/api/download-app" },
     { "source": "/superadmin", "destination": "/superadmin.html" },
+    { "source": "/watch-guide", "destination": "/watch-guide.html" },
     { "source": "/:slug([a-z0-9-]+)", "destination": "/?c=:slug" }
   ],
   "headers": [
@@ -25,6 +26,14 @@
       "source": "/(.*).(js|css|png|jpg|jpeg|svg|webp|woff2|ico)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/downloads/(.*)",
+      "headers": [
+        { "key": "Content-Disposition", "value": "inline" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {

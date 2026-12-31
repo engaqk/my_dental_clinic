@@ -508,14 +508,14 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
                     <div style="font-size:12.5px; color:#334155; margin-bottom:12px; line-height:1.5;">
                         See every patient &amp; doctor feature in action — Priority Booking, Pain Triage, FDI Charting, Digital Rx, Growth Hub &amp; Billing.
                     </div>
-                    <a href="https://mydentalclinic01.vercel.app/downloads/user-guide.mp4" style="display:inline-block; background:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13.5px; padding:11px 22px; border-radius:9px;">
-                        &#9654; Watch Complete App Guide Video &rarr;
+                    <a href="https://mydentalclinic01.vercel.app/watch-guide" style="display:inline-block; background:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13.5px; padding:11px 22px; border-radius:9px;">
+                        &#9654; Watch Complete App Guide Video (View Only) &rarr;
                     </a>
                 </div>
 
                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569; margin-bottom:20px;">
                     <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7; font-weight:700;">${tenantUrl}</a><br>
-                    <strong>Video User Guide:</strong> <a href="https://mydentalclinic01.vercel.app/downloads/user-guide.mp4" style="color:#4F46E5; font-weight:700;">https://mydentalclinic01.vercel.app/downloads/user-guide.mp4</a><br>
+                    <strong>Video User Guide (View Only):</strong> <a href="https://mydentalclinic01.vercel.app/watch-guide" style="color:#4F46E5; font-weight:700;">https://mydentalclinic01.vercel.app/watch-guide</a><br>
                     <strong>Clinical Portal Access:</strong> Instant 1-Click Google Sign-In (No username or password required).
                 </div>
 
