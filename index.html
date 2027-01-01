@@ -672,6 +672,8 @@
                         <button id="morningHuddleDashBtn" type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openMorningHuddleModal()" class="btn-primary" style="background: #EA580C; height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="60-Second Daily Clinic Briefing"><i class="fas fa-sun"></i> Morning Huddle</button>
                         <button id="clinicOpsTabBtn" onclick="showDashboardTab('clinic-ops')" class="btn-primary" style="background: #0F766E; height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Sterilization, Stock &amp; Doctor Payouts"><i class="fas fa-clinic-medical"></i> Clinic Ops</button>
                         <button id="growthHubDashBtn" type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openGrowthHub()" class="btn-primary" style="background: linear-gradient(135deg,#4F46E5 0%,#6366F1 100%); height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Smile Simulator, Chair-Gap Filler, Journeys &amp; 5-Star Review Shield"><i class="fas fa-rocket"></i> Growth Hub</button>
+                        <button id="flashFillDashBtn" type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openFlashFillModal()" class="btn-primary" style="background: #D97706; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Smart Empty-Chair Cancellation Flash-Fill"><i class="fas fa-bolt"></i> Flash-Fill</button>
+                        <button id="postOpDashBtn" type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openPostOpDashboardModal()" class="btn-primary" style="background: #BE185D; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="24h / 72h Post-Op Healing Pulse &amp; Red-Flag Triage"><i class="fas fa-heartbeat"></i> Post-Op</button>
                         <span class="dash-toolbar-divider"></span>
                         <!-- Practice Setup & Admin -->
                         <button onclick="showDashboardTab('qr')" class="btn-primary" style="background: var(--accent); height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Get Booking QR"><i class="fas fa-qrcode"></i> Booking QR</button>
@@ -1423,6 +1425,12 @@
                         </button>
                         <button type="button" onclick="switchProfileTab('instant-pay')" class="btn-payment modern-pill-payment" title="Collect Instant Payment" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #F59E0B; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 6px rgba(245,158,11,0.25);">
                             <i class="fas fa-rupee-sign"></i> <span>Pay</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openSpecialistSnapshotModal()" title="Generate 48-Hour Expiring Specialist Link" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #4F46E5; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-user-md"></i> <span>Specialist 48h</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openPostOpPulseModal()" title="Send 24h/72h Post-Op Healing Pulse" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #BE185D; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-heartbeat"></i> <span>Post-Op</span>
                         </button>
 
                         <button type="button" onclick="closeProfileModal()" title="Back to Patients List" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
@@ -2950,6 +2958,7 @@
     <script src="guided-tour.js?v=48.6.0" defer></script>
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
     <script src="clinical-growth-suite.js?v=48.6.0" defer></script>
+    <script src="clinical-value-suite.js?v=48.7.0" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {
@@ -3659,6 +3668,9 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 <button type="button" onclick="closeToothProcedureModal()" class="btn-primary" style="background: #94A3B8; font-size: 0.85rem; padding: 0.55rem 1.1rem;">
                     Done
+                </button>
+                <button type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openWaitProgressionModal(window.activeOdontogramToothId)" class="btn-primary" style="background: #D97706; font-size: 0.82rem; padding: 0.55rem 0.95rem;">
+                    ⏳ &ldquo;If You Wait&rdquo; Timeline
                 </button>
                 <button type="button" onclick="goToTreatmentPlanFromToothModal()" class="btn-primary" style="background: var(--primary, #0D9488); font-size: 0.85rem; padding: 0.55rem 1.25rem;">
                     <i class="fas fa-clipboard-list"></i> View in Treatment Plan Tab &rarr;
