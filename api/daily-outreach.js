@@ -720,221 +720,6 @@ async function buildOutreachStats() {
     };
 }
 
-const WEEKLY_NURTURE_THEMES = [
-    {
-        badge: 'Weekly Clinical Spotlight • Week 1',
-        subjectTag: 'Save 4+ Mins Per Patient with Visual FDI Charting & Voice Notes',
-        headline: 'Turn Every Chairside Consultation Into Instant Patient Trust',
-        intro: 'Patients say yes faster when they can clearly see what you see. This week, explore how our visual chairside tools save your doctors hours every week:',
-        bullets: [
-            ['🦷', 'Interactive FDI Visual Odontogram:', 'Map adult & pediatric caries, crowns, RCTs, and implants visually right at the chairside.'],
-            ['🎙️', 'Hands-Free Voice Clinical Notes:', 'Dictate clinical findings naturally without touching the keyboard during procedures.'],
-            ['💊', 'Smart Digital Rx & Pharmacology Guard:', '1-tap prescriptions with pregnancy, blood-thinner, organ, and pediatric weight-based safety checks.']
-        ]
-    },
-    {
-        badge: 'Weekly Revenue Spotlight • Week 2',
-        subjectTag: 'Boost Implant & Aligner Approvals with 3-Tier Quotes & EMI Splits',
-        headline: 'Convert Undecided Quotes Into Confirmed Same-Day Cases',
-        intro: 'High-ticket dental cases rarely stall over clinical need — they stall over sticker shock. Put these built-in revenue boosters to work in your clinic:',
-        bullets: [
-            ['💎', 'Good / Better / Best 3-Tier Quotes:', 'Present clear material choices with digital E-Consent signatures on any device.'],
-            ['💳', 'Chairside Split-Pay & EMI Estimator:', 'Break treatments into 3, 6, or 12 monthly options and share on WhatsApp in 1 tap.'],
-            ['📈', 'Treatment Delay Cost Comparator:', 'Help hesitant patients see why treating early saves their natural tooth and avoids 4x–10x future costs.']
-        ]
-    },
-    {
-        badge: 'Weekly Retention Spotlight • Week 3',
-        subjectTag: 'Fill Cancelled Chairs & Multiply 5-Star Google Reviews Automatically',
-        headline: 'Keep Every Dental Chair Full & Protect Your 4.9★ Reputation',
-        intro: 'An empty chair or a forgotten recall costs your practice every week. Activate these automated retention workflows inside your portal:',
-        bullets: [
-            ['⚡', 'Smart Chair-Gap Filler:', 'Turn cancelled appointments into 1-tap WhatsApp invites for waitlist patients immediately.'],
-            ['👨‍👩‍👧‍👦', 'Family Household Recall Linker:', 'Group spouses and kids to book 3–4 back-to-back hygiene chairs from one reminder.'],
-            ['⭐', '5-Star Review Shield & VIP Pass:', 'Route happy visits to Google Reviews + referral passes while keeping any concerns private.']
-        ]
-    },
-    {
-        badge: 'Weekly Operations Spotlight • Week 4',
-        subjectTag: '60-Second Morning Huddle, Lab Tracking & Your Clinic Mobile App',
-        headline: 'Run a Calm, Audit-Ready Practice From Any Device',
-        intro: 'Start every morning completely prepared with zero front-desk chaos. Here is what your team can use right away:',
-        bullets: [
-            ['☀️', '60-Second Morning Huddle Briefing:', 'See today\'s VIP cases, medical alerts, Comfort Banners, and pending lab crowns on one screen.'],
-            ['🛡️', 'Clinic Ops, Autoclave & Payouts:', 'Maintain sterilization logs, stock expiry alerts, and transparent associate doctor revenue splits.'],
-            ['📱', 'Dedicated Android & iOS Clinic App:', 'Let patients book, view prescriptions, and track post-op recovery from your branded clinic app.']
-        ]
-    }
-];
-
-function buildWeeklyAdminNurtureHtml(tenant, theme) {
-    const clinicName = tenant.clinicName || tenant.name || tenant.slug || 'Your Dental Clinic';
-    const doctorName = tenant.doctorName || tenant.contactName || 'Doctor';
-    const slug = tenant.slug || tenant.id;
-    const tenantUrl = slug && slug !== 'default'
-        ? `https://mydentalclinic01.vercel.app/${slug}`
-        : 'https://mydentalclinic01.vercel.app/';
-
-    const bulletsHtml = theme.bullets.map(([icon, title, desc]) => `
-        <tr>
-            <td style="padding:6px 0; vertical-align:top; width:26px; font-size:15px;">${icon}</td>
-            <td style="padding:6px 0;"><strong>${title}</strong> ${desc}</td>
-        </tr>
-    `).join('');
-
-    return `<!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-    <body style="margin:0; padding:0; background:#F8FAFC; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color:#0F172A;">
-        <div style="max-width:620px; margin:24px auto; background:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #E2E8F0; box-shadow:0 8px 28px rgba(15,23,42,0.09);">
-            <div style="background:linear-gradient(135deg, #0D9488, #0F172A); padding:26px 24px; color:#FFFFFF;">
-                <div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#99F6E4; margin-bottom:8px;">${theme.badge}</div>
-                <h1 style="margin:0; font-size:21px; font-weight:800; line-height:1.3;">${clinicName}: ${theme.headline}</h1>
-                <p style="margin:8px 0 0; font-size:13px; color:#CBD5E1;">Prepared exclusively for ${doctorName}</p>
-            </div>
-            <div style="padding:24px;">
-                <p style="font-size:15px; line-height:1.6; margin-top:0;">Dear <strong>${doctorName}</strong>,</p>
-                <p style="font-size:14px; line-height:1.65; color:#334155;">${theme.intro}</p>
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px 18px; margin:16px 0;">
-                    <table style="width:100%; border-collapse:collapse; font-size:13px; color:#334155;">${bulletsHtml}</table>
-                </div>
-                <div style="text-align:center; margin:20px 0 14px;">
-                    <a href="${tenantUrl}" style="display:inline-block; background:#0D9488; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:15px; padding:13px 28px; border-radius:10px;">
-                        Open ${clinicName} Portal &rarr;
-                    </a>
-                </div>
-                <div style="background:#EEF2FF; border:1.5px solid #C7D2FE; border-radius:12px; padding:14px 16px; margin:0 0 18px; text-align:center;">
-                    <div style="font-size:12px; font-weight:800; color:#4338CA; text-transform:uppercase; margin-bottom:6px;">
-                        🎬 Complete 20-Section Walkthrough Video (View Only)
-                    </div>
-                    <a href="https://mydentalclinic01.vercel.app/watch-guide" style="display:inline-block; background:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px; padding:10px 20px; border-radius:9px;">
-                        &#9654; Watch App Guide Video &rarr;
-                    </a>
-                </div>
-                <div style="background:linear-gradient(135deg, #0F172A, #1E293B); border-radius:14px; padding:18px; color:#FFFFFF; margin:18px 0;">
-                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#5EEAD4; margin-bottom:6px;">Need Custom Setup or Training for Your Team?</div>
-                    <div style="text-align:center; margin:12px 0;">
-                        <a href="https://proconixsoftware.vercel.app/appointmentwithcto" style="display:inline-block; background:#F59E0B; color:#0F172A; text-decoration:none; font-weight:900; font-size:13.5px; padding:11px 22px; border-radius:10px;">
-                            📅 Book Appointment with CTO &rarr;
-                        </a>
-                    </div>
-                    <div style="text-align:center; font-size:12.5px; color:#99F6E4;">
-                        📞 CTO Call: +919238940366 &nbsp;|&nbsp; 💬 WhatsApp: +971554087129
-                    </div>
-                </div>
-                <p style="margin:14px 0 0; font-size:13px; color:#0F172A;">
-                    Thanks,<br>
-                    <strong>Eng Abdulqadir</strong> — CTO (Founder)<br>
-                    <a href="https://proconixsoftware.vercel.app" style="color:#0284C7; font-weight:700;">https://proconixsoftware.vercel.app</a>
-                </p>
-            </div>
-        </div>
-    </body>
-    </html>`;
-}
-
-async function runWeeklyAdminTenantNurture(forceWeekly = false) {
-    const [tenantDocs, superDocs, outreachDocs] = await Promise.all([
-        fsListCollection('tenants', 300).catch(() => []),
-        fsListCollection('super_admin_tenants', 300).catch(() => []),
-        fsListCollection('daily_outreach_records', 400).catch(() => [])
-    ]);
-
-    const mergedBySlug = new Map();
-    for (const t of [...tenantDocs, ...superDocs]) {
-        const slug = t.slug || t.id;
-        if (!slug || slug === 'default') continue;
-        const prev = mergedBySlug.get(slug) || {};
-        mergedBySlug.set(slug, { ...prev, ...t, slug });
-    }
-    const allTenants = Array.from(mergedBySlug.values());
-
-    const nurtureMap = new Map();
-    for (const d of outreachDocs) {
-        if (d.recordType === 'admin_nurture' && d.slug) {
-            nurtureMap.set(d.slug, d);
-        }
-    }
-
-    const adminTenants = allTenants.filter(t => t.source !== 'daily_outreach_auto_provisioned');
-    const nowMs = Date.now();
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
-    const smtpUser = process.env.SMTP_USER || 'mydentalapp77@gmail.com';
-    const smtpPass = (process.env.SMTP_PASS || 'pswn dsqn slql maee').trim();
-    const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 465,
-        secure: true,
-        auth: { user: smtpUser, pass: smtpPass }
-    });
-
-    let sent = 0;
-    let skipped = 0;
-    const sentDetails = [];
-
-    for (const tenant of adminTenants) {
-        const slug = tenant.slug || tenant.id;
-        let email = (tenant.email || tenant.adminEmail || tenant.ownerEmail || tenant.clinicEmail || '').trim().toLowerCase();
-        let clinicName = tenant.clinicName || tenant.name || slug;
-        let doctorName = tenant.doctorName || tenant.contactName || 'Doctor';
-
-        if (!email || !email.includes('@')) {
-            try {
-                const clinicDoc = await fsGetDoc(`tenants/${slug}/settings/clinic`);
-                if (clinicDoc) {
-                    email = (clinicDoc.email || clinicDoc.adminEmail || clinicDoc.clinic_email || '').trim().toLowerCase();
-                    if (clinicDoc.clinic_name || clinicDoc.name) clinicName = clinicDoc.clinic_name || clinicDoc.name;
-                    if (clinicDoc.doctor_name) doctorName = clinicDoc.doctor_name;
-                }
-            } catch (e) {}
-        }
-
-        if (!email || !email.includes('@') || email.includes('mydentalapp77')) {
-            skipped++;
-            continue;
-        }
-
-        const prev = nurtureMap.get(slug);
-        if (!forceWeekly && prev && prev.lastSentAt) {
-            const elapsed = nowMs - new Date(prev.lastSentAt).getTime();
-            if (elapsed < SEVEN_DAYS_MS) {
-                skipped++;
-                continue;
-            }
-        }
-
-        const weekIndex = prev && typeof prev.weekIndex === 'number' ? (prev.weekIndex + 1) : 0;
-        const theme = WEEKLY_NURTURE_THEMES[weekIndex % WEEKLY_NURTURE_THEMES.length];
-        const html = buildWeeklyAdminNurtureHtml({ ...tenant, slug, clinicName, doctorName }, theme);
-
-        try {
-            const info = await transporter.sendMail({
-                from: `"My Dental Clinic Suite" <${smtpUser}>`,
-                to: email,
-                subject: `${clinicName}: ${theme.subjectTag}`,
-                html
-            });
-            await fsSetDoc(`daily_outreach_records/admin_nurture_${slug}`, {
-                recordType: 'admin_nurture',
-                slug,
-                email,
-                clinicName,
-                weekIndex,
-                lastSentAt: new Date().toISOString(),
-                lastDateIST: getISTDateString(),
-                messageId: info.messageId || ''
-            });
-            sent++;
-            sentDetails.push({ slug, email, clinicName, weekTheme: theme.badge, messageId: info.messageId || '' });
-        } catch (e) {
-            skipped++;
-        }
-    }
-
-    return { adminTenantsChecked: adminTenants.length, weeklySent: sent, skipped, sentDetails };
-}
-
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -994,13 +779,6 @@ module.exports = async (req, res) => {
             return res.status(200).json({ success: true, leadId: docId, lead: leadObj });
         }
 
-        // 2B. WEEKLY ADMIN-CREATED TENANT NURTURE
-        if (action === 'weekly-admin-nurture') {
-            const forceWeekly = (req.query?.force === 'true' || req.body?.force === true);
-            const nurtureRes = await runWeeklyAdminTenantNurture(forceWeekly);
-            return res.status(200).json({ success: true, ...nurtureRes });
-        }
-
         // 3. RUN DAILY 10-EMAIL BATCH (Cron GET or Manual Trigger POST/GET)
         if (action === 'run-batch') {
             const stats = await buildOutreachStats();
@@ -1008,14 +786,12 @@ module.exports = async (req, res) => {
             const remainingToday = forceRun ? DAILY_LIMIT : Math.max(0, DAILY_LIMIT - stats.sentToday);
 
             if (remainingToday === 0) {
-                const weeklyNurture = await runWeeklyAdminTenantNurture(false).catch(() => ({ weeklySent: 0 }));
                 return res.status(200).json({
                     success: true,
                     skipped: true,
                     message: `Daily limit of ${DAILY_LIMIT} emails already reached for ${stats.todayDate}.`,
                     sentToday: stats.sentToday,
-                    totalSent: stats.totalSent,
-                    weeklyAdminNurture: weeklyNurture
+                    totalSent: stats.totalSent
                 });
             }
 
@@ -1141,8 +917,6 @@ module.exports = async (req, res) => {
             };
             await fsSetDoc(`daily_outreach_records/stat_${stats.todayDate}`, updatedStat);
 
-            const weeklyNurture = await runWeeklyAdminTenantNurture(false).catch(() => ({ weeklySent: 0 }));
-
             return res.status(200).json({
                 success: true,
                 date: stats.todayDate,
@@ -1151,7 +925,6 @@ module.exports = async (req, res) => {
                 tenantsCreated,
                 sentToday: updatedStat.sentCount,
                 totalSent: stats.totalSent + batchSent,
-                weeklyAdminNurture: weeklyNurture,
                 results
             });
         }
