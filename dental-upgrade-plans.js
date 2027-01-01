@@ -200,8 +200,63 @@
     };
   }
 
+  function getEntitlements() {
+    const sub = getSubscriptionState();
+    if (sub && sub.entitlements) return sub.entitlements;
+    if (window.dbAPI && typeof window.dbAPI.getPlanEntitlements === 'function') {
+      return window.dbAPI.getPlanEntitlements(sub.plan, sub.status);
+    }
+    return {
+      fdiCharting: true, qrBooking: true, digitalRx: true, billingUpi: true, patientPortal: true,
+      voiceNotes: true, endoPerioAligner: true, xrayAnnotator: true, threeTierQuotes: true,
+      eConsent: true, labRecallWhatsapp: true, clinicOps: false, vipLoyalty: false, brandedMobileApp: false
+    };
+  }
+
+  function hasFeature(featureKey) {
+    const ent = getEntitlements();
+    return ent[featureKey] !== false;
+  }
+
+  function applyPlanEntitlementsToUI() {
+    const ent = getEntitlements();
+    const gates = [
+      { sel: '#clinicOpsTabBtn', key: 'clinicOps', reqPlan: 'Clinic Plus' },
+      { sel: '#headerMobileAppBtn', key: 'brandedMobileApp', reqPlan: 'Clinic Plus' },
+      { sel: '[data-tab="vip-club"]', key: 'vipLoyalty', reqPlan: 'Clinic Plus' },
+      { sel: '[data-tab="endo-rct"], [data-tab="perio-chart"], [data-tab="ortho-aligner"]', key: 'endoPerioAligner', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="xray"], [data-tab="before-after"]', key: 'xrayAnnotator', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="e-consent"]', key: 'eConsent', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="lab-crm"]', key: 'labRecallWhatsapp', reqPlan: 'Pro Suite' },
+      { sel: '#btnVoiceNotes', key: 'voiceNotes', reqPlan: 'Pro Suite' }
+    ];
+    gates.forEach(g => {
+      const unlocked = ent[g.key] !== false;
+      document.querySelectorAll(g.sel).forEach(el => {
+        if (!unlocked) {
+          el.setAttribute('data-plan-locked', g.reqPlan);
+          if (!el.dataset.cvsGateBound) {
+            el.dataset.cvsGateBound = '1';
+            el.addEventListener('click', function (ev) {
+              const req = el.getAttribute('data-plan-locked');
+              if (req) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                alert(`This feature is included in ${req}. Upgrade your clinic plan to unlock it immediately.`);
+                openUpgradeModal();
+              }
+            }, true);
+          }
+        } else {
+          el.removeAttribute('data-plan-locked');
+        }
+      });
+    });
+  }
+
   function syncHeaderPlanBadge() {
     const sub = getSubscriptionState();
+    applyPlanEntitlementsToUI();
     const btns = [
       document.getElementById('headerUpgradeBtn'),
       document.getElementById('dashUpgradeBtn')
@@ -512,6 +567,9 @@
     setBillingCycle,
     formatMoney,
     getSubscriptionState,
+    getEntitlements,
+    hasFeature,
+    applyPlanEntitlementsToUI,
     getTrialStatus,
     syncHeaderPlanBadge,
     renderUpgradeView,

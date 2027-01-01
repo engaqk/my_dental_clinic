@@ -1253,6 +1253,12 @@
                             </div>
 
                             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                                <select onchange="applyTenantPlanFromSA('${t.id}', this.value)" title="Active Clinic Subscription Plan" style="height: 34px; border-radius: 8px; border: 1.5px solid #99F6E4; background: #F0FDFA; color: #0F766E; font-size: 0.78rem; font-weight: 800; padding: 0 8px; cursor: pointer;">
+                                    <option value="trial" ${(t.plan || 'trial') === 'trial' ? 'selected' : ''}>30D Free Trial (Pro)</option>
+                                    <option value="starter" ${t.plan === 'starter' ? 'selected' : ''}>Starter (1 Doc • 2 Chairs)</option>
+                                    <option value="pro" ${t.plan === 'pro' ? 'selected' : ''}>Pro Suite (3 Docs • 5 Chairs)</option>
+                                    <option value="clinicPlus" ${(t.plan === 'clinicPlus' || t.plan === 'clinic_plus') ? 'selected' : ''}>Clinic Plus (10 Docs • 20 Chairs)</option>
+                                </select>
                                 <button onclick="openEditTenantModal('${t.id}')" class="btn-portal-back" style="font-size: 0.82rem; font-weight: 700; cursor: pointer; color: #4338CA; border-color: #C7D2FE; background: #EEF2FF; padding: 0.45rem 0.85rem;" title="Edit Name &amp; Brand Theme">
                                     <i class="fas fa-palette" style="color: ${color};"></i> Edit Theme &amp; Details
                                 </button>
@@ -1272,6 +1278,18 @@
             } catch (err) {
                 console.error('Error loading tenants:', err);
                 container.innerHTML = '<div style="color: #DC2626; text-align: center; padding: 1.5rem;">Failed to load clinic practices: ' + err.message + '</div>';
+            }
+        }
+
+        async function applyTenantPlanFromSA(slug, planKey) {
+            try {
+                if (window.dbAPI && typeof window.dbAPI.setTenantSubscriptionPlan === 'function') {
+                    const sub = await window.dbAPI.setTenantSubscriptionPlan(slug, { plan: planKey });
+                    alert(`Plan updated for ${slug}: ${sub.planName} (${sub.maxDoctors} Dentist(s), ${sub.maxChairs} Chair(s)).`);
+                    loadAllTenants();
+                }
+            } catch (err) {
+                alert('Failed to apply plan: ' + err.message);
             }
         }
 

@@ -1451,22 +1451,32 @@
                 </div>
             </div>
             <!-- International EMR 5-Domain Clinical Navigation Bar -->
-            <div class="clinical-domain-bar" id="clinicalDomainBar">
-                <button type="button" class="clinical-domain-btn active" data-domain="clinical" onclick="switchClinicalDomain('clinical')">
-                    <i class="fas fa-tooth"></i> Clinical &amp; Diagnosis
+            <div class="tab-nav-wrapper" id="clinicalDomainNavWrapper" style="margin-bottom: 4px;">
+                <button type="button" class="tab-scroll-arrow tab-scroll-left" id="clinicalDomainScrollLeft" onclick="scrollClinicalDomains(-1)" aria-label="Scroll Major Tabs Left" title="Scroll Left" style="display: none;">
+                    <i class="fas fa-chevron-left"></i>
                 </button>
-                <button type="button" class="clinical-domain-btn" data-domain="specialty" onclick="switchClinicalDomain('specialty')">
-                    <i class="fas fa-microscope"></i> Specialty Care
-                </button>
-                <button type="button" class="clinical-domain-btn" data-domain="rx-tx" onclick="switchClinicalDomain('rx-tx')">
-                    <i class="fas fa-prescription"></i> Rx &amp; Treatment
-                </button>
-                <button type="button" class="clinical-domain-btn" data-domain="visits-lab" onclick="switchClinicalDomain('visits-lab')">
-                    <i class="fas fa-calendar-check"></i> Visits, Lab &amp; CRM
-                </button>
-                <button type="button" class="clinical-domain-btn" data-domain="billing" onclick="switchClinicalDomain('billing')">
-                    <i class="fas fa-rupee-sign"></i> Billing &amp; VIP
-                </button>
+                <div class="clinical-domain-bar" id="clinicalDomainBar" onscroll="updateClinicalDomainScrollControls()">
+                    <button type="button" class="clinical-domain-btn active" data-domain="clinical" onclick="switchClinicalDomain('clinical')">
+                        <i class="fas fa-tooth"></i> Clinical &amp; Diagnosis
+                    </button>
+                    <button type="button" class="clinical-domain-btn" data-domain="specialty" onclick="switchClinicalDomain('specialty')">
+                        <i class="fas fa-microscope"></i> Specialty Care
+                    </button>
+                    <button type="button" class="clinical-domain-btn" data-domain="rx-tx" onclick="switchClinicalDomain('rx-tx')">
+                        <i class="fas fa-prescription"></i> Rx &amp; Treatment
+                    </button>
+                    <button type="button" class="clinical-domain-btn" data-domain="visits-lab" onclick="switchClinicalDomain('visits-lab')">
+                        <i class="fas fa-calendar-check"></i> Visits, Lab &amp; CRM
+                    </button>
+                    <button type="button" class="clinical-domain-btn" data-domain="billing" onclick="switchClinicalDomain('billing')">
+                        <i class="fas fa-rupee-sign"></i> Billing &amp; VIP
+                    </button>
+                </div>
+                <div class="tab-scroll-right-group" id="clinicalDomainScrollRightGroup" style="display: none;">
+                    <button type="button" class="tab-scroll-pill" id="clinicalDomainScrollPill" onclick="scrollClinicalDomains(1)" title="Scroll to see more major tabs">
+                        <span>Scroll</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Contextual Sub-Tab Strip (Filtered by Active Clinical Domain) -->

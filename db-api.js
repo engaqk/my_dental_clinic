@@ -129,6 +129,17 @@ class DatabaseAPI {
     async addStaff(staffData) {
         if (!this.db) throw new Error('Offline mode');
         const emailKey = staffData.email.toLowerCase();
+        const role = (staffData.role || 'staff').toLowerCase();
+        if (role === 'doctor') {
+            const sub = this.getTenantSubscription();
+            const maxDocs = Number(sub.maxDoctors || 1);
+            const existingStaff = await this.getStaffList().catch(() => []);
+            const alreadyExists = existingStaff.some(s => (s.email || '').toLowerCase() === emailKey);
+            const docCount = existingStaff.filter(s => (s.role || '').toLowerCase() === 'doctor').length;
+            if (!alreadyExists && docCount >= maxDocs) {
+                throw new Error(`Your ${sub.planName || sub.plan} plan allows up to ${maxDocs} dentist(s). Upgrade your plan to add more dentists.`);
+            }
+        }
         await this.getCollection('staff').doc(emailKey).set({
             ...staffData,
             tenant_id: this.tenantId,
@@ -2721,10 +2732,39 @@ class DatabaseAPI {
     saveOrthoAlignerRecord(record) { return this._saveTenantRecord('ortho_aligner_records', 'ortho_rec', record, record.patientMobile); }
     getOrthoAlignerRecords(mobile) { return this._getTenantRecords('ortho_aligner_records', 'ortho_rec', mobile); }
 
+    getPlanEntitlements(planKey, status) {
+        if (status === 'expired') {
+            return {
+                fdiCharting: true, qrBooking: false, digitalRx: false, billingUpi: true, patientPortal: true,
+                voiceNotes: false, endoPerioAligner: false, xrayAnnotator: false, threeTierQuotes: false,
+                eConsent: false, labRecallWhatsapp: false, clinicOps: false, vipLoyalty: false, brandedMobileApp: false
+            };
+        }
+        const starter = {
+            fdiCharting: true, qrBooking: true, digitalRx: true, billingUpi: true, patientPortal: true,
+            voiceNotes: false, endoPerioAligner: false, xrayAnnotator: false, threeTierQuotes: false,
+            eConsent: false, labRecallWhatsapp: false, clinicOps: false, vipLoyalty: false, brandedMobileApp: false
+        };
+        const pro = {
+            ...starter,
+            voiceNotes: true, endoPerioAligner: true, xrayAnnotator: true,
+            threeTierQuotes: true, eConsent: true, labRecallWhatsapp: true
+        };
+        const clinicPlus = {
+            ...pro,
+            clinicOps: true, vipLoyalty: true, brandedMobileApp: true
+        };
+        if (planKey === 'starter') return starter;
+        if (planKey === 'clinicPlus' || planKey === 'clinic_plus') return clinicPlus;
+        // 'pro' and active 30-day 'trial' both receive Full Pro Suite entitlements
+        return pro;
+    }
+
     getTenantSubscription(tenantId = null) {
         const tId = tenantId || this.tenantId || 'default';
         const PLAN_QUOTAS = { starter: 1, pro: 3, clinicPlus: 10, trial: 3 };
         const PLAN_CHAIRS = { starter: 2, pro: 5, clinicPlus: 20, trial: 5 };
+        const PLAN_NAMES = { starter: 'Starter Plan', pro: 'Pro Suite', clinicPlus: 'Clinic Plus', trial: '1-Month Full Pro Free Trial' };
 
         let stored = null;
         try {
@@ -2737,11 +2777,16 @@ class DatabaseAPI {
         // If an active paid plan is stored
         if (stored && stored.plan && stored.plan !== 'trial') {
             const expired = stored.planExpiresAt && new Date(stored.planExpiresAt).getTime() < Date.now();
+            const status = expired ? 'expired' : 'active';
+            const planKey = stored.plan === 'clinic_plus' ? 'clinicPlus' : stored.plan;
             return {
                 ...stored,
-                status: expired ? 'expired' : 'active',
-                maxDoctors: stored.maxDoctors || PLAN_QUOTAS[stored.plan] || 1,
-                maxChairs: stored.maxChairs || PLAN_CHAIRS[stored.plan] || 2
+                plan: planKey,
+                planName: stored.planName || PLAN_NAMES[planKey] || planKey,
+                status,
+                maxDoctors: Number(stored.maxDoctors || PLAN_QUOTAS[planKey] || 1),
+                maxChairs: Number(stored.maxChairs || PLAN_CHAIRS[planKey] || 2),
+                entitlements: stored.entitlements || this.getPlanEntitlements(planKey, status)
             };
         }
 
@@ -2769,20 +2814,57 @@ class DatabaseAPI {
             ? new Date(explicitEnd).getTime()
             : (new Date(trialStart).getTime() + (trialDays * 24 * 60 * 60 * 1000));
         const daysLeft = Math.max(0, Math.ceil((trialEndsMs - Date.now()) / (24 * 60 * 60 * 1000)));
+        const trialStatus = daysLeft > 0 ? 'trial' : 'expired';
 
         return {
             plan: 'trial',
+            planName: PLAN_NAMES.trial,
             billingCycle: 'monthly',
             region: (stored && stored.region) || settings.region || null,
-            status: daysLeft > 0 ? 'trial' : 'expired',
+            status: trialStatus,
             trialStartDate: trialStart,
             trialEndDate: new Date(trialEndsMs).toISOString(),
             trialDays,
             trialDaysLeft: daysLeft,
             maxDoctors: PLAN_QUOTAS.trial,
             maxChairs: PLAN_CHAIRS.trial,
-            customDomainIncluded: false
+            customDomainIncluded: false,
+            entitlements: this.getPlanEntitlements('trial', trialStatus)
         };
+    }
+
+    async setTenantSubscriptionPlan(tenantId, payload = {}) {
+        const tId = tenantId || this.tenantId || 'default';
+        const rawPlan = payload.plan || payload.planKey || 'pro';
+        const planKey = rawPlan === 'clinic_plus' ? 'clinicPlus' : rawPlan;
+        const PLAN_QUOTAS = { starter: 1, pro: 3, clinicPlus: 10, trial: 3 };
+        const PLAN_CHAIRS = { starter: 2, pro: 5, clinicPlus: 20, trial: 5 };
+        const PLAN_NAMES = { starter: 'Starter Plan', pro: 'Pro Suite', clinicPlus: 'Clinic Plus', trial: '1-Month Full Pro Free Trial' };
+        const cycle = payload.billingCycle === 'annual' ? 'annual' : 'monthly';
+        const days = planKey === 'trial' ? 30 : (cycle === 'annual' ? 365 : 30);
+        const nowIso = new Date().toISOString();
+        const expIso = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        const subDoc = {
+            plan: planKey,
+            planName: PLAN_NAMES[planKey] || planKey,
+            billingCycle: cycle,
+            region: payload.region || 'IN',
+            status: planKey === 'trial' ? 'trial' : 'active',
+            maxDoctors: PLAN_QUOTAS[planKey] || 3,
+            maxChairs: PLAN_CHAIRS[planKey] || 5,
+            entitlements: this.getPlanEntitlements(planKey, planKey === 'trial' ? 'trial' : 'active'),
+            activatedAt: nowIso,
+            planExpiresAt: expIso,
+            ...(planKey === 'trial' ? { trialStartDate: nowIso, trialEndDate: expIso, trialDays: 30 } : {})
+        };
+        try { localStorage.setItem(`dental_${tId}_subscription`, JSON.stringify(subDoc)); } catch (e) {}
+        if (this.useFirebase && this.db) {
+            await Promise.all([
+                this.db.collection('tenants').doc(tId).collection('settings').doc('subscription').set(subDoc, { merge: true }),
+                this.db.collection('super_admin_tenants').doc(tId).set({ plan: planKey, planName: subDoc.planName, maxDoctors: subDoc.maxDoctors, maxChairs: subDoc.maxChairs, updatedAt: nowIso }, { merge: true })
+            ]);
+        }
+        return subDoc;
     }
 
     async loadTenantSubscription(tenantId = null) {

@@ -316,6 +316,9 @@ async function openPatientProfile(patient) {
             if (typeof updateClinicalTabsScrollControls === 'function') {
                 updateClinicalTabsScrollControls();
             }
+            if (typeof updateClinicalDomainScrollControls === 'function') {
+                updateClinicalDomainScrollControls();
+            }
         }, 150);
         // Open with Interactive Dental Charting (Clinic USP) as Tab 1
         switchProfileTab('charting');
@@ -368,6 +371,9 @@ function syncClinicalDomainUI(activeDomain) {
     });
     if (typeof updateClinicalTabsScrollControls === 'function') {
         setTimeout(updateClinicalTabsScrollControls, 30);
+    }
+    if (typeof updateClinicalDomainScrollControls === 'function') {
+        setTimeout(updateClinicalDomainScrollControls, 30);
     }
 }
 
@@ -7026,6 +7032,12 @@ async function loadPatientLabOrders(patient) {
 function scrollClinicalTabs(direction) {
     const container = document.getElementById('clinicalTabsContainer');
     if (!container) return;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (direction > 0 && maxScroll > 15 && container.scrollLeft >= maxScroll - 15) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+        setTimeout(updateClinicalTabsScrollControls, 300);
+        return;
+    }
     const amount = direction * (window.innerWidth < 480 ? 180 : 260);
     container.scrollBy({ left: amount, behavior: 'smooth' });
     setTimeout(updateClinicalTabsScrollControls, 280);
@@ -7035,6 +7047,8 @@ function updateClinicalTabsScrollControls() {
     const container = document.getElementById('clinicalTabsContainer');
     const leftBtn = document.getElementById('clinicalTabScrollLeft');
     const rightGroup = document.getElementById('clinicalTabScrollRightGroup');
+    const pill = document.getElementById('clinicalTabScrollPill');
+    const rightArrow = document.getElementById('clinicalTabScrollRight');
     if (!container) return;
 
     const scrollLeft = container.scrollLeft;
@@ -7049,10 +7063,59 @@ function updateClinicalTabsScrollControls() {
             rightGroup.style.display = 'none';
         } else {
             rightGroup.style.display = 'flex';
-            if (scrollLeft >= maxScroll - 15) {
-                rightGroup.style.opacity = '0.35';
-            } else {
-                rightGroup.style.opacity = '1';
+            rightGroup.style.opacity = '1';
+            const atEnd = scrollLeft >= maxScroll - 15;
+            if (pill) {
+                pill.innerHTML = atEnd
+                    ? '<i class="fas fa-arrow-left"></i> <span>First</span>'
+                    : '<span>Scroll</span> <i class="fas fa-arrow-right"></i>';
+                pill.title = atEnd ? 'Jump back to first tab' : 'Scroll to see more clinical tabs';
+            }
+            if (rightArrow) {
+                rightArrow.style.display = atEnd ? 'none' : 'inline-flex';
+            }
+        }
+    }
+}
+
+function scrollClinicalDomains(direction) {
+    const bar = document.getElementById('clinicalDomainBar');
+    if (!bar) return;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+    if (direction > 0 && maxScroll > 15 && bar.scrollLeft >= maxScroll - 15) {
+        bar.scrollTo({ left: 0, behavior: 'smooth' });
+        setTimeout(updateClinicalDomainScrollControls, 300);
+        return;
+    }
+    const amount = direction * (window.innerWidth < 480 ? 180 : 240);
+    bar.scrollBy({ left: amount, behavior: 'smooth' });
+    setTimeout(updateClinicalDomainScrollControls, 280);
+}
+
+function updateClinicalDomainScrollControls() {
+    const bar = document.getElementById('clinicalDomainBar');
+    const leftBtn = document.getElementById('clinicalDomainScrollLeft');
+    const rightGroup = document.getElementById('clinicalDomainScrollRightGroup');
+    const pill = document.getElementById('clinicalDomainScrollPill');
+    if (!bar) return;
+
+    const scrollLeft = bar.scrollLeft;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+
+    if (leftBtn) {
+        leftBtn.style.display = scrollLeft > 15 ? 'inline-flex' : 'none';
+    }
+    if (rightGroup) {
+        if (maxScroll <= 15) {
+            rightGroup.style.display = 'none';
+        } else {
+            rightGroup.style.display = 'flex';
+            const atEnd = scrollLeft >= maxScroll - 15;
+            if (pill) {
+                pill.innerHTML = atEnd
+                    ? '<i class="fas fa-arrow-left"></i> <span>First</span>'
+                    : '<span>Scroll</span> <i class="fas fa-arrow-right"></i>';
+                pill.title = atEnd ? 'Jump back to first major tab' : 'Scroll to see more major tabs';
             }
         }
     }
@@ -7062,5 +7125,8 @@ function updateClinicalTabsScrollControls() {
 window.addEventListener('resize', () => {
     if (typeof updateClinicalTabsScrollControls === 'function') {
         updateClinicalTabsScrollControls();
+    }
+    if (typeof updateClinicalDomainScrollControls === 'function') {
+        updateClinicalDomainScrollControls();
     }
 });

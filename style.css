@@ -4071,22 +4071,41 @@ body.modal-open .mobile-bottom-nav,
 /* Mobile-First Zero-Scroll Polish (Expert Healthcare UI/UX) */
 @media (max-width: 768px) {
   .profile-pill-actions {
+    display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    max-width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     padding-bottom: 2px;
   }
   .profile-pill-actions::-webkit-scrollbar,
-  #dashboardSection h2 + div::-webkit-scrollbar {
+  #dashboardSection h2 + div::-webkit-scrollbar,
+  #clinicalDomainBar::-webkit-scrollbar {
     display: none;
   }
-  .profile-pill-actions > button {
+  .profile-pill-actions > button,
+  .profile-pill-actions .btn-chat {
+    width: auto !important;
+    flex: 0 0 auto !important;
     flex-shrink: 0 !important;
     height: 30px !important;
-    padding: 0 9px !important;
+    padding: 0 10px !important;
     font-size: 0.72rem !important;
+  }
+  #clinicalDomainBar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  #clinicalDomainBar > .clinical-domain-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
   }
   #dashboardSection h2 + div {
     flex-wrap: nowrap !important;
