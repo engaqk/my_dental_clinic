@@ -297,9 +297,22 @@
       padding: 1rem;
     }
     @media (max-width: 720px) {
-      .chapters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cta-row { flex-direction: column; align-items: stretch; }
-      .btn { justify-content: center; }
+      body { padding: 0.45rem; justify-content: flex-start; }
+      .card { border-radius: 16px; }
+      .topbar { padding: 0.7rem 0.9rem; gap: 6px; }
+      .title-main { font-size: 0.92rem; }
+      .title-sub { font-size: 0.7rem; }
+      .badge { font-size: 0.62rem; padding: 4px 8px; }
+      video { max-height: 38vh; }
+      .custom-controls { padding: 0.45rem 0.7rem; gap: 6px; }
+      .ctrl-btn { padding: 5px 8px; font-size: 0.72rem; }
+      .chapters-wrap { padding: 0.65rem 0.85rem; }
+      .chapters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-height: 165px; overflow-y: auto; }
+      .chapter-tab { padding: 6px 8px; font-size: 0.69rem; }
+      .legal-box { padding: 0.6rem 0.85rem; font-size: 0.68rem; }
+      .cta-row { padding: 0.7rem 0.85rem; flex-direction: column; align-items: stretch; gap: 8px; }
+      .cta-actions-right { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .btn { justify-content: center; padding: 0.65rem 0.8rem; font-size: 0.78rem; }
     }
     @media (orientation: landscape) and (max-height: 540px) {
       body { padding: 0.35rem; }

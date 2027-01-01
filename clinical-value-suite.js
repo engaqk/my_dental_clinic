@@ -66,17 +66,18 @@
 
   function openModalShell(title, subtitle, bodyHtml, maxWidth) {
     const root = ensureModalRoot();
+    const isMob = window.innerWidth <= 640;
     root.innerHTML = `
-      <div id="cvsOverlay" style="position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;">
-        <div style="background:#FFFFFF;width:100%;max-width:${maxWidth || '680px'};max-height:90vh;overflow-y:auto;border-radius:20px;box-shadow:0 25px 60px rgba(15,23,42,0.35);border:1px solid #E2E8F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-          <div style="background:linear-gradient(135deg,#0F766E,#0D9488);color:#FFFFFF;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:20px 20px 0 0;">
-            <div>
-              <div style="font-weight:800;font-size:1.05rem;">${title}</div>
-              ${subtitle ? `<div style="font-size:0.78rem;opacity:0.9;margin-top:2px;">${subtitle}</div>` : ''}
+      <div id="cvsOverlay" style="position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,0.74);backdrop-filter:blur(6px);display:flex;align-items:${isMob ? 'flex-end' : 'center'};justify-content:center;padding:${isMob ? '0.4rem' : '0.85rem'};box-sizing:border-box;">
+        <div style="background:#FFFFFF;width:100%;max-width:${maxWidth || '660px'};max-height:92dvh;overflow-y:auto;border-radius:${isMob ? '18px' : '20px'};box-shadow:0 25px 60px rgba(15,23,42,0.35);border:1px solid #E2E8F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+          <div style="background:linear-gradient(135deg,#0F766E,#0D9488);color:#FFFFFF;padding:${isMob ? '0.75rem 1rem' : '0.9rem 1.2rem'};display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:${isMob ? '18px 18px 0 0' : '20px 20px 0 0'};position:sticky;top:0;z-index:2;">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:${isMob ? '0.95rem' : '1.02rem'};line-height:1.25;">${title}</div>
+              ${subtitle ? `<div style="font-size:0.74rem;opacity:0.9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subtitle}</div>` : ''}
             </div>
-            <button type="button" id="cvsCloseBtn" style="background:rgba(255,255,255,0.2);color:#FFFFFF;border:none;width:34px;height:34px;border-radius:50%;font-size:1.2rem;cursor:pointer;font-weight:800;">&times;</button>
+            <button type="button" id="cvsCloseBtn" style="background:rgba(255,255,255,0.22);color:#FFFFFF;border:none;width:32px;height:32px;border-radius:50%;font-size:1.15rem;cursor:pointer;font-weight:800;flex-shrink:0;">&times;</button>
           </div>
-          <div style="padding:1.25rem;">${bodyHtml}</div>
+          <div style="padding:${isMob ? '0.8rem 0.9rem' : '1rem 1.15rem'};">${bodyHtml}</div>
         </div>
       </div>`;
     document.getElementById('cvsCloseBtn').onclick = closeModalShell;
@@ -161,15 +162,15 @@
           <span>18 Months (Implant)</span>
         </div>
       </div>
-      <div id="cvsWaitCards" style="display:grid;gap:10px;margin-bottom:1rem;">
+      <div id="cvsWaitCards" style="display:grid;gap:6px;margin-bottom:0.75rem;">
         ${stages.map(s => `
-          <div class="cvs-wait-card" data-idx="${s.idx}" style="border:2px solid ${s.idx === 0 ? s.border : '#E2E8F0'};background:${s.idx === 0 ? s.bg : '#F8FAFC'};border-radius:14px;padding:0.9rem;transition:all 0.2s ease;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <span style="font-size:0.68rem;font-weight:900;color:${s.color};letter-spacing:0.5px;">${s.badge}</span>
-              <span style="font-size:0.95rem;font-weight:900;color:#0F172A;">Est. ${s.cost} &bull; ${s.visits}</span>
+          <div class="cvs-wait-card" data-idx="${s.idx}" style="border:2px solid ${s.idx === 0 ? s.border : '#E2E8F0'};background:${s.idx === 0 ? s.bg : '#F8FAFC'};border-radius:12px;padding:0.6rem 0.75rem;transition:all 0.2s ease;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+              <span style="font-size:0.65rem;font-weight:900;color:${s.color};letter-spacing:0.4px;">${s.badge}</span>
+              <span style="font-size:0.86rem;font-weight:900;color:#0F172A;">${s.cost} &bull; ${s.visits}</span>
             </div>
-            <div style="font-weight:800;font-size:0.92rem;color:#0F172A;margin-bottom:3px;">${s.title}</div>
-            <div style="font-size:0.8rem;color:#475569;line-height:1.45;">${s.detail}</div>
+            <div style="font-weight:800;font-size:0.84rem;color:#0F172A;margin-bottom:2px;">${s.title}</div>
+            <div style="font-size:0.75rem;color:#475569;line-height:1.35;">${s.detail}</div>
           </div>`).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
