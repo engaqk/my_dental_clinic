@@ -618,13 +618,13 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
                         See every patient &amp; doctor feature in action — Priority Booking, Pain Triage, FDI Visual Charting, Digital Rx, Growth Hub, Billing &amp; Super Admin in one secure stream.
                     </div>
                     <a href="${lead.slug ? `${BASE_DOMAIN}/watch-guide?tenant=${encodeURIComponent(lead.slug)}` : `${BASE_DOMAIN}/watch-guide`}" style="display:inline-block; background:#FFFFFF; color:#312E81; text-decoration:none; font-weight:900; font-size:14px; padding:12px 24px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-                        &#9654; Watch Complete App Guide Video (View-Only) &rarr;
+                        &#9654; Watch Complete App Guide Video &rarr;
                     </a>
                 </div>
 
                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:12px; color:#475569; margin-bottom:20px;">
                     <strong>Direct Clinic Link:</strong> <a href="${tenantUrl}" style="color:#0284C7; font-weight:700;">${tenantUrl}</a><br>
-                    <strong>Video User Guide (View Only):</strong> <a href="${lead.slug ? `${BASE_DOMAIN}/watch-guide?tenant=${encodeURIComponent(lead.slug)}` : `${BASE_DOMAIN}/watch-guide`}" style="color:#4F46E5; font-weight:700;">${lead.slug ? `${BASE_DOMAIN}/watch-guide?tenant=${encodeURIComponent(lead.slug)}` : `${BASE_DOMAIN}/watch-guide`}</a><br>
+                    <strong>Video User Guide:</strong> <a href="${lead.slug ? `${BASE_DOMAIN}/watch-guide?tenant=${encodeURIComponent(lead.slug)}` : `${BASE_DOMAIN}/watch-guide`}" style="color:#4F46E5; font-weight:700;">${lead.slug ? `${BASE_DOMAIN}/watch-guide?tenant=${encodeURIComponent(lead.slug)}` : `${BASE_DOMAIN}/watch-guide`}</a><br>
                     <strong>Clinical Portal Access:</strong> Instant 1-Click Google Sign-In (No username or password required).
                 </div>
 

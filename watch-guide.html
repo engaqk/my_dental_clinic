@@ -3,78 +3,323 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Private &amp; Confidential Product Walkthrough | View Only</title>
+  <title>Proconix Software™ — Complete Dental Suite Walkthrough</title>
   <style>
+    :root {
+      --bg-deep: #060B16;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --teal: #10B981;
+      --teal-dark: #059669;
+      --gold: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0F172A; color: #F8FAFC; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; }
-    .card { width: 100%; max-width: 980px; background: #1E293B; border: 1px solid #334155; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
-    .topbar { background: linear-gradient(135deg, #0F766E, #0D9488); padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .badge { background: rgba(15,23,42,0.55); color: #FEF3C7; border: 1px solid rgba(254,243,199,0.35); font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px; }
-    .player-wrap { position: relative; background: #020617; width: 100%; overflow: hidden; }
-    video { width: 100%; max-height: 68vh; display: block; outline: none; pointer-events: none; }
-    .video-shield { position: absolute; inset: 0; bottom: 52px; z-index: 3; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .center-play-btn { width: 68px; height: 68px; border-radius: 50%; background: rgba(13,148,136,0.92); color: #FFFFFF; border: 2px solid #FFFFFF; font-size: 1.55rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,0.45); transition: transform 0.15s ease, opacity 0.2s ease; }
-    .center-play-btn:hover { transform: scale(1.06); }
-    .custom-controls { position: relative; z-index: 4; background: #0B1120; border-top: 1px solid #1E293B; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 10px; }
-    .ctrl-btn { background: #1E293B; color: #F8FAFC; border: 1px solid #334155; border-radius: 8px; padding: 6px 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .ctrl-btn:hover { background: #0D9488; border-color: #0D9488; }
-    .seek-bar { flex: 1; accent-color: #0D9488; cursor: pointer; height: 6px; }
-    .time-txt { font-size: 0.76rem; font-weight: 700; color: #CBD5E1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .legal-box { padding: 1rem 1.25rem; background: #0F172A; border-top: 1px solid #334155; font-size: 0.78rem; color: #CBD5E1; line-height: 1.55; }
-    .legal-title { color: #FBBF24; font-weight: 800; margin-bottom: 4px; font-size: 0.8rem; }
-    .cta-row { padding: 0.9rem 1.25rem; background: #1E293B; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .btn { display: inline-block; padding: 0.65rem 1.2rem; border-radius: 10px; font-weight: 800; font-size: 0.84rem; text-decoration: none; }
-    .btn-primary { background: #0D9488; color: #FFFFFF; }
-    .btn-amber { background: #F59E0B; color: #0F172A; }
-    .capture-guard-msg { display: none; position: absolute; inset: 0; z-index: 9; background: rgba(2,6,23,0.94); color: #FBBF24; font-weight: 900; font-size: 0.95rem; align-items: center; justify-content: center; text-align: center; padding: 1rem; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.14), transparent 45%),
+        var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+    .topbar {
+      background: linear-gradient(120deg, rgba(15, 118, 110, 0.95), rgba(13, 148, 136, 0.9), rgba(30, 64, 175, 0.85));
+      padding: 1rem 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .title-main { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; color: #FFFFFF; }
+    .title-sub { font-size: 0.78rem; color: rgba(241, 245, 249, 0.9); margin-top: 2px; }
+    .badge {
+      background: rgba(6, 11, 22, 0.45);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .player-wrap {
+      position: relative;
+      background: #020617;
+      width: 100%;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      max-height: 66vh;
+      display: block;
+      outline: none;
+      pointer-events: none;
+      background: #020617;
+    }
+    .video-shield {
+      position: absolute;
+      inset: 0;
+      bottom: 56px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .center-play-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981, #0D9488);
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      font-size: 1.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.45);
+      transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.18s ease;
+    }
+    .center-play-btn:hover { transform: scale(1.07); box-shadow: 0 18px 42px rgba(16, 185, 129, 0.6); }
+    .center-play-pill {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      transition: opacity 0.2s ease;
+    }
+    .custom-controls {
+      position: relative;
+      z-index: 4;
+      background: rgba(8, 13, 26, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.65rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .ctrl-btn:hover { background: var(--teal-dark); border-color: var(--teal); }
+    .seek-bar {
+      flex: 1;
+      accent-color: #10B981;
+      cursor: pointer;
+      height: 6px;
+    }
+    .time-txt {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #CBD5E1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .highlights-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0.95rem 1.4rem;
+      background: rgba(15, 23, 42, 0.72);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .hl-pill {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .legal-box {
+      padding: 0.9rem 1.4rem;
+      background: rgba(6, 11, 22, 0.65);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .legal-title { color: #FBBF24; font-weight: 800; margin-bottom: 3px; font-size: 0.77rem; }
+    .cta-row {
+      padding: 1rem 1.4rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.75rem 1.35rem;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981, #0D9488);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      color: #0F172A;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.26);
+    }
+    .capture-guard-msg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      background: rgba(2, 6, 23, 0.92);
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: 0.95rem;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+    }
+    @media (max-width: 720px) {
+      .highlights-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .btn { justify-content: center; }
+    }
     @media (orientation: landscape) and (max-height: 540px) {
       body { padding: 0.35rem; }
-      .topbar, .legal-box, .cta-row { display: none; }
+      .topbar, .highlights-strip, .legal-box, .cta-row { display: none; }
       .card { max-width: 100%; border-radius: 10px; }
       video { max-height: calc(100vh - 54px); }
     }
     @media print {
       body * { display: none !important; }
-      body::after { content: "Private & Confidential — Printing and Capture Prohibited"; display: block; padding: 2rem; font-weight: 800; }
+      body::after { content: "© Proconix Software™ — Exclusive Online Presentation"; display: block; padding: 2rem; font-weight: 800; }
     }
   </style>
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
   <div class="card">
     <div class="topbar">
-      <div>
-        <div style="font-weight: 900; font-size: 1rem;">Complete Platform Walkthrough (View-Only Stream)</div>
-        <div style="font-size: 0.75rem; opacity: 0.9;">20-Section Guided Tour with Male Voiceover &amp; Captions</div>
+      <div class="brand-row">
+        <div class="brand-mark">🦷</div>
+        <div>
+          <div class="title-main">Proconix Dental Suite — Complete Platform Walkthrough</div>
+          <div class="title-sub">20-Section Guided Tour • Male Voiceover &amp; Captions</div>
+        </div>
       </div>
-      <span class="badge">🔒 PRIVATE &amp; CONFIDENTIAL • NO DOWNLOAD</span>
+      <span class="badge">✨ Executive Product Tour • Proconix™</span>
     </div>
 
     <div class="player-wrap" id="playerWrap" oncontextmenu="return false;">
-      <!-- No native controls attribute -> zero browser Download / 3-dot menu -->
-      <video id="protectedGuideVideo" disablePictureInPicture oncontextmenu="return false;" playsinline preload="auto"></video>
+      <video
+        id="protectedGuideVideo"
+        controlsList="nodownload noplaybackrate noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        oncontextmenu="return false;"
+        playsinline
+        preload="auto"
+      ></video>
       <div class="video-shield" id="videoShield" oncontextmenu="return false;">
         <button type="button" class="center-play-btn" id="centerPlayBtn" aria-label="Play Walkthrough">&#9654;</button>
+        <span class="center-play-pill" id="centerPlayPill">Click to Watch Guided Tour</span>
       </div>
-      <div class="capture-guard-msg" id="captureGuardMsg">🔒 Protected View-Only Stream — Screen Capture &amp; Saving Disabled</div>
+      <div class="capture-guard-msg" id="captureGuardMsg">🔒 Proconix Software™ — Exclusive Online Presentation</div>
       <div class="custom-controls">
         <button type="button" class="ctrl-btn" id="btnPlayPause">&#9654; Play</button>
         <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Video Progress">
         <span class="time-txt" id="timeDisplay">0:00 / 0:00</span>
+        <button type="button" class="ctrl-btn" id="btnSpeed">1x</button>
         <button type="button" class="ctrl-btn" id="btnMute">🔊</button>
         <button type="button" class="ctrl-btn" id="btnFullscreen">⛶</button>
       </div>
     </div>
 
+    <div class="highlights-strip">
+      <div class="hl-pill"><span>🦷</span><span>FDI Visual Charting</span></div>
+      <div class="hl-pill"><span>🎙️</span><span>Voice Clinical Notes</span></div>
+      <div class="hl-pill"><span>💊</span><span>Smart Digital Rx</span></div>
+      <div class="hl-pill"><span>📅</span><span>Priority Booking &amp; UPI</span></div>
+    </div>
+
     <div class="legal-box">
-      <div class="legal-title" id="regionalLegalHeader">⚖️ Private, Confidential &amp; Copyrighted Product Notice</div>
+      <div class="legal-title" id="regionalLegalHeader">⚖️ Intellectual Property &amp; Trademark Notice</div>
       <div id="regionalLegalBody">
-        This product walkthrough and all software workflows, visual designs, and clinical interfaces shown herein are the private, confidential, copyrighted, and trademarked intellectual property of <strong>Proconix Software&trade;</strong>. Strictly authorized for online viewing only. Downloading, screen-recording, copying, reverse-engineering, or redistributing any part of this stream on any device is strictly prohibited under applicable law.
+        <strong>&copy; 2026 Proconix Software&trade;. All Rights Reserved.</strong> All clinical workflows, visual designs, and software interfaces shown in this walkthrough are proprietary intellectual property protected under applicable copyright and trademark laws. Authorized exclusively for online presentation to invited dental practices.
       </div>
     </div>
 
     <div class="cta-row">
       <a id="openPortalBtn" href="/" class="btn btn-primary">&larr; Open Live Clinic Portal</a>
-      <a href="https://proconixsoftware.vercel.app/appointmentwithcto" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Book 1-on-1 CTO Walkthrough &rarr;</a>
+      <a href="https://proconixsoftware.vercel.app/appointmentwithcto" target="_blank" rel="noopener noreferrer" class="btn btn-amber">📅 Book 1-on-1 CTO Walkthrough &rarr;</a>
     </div>
   </div>
 
@@ -89,17 +334,20 @@
           openBtn.innerHTML = '&larr; Open Your Live Clinic Portal';
         }
       } catch (e) {}
+
       const video = document.getElementById('protectedGuideVideo');
       const wrap = document.getElementById('playerWrap');
       const shield = document.getElementById('videoShield');
       const centerBtn = document.getElementById('centerPlayBtn');
+      const centerPill = document.getElementById('centerPlayPill');
       const playBtn = document.getElementById('btnPlayPause');
       const seekBar = document.getElementById('seekBar');
       const timeDisp = document.getElementById('timeDisplay');
+      const speedBtn = document.getElementById('btnSpeed');
       const muteBtn = document.getElementById('btnMute');
       const fsBtn = document.getElementById('btnFullscreen');
 
-      // Stream via Blob URL without exposing direct .mp4 controls/download menu
+      // Load via ephemeral Blob URL so the raw media path is never exposed on the video element
       let activeBlobUrl = '';
       fetch('/downloads/user-guide.mp4', { cache: 'no-store' })
         .then(function (r) { return r.blob(); })
@@ -137,16 +385,22 @@
         playBtn.innerHTML = '&#10074;&#10074; Pause';
         centerBtn.style.opacity = '0';
         centerBtn.style.pointerEvents = 'none';
+        if (centerPill) centerPill.style.opacity = '0';
       });
       video.addEventListener('pause', function () {
         playBtn.innerHTML = '&#9654; Play';
         centerBtn.style.opacity = '1';
         centerBtn.style.pointerEvents = 'auto';
+        if (centerPill) centerPill.style.opacity = '1';
       });
       video.addEventListener('ended', function () {
         playBtn.innerHTML = '&#9654; Replay';
         centerBtn.style.opacity = '1';
         centerBtn.style.pointerEvents = 'auto';
+        if (centerPill) {
+          centerPill.textContent = 'Watch Again';
+          centerPill.style.opacity = '1';
+        }
       });
 
       video.addEventListener('loadedmetadata', function () {
@@ -163,6 +417,14 @@
         if (video.duration) {
           video.currentTime = (Number(seekBar.value) / 100) * video.duration;
         }
+      });
+
+      const speeds = [1, 1.25, 1.5];
+      let speedIdx = 0;
+      speedBtn.addEventListener('click', function () {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        video.playbackRate = speeds[speedIdx];
+        speedBtn.textContent = speeds[speedIdx] + 'x';
       });
 
       muteBtn.addEventListener('click', function () {
@@ -193,10 +455,12 @@
         const g = document.getElementById('captureGuardMsg');
         if (!g) return;
         g.style.display = 'flex';
-        setTimeout(function () { g.style.display = 'none'; }, 1800);
+        setTimeout(function () { g.style.display = 'none'; }, 1600);
       }
 
-      // Block save/print/inspect/PrintScreen shortcuts on view-only page
+      document.addEventListener('contextmenu', function (e) { e.preventDefault(); return false; });
+      document.addEventListener('dragstart', function (e) { e.preventDefault(); return false; });
+
       document.addEventListener('keydown', function (e) {
         const k = (e.key || '').toLowerCase();
         if (k === 'printscreen' || ((e.metaKey || e.ctrlKey) && e.shiftKey && ['s', '3', '4', '5', 'i', 'j', 'c'].includes(k))) {
@@ -224,7 +488,6 @@
         }
       });
 
-      // Region-specific legal & copyright notice based on browser timezone
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         const bodyEl = document.getElementById('regionalLegalBody');
@@ -241,10 +504,10 @@
         } else {
           regNote = 'Protected under the Copyright Act, Trade Marks Act, and Information Technology IP Laws.';
         }
-        if (headEl) headEl.innerHTML = '&#9878;&#65039; Private, Confidential &amp; Copyrighted Product Notice';
+        if (headEl) headEl.innerHTML = '&#9878;&#65039; Intellectual Property &amp; Trademark Notice';
         if (bodyEl) {
-          bodyEl.innerHTML = '<strong>PRIVATE &amp; CONFIDENTIAL &bull; &copy; 2026 Proconix Software&trade;. All Rights Reserved.</strong> ' +
-            regNote + ' This walkthrough is strictly licensed for online viewing only. Downloading, saving, recording, copying, or redistributing this material from any device is strictly prohibited.';
+          bodyEl.innerHTML = '<strong>&copy; 2026 Proconix Software&trade;. All Rights Reserved.</strong> ' +
+            regNote + ' Authorized exclusively for online presentation to invited dental practices.';
         }
       } catch (e) {}
     })();
