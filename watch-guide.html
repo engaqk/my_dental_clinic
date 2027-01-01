@@ -341,9 +341,24 @@
     (function () {
       try {
         const params = new URLSearchParams(window.location.search);
-        const tenantSlug = (params.get('tenant') || params.get('slug') || '').trim().toLowerCase();
+        let tenantSlug = (params.get('tenant') || params.get('slug') || '').trim().toLowerCase();
+        if (!tenantSlug && document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            if (refUrl.origin === window.location.origin) {
+              const seg = (refUrl.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+              if (seg && !['watch-guide', 'superadmin', 'api', 'downloads', 'index.html'].includes(seg) && /^[a-z0-9-]+$/.test(seg)) {
+                tenantSlug = seg;
+              }
+            }
+          } catch (e) {}
+        }
+        if (!tenantSlug) {
+          try { tenantSlug = (localStorage.getItem('watch_guide_tenant') || '').trim().toLowerCase(); } catch (e) {}
+        }
         const openBtn = document.getElementById('openPortalBtn');
         if (openBtn && tenantSlug && /^[a-z0-9-]+$/.test(tenantSlug)) {
+          try { localStorage.setItem('watch_guide_tenant', tenantSlug); } catch (e) {}
           openBtn.href = '/' + encodeURIComponent(tenantSlug);
           openBtn.textContent = '🏥 Open Your Clinic Portal (' + tenantSlug + ') →';
         }
