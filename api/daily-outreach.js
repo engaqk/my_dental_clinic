@@ -50,6 +50,41 @@ const CURATED_LEADS = [
     { name: 'Dental Club Clinic LLC', contactName: 'Dental Club Team', email: 'info@dentalclubclinic.com', slug: 'dental-club-dubai', region: 'UAE', city: 'Dubai' }
 ];
 
+// Curated pool of real, publicly listed Female Dentists near Dahod & across Gujarat, India (separate 10/day track)
+const GUJARAT_FEMALE_DENTIST_LEADS = [
+    { name: "Dr. Nikita Bhatt's Shiv Dental Clinic", contactName: 'Dr. Nikita Bhatt', email: 'dr.nikita.bhatt@gmail.com', slug: 'dr-nikita-bhatt-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: "Dr. Priya's Dental Solutions", contactName: 'Dr. Priya Langalia', email: 'drpriyalangalia@gmail.com', slug: 'dr-priya-langalia-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: "Dr. Pooja's Dental Care", contactName: 'Dr. Pooja', email: 'drpooja.periodontist@gmail.com', slug: 'dr-pooja-dental-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: "Dr. Divya's Dental Care & Implant Centre", contactName: 'Dr. Divya Gupta', email: 'divya.gpt1@gmail.com', slug: 'dr-divya-gupta-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: 'Aadhya Dental Clinic', contactName: 'Dr. Ami Patel', email: 'dr.amipatel1712@gmail.com', slug: 'dr-ami-patel-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: 'Surya Deep Dental Clinic', contactName: 'Dr. Padmaja Arora & Dr. Neelam Joshi', email: 'suryadeepclinic@gmail.com', slug: 'suryadeep-dental-vadodara', region: 'India', city: 'Vadodara, Gujarat' },
+    { name: "Dr. Nidhi's Family Dental Care", contactName: 'Dr. Nidhi Kantharia Gupta', email: 'drnidhifamilydentalcare@gmail.com', slug: 'dr-nidhi-gupta-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Vyom Dental Care', contactName: 'Dr. Kalyani M. Trivedi', email: 'kalyanimtrivedi@gmail.com', slug: 'dr-kalyani-trivedi-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Sweet Tooth Dental Clinic', contactName: 'Dr. Charmi Patanvadiya', email: 'charmipatanvadiya@gmail.com', slug: 'dr-charmi-patanvadiya-ahm', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'New Smile Multi-Speciality Dental Clinic', contactName: 'Dr. Priyanka Patel', email: 'newsmileclinicinfo@gmail.com', slug: 'dr-priyanka-patel-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Tattvam Orthodontic & Dental Clinic', contactName: 'Dr. Nidhi Variya', email: 'tattvamorthodonticdentalclinic@gmail.com', slug: 'dr-nidhi-variya-gandhinagar', region: 'India', city: 'Gandhinagar, Gujarat' },
+    { name: 'Dr. Kruti Panchal Dental Care', contactName: 'Dr. Kruti Panchal', email: 'drkrutipanchal@gmail.com', slug: 'dr-kruti-panchal-surat', region: 'India', city: 'Surat, Gujarat' },
+    { name: 'OM Multispeciality Dental Clinic', contactName: 'Dr. Kruti Shah', email: 'krutiashah@rediffmail.com', slug: 'dr-kruti-shah-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Dr. Umadevi Gohil Dental Care', contactName: 'Dr. Umadevi Gohil', email: 'umabhakti@gmail.com', slug: 'dr-umadevi-gohil-viramgam', region: 'India', city: 'Viramgam, Gujarat' },
+    { name: 'Shree Dental Clinic Palanpur', contactName: 'Dr. Foram Trivedi', email: 'dr.forambtrivedi1993@gmail.com', slug: 'dr-foram-trivedi-palanpur', region: 'India', city: 'Palanpur, Gujarat' },
+    { name: 'Ivories Dental Clinic', contactName: 'Dr. Kinjal Shah', email: 'ivoriesdentalclinic@gmail.com', slug: 'dr-kinjal-shah-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Patel Dental Hospital Rajkot', contactName: 'Dr. Kinjal Patel', email: 'pateldentalhospital1@gmail.com', slug: 'dr-kinjal-patel-rajkot', region: 'India', city: 'Rajkot, Gujarat' },
+    { name: 'Dr. Mansi Kotak Dental Care', contactName: 'Dr. Mansi Kotak', email: 'mansikatira25@gmail.com', slug: 'dr-mansi-kotak-bhuj', region: 'India', city: 'Bhuj, Gujarat' },
+    { name: 'Dr. Mansi Longhani Dental Care', contactName: 'Dr. Mansi Longhani', email: 'mansilonghani698@gmail.com', slug: 'dr-mansi-longhani-gandhinagar', region: 'India', city: 'Gandhinagar, Gujarat' },
+    { name: 'Ivory Glow Dental & Aesthetic Clinic', contactName: 'Dr. Anjali Raval', email: 'ivoryglowclinic@gmail.com', slug: 'dr-anjali-raval-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: "Dr. Meera's Super Speciality Dental Clinic", contactName: 'Dr. Meera Gohil Padhiyar', email: 'meeragohil5040@gmail.com', slug: 'dr-meera-padhiyar-jamnagar', region: 'India', city: 'Jamnagar, Gujarat' },
+    { name: 'Tooth Treasure Dental Clinic', contactName: 'Dr. Nikita Lahoti Rathi', email: 'drnikitastoothtreasure@gmail.com', slug: 'dr-nikita-rathi-surat', region: 'India', city: 'Surat, Gujarat' },
+    { name: 'Karma Dental Care Kheda', contactName: 'Dr. Payal Shyamkumar Mistry', email: 'payal.doc2007@gmail.com', slug: 'dr-payal-mistry-kheda', region: 'India', city: 'Kheda, Gujarat' },
+    { name: 'Ruchi Dental Care Surat', contactName: 'Dr. Ruchi Mehta', email: 'ruchidentalcare@gmail.com', slug: 'dr-ruchi-mehta-surat', region: 'India', city: 'Surat, Gujarat' },
+    { name: 'Dr. Shweta Kumarswami Dental Clinic', contactName: 'Dr. Shweta Kumarswami', email: 'drshwetaks@gmail.com', slug: 'dr-shweta-kumarswami-ahm', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: "Dr. Sweta's Precision Dental Clinic", contactName: 'Dr. Sweta J.', email: 'drswetaj.precisiondental@gmail.com', slug: 'dr-sweta-precision-ahm', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Ami Dental Clinic & Implant Center', contactName: 'Dr. Divya Patel', email: '21amidental@gmail.com', slug: 'dr-divya-patel-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Dr. Kavita Verma Dental Practice', contactName: 'Dr. Kavita Verma', email: 'kavitaverma@gmail.com', slug: 'dr-kavita-verma-visnagar', region: 'India', city: 'Visnagar, Gujarat' },
+    { name: 'Dr. Maitry M. Shah Dental Clinic', contactName: 'Dr. Maitri M. Shah', email: 'drmaitrymshah@gmail.com', slug: 'dr-maitri-shah-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Smile N Shine Dental Care', contactName: 'Dr. Ami Patel', email: 'dramipatel88@gmail.com', slug: 'dr-ami-patel-ahmedabad', region: 'India', city: 'Ahmedabad, Gujarat' },
+    { name: 'Lifedent Dental Hospital', contactName: 'Dr. Hemali Bhalani', email: 'lifedentdentalhospital@gmail.com', slug: 'dr-hemali-bhalani-rajkot', region: 'India', city: 'Rajkot, Gujarat' }
+];
+
 // --- FIRESTORE REST API HELPERS ---
 function toFirestoreValue(val) {
     if (val === null || val === undefined) return { nullValue: null };
@@ -308,6 +343,77 @@ async function discoverFromOverpass(existingEmailsSet) {
     return discovered;
 }
 
+async function discoverFreshGujaratDentistsFromWeb(existingEmailsSet) {
+    const gujaratClusters = [
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](22.2,72.9,23.2,74.6);node["amenity"="dentist"]["contact:email"](22.2,72.9,23.2,74.6););out body 60;', city: 'Dahod / Panchmahal / Vadodara, Gujarat' },
+        { ql: '[out:json][timeout:6];(node["amenity"="dentist"]["email"](20.1,68.1,24.7,74.5);node["amenity"="dentist"]["contact:email"](20.1,68.1,24.7,74.5););out body 120;', city: 'Gujarat' }
+    ];
+    const candidates = [];
+    const seen = new Set(existingEmailsSet);
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const blockedDomains = ['example.com', 'sentry.io', 'wixpress.com', 'test.com'];
+
+    for (const qItem of gujaratClusters) {
+        if (candidates.length >= 20) break;
+        try {
+            const resp = await fetch('https://overpass-api.de/api/interpreter', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'User-Agent': 'MyDentalClinicOutreach/1.0'
+                },
+                body: 'data=' + encodeURIComponent(qItem.ql),
+                signal: AbortSignal.timeout(4500)
+            });
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            const elements = Array.isArray(data?.elements) ? data.elements : [];
+            for (const el of elements) {
+                const tags = el.tags || {};
+                const rawEmail = (tags.email || tags['contact:email'] || '').split(/[;,]/)[0].trim().toLowerCase();
+                const clinicName = (tags.name || tags['name:en'] || '').trim();
+                if (!rawEmail || !clinicName || !emailRegex.test(rawEmail)) continue;
+                const domain = rawEmail.split('@')[1] || '';
+                if (
+                    seen.has(rawEmail) ||
+                    rawEmail.includes('noreply') ||
+                    rawEmail.includes('no-reply') ||
+                    rawEmail.includes('abdulqadir.galaxy53') ||
+                    rawEmail.includes('mydentalapp77') ||
+                    blockedDomains.some(b => domain.includes(b))
+                ) continue;
+                seen.add(rawEmail);
+                const city = ((tags['addr:city'] || qItem.city) + (String(tags['addr:city'] || '').toLowerCase().includes('gujarat') ? '' : ', Gujarat')).trim();
+                const slugBase = clinicName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'gujarat-dental';
+                const slug = `${slugBase}-${Math.abs(rawEmail.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0)).toString(36).slice(0, 4)}`;
+                candidates.push({
+                    recordType: 'outreach_queue',
+                    name: clinicName,
+                    businessName: clinicName,
+                    contactName: tags['contact:person'] || `Dr. ${clinicName.split(' ')[0]}`,
+                    email: rawEmail,
+                    slug,
+                    region: 'India',
+                    city,
+                    subTrack: 'gujarat_female_dentist',
+                    discoveredVia: 'overpass_gujarat_mx_verified',
+                    createdAt: new Date().toISOString()
+                });
+            }
+        } catch (e) {}
+    }
+
+    const verified = await Promise.all(
+        candidates.slice(0, 20).map(async (lead) => (await verifyEmailDomainMx(lead.email)) ? lead : null)
+    );
+    const discovered = verified.filter(Boolean).slice(0, 12);
+    for (const leadObj of discovered) {
+        existingEmailsSet.add(leadObj.email);
+    }
+    return discovered;
+}
+
 async function discoverFreshDentalLeadsFromWeb(existingEmailsSet) {
     const discovered = await discoverFromOverpass(existingEmailsSet);
     if (discovered.length >= 12) return discovered;
@@ -500,16 +606,19 @@ function buildPromotionalEmailHtml(lead, tenantUrl) {
                     </a>
                 </div>
 
-                <!-- 80-Second Complete Video User Guide CTA -->
-                <div style="background:#EEF2FF; border:1.5px solid #C7D2FE; border-radius:12px; padding:14px 16px; margin:0 0 18px; text-align:center;">
-                    <div style="font-size:12px; font-weight:800; color:#4338CA; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
-                        🎬 Watch Full Step-by-Step Video Walkthrough (80 Sec)
+                <!-- Highlighted Complete Video User Guide CTA -->
+                <div style="background:linear-gradient(135deg, #312E81 0%, #4F46E5 55%, #0D9488 100%); border:2px solid #F59E0B; border-radius:14px; padding:18px 18px; margin:20px 0 18px; text-align:center; box-shadow:0 8px 20px rgba(79,70,229,0.22);">
+                    <div style="display:inline-block; background:#F59E0B; color:#0F172A; font-size:10.5px; font-weight:900; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">
+                        🎬 Must-Watch Video User Guide • Male Voiceover &amp; Captions
                     </div>
-                    <div style="font-size:12.5px; color:#334155; margin-bottom:12px; line-height:1.5;">
-                        See every patient &amp; doctor feature in action — Priority Booking, Pain Triage, FDI Charting, Digital Rx, Growth Hub &amp; Billing.
+                    <div style="font-size:16px; font-weight:800; color:#FFFFFF; margin-bottom:6px; line-height:1.35;">
+                        Watch the Complete 20-Section Platform Walkthrough
                     </div>
-                    <a href="https://mydentalclinic01.vercel.app/watch-guide" style="display:inline-block; background:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13.5px; padding:11px 22px; border-radius:9px;">
-                        &#9654; Watch Complete App Guide Video (View Only) &rarr;
+                    <div style="font-size:12.5px; color:#E0E7FF; margin-bottom:14px; line-height:1.55;">
+                        See every patient &amp; doctor feature in action — Priority Booking, Pain Triage, FDI Visual Charting, Digital Rx, Growth Hub, Billing &amp; Super Admin in one secure stream.
+                    </div>
+                    <a href="https://mydentalclinic01.vercel.app/watch-guide" style="display:inline-block; background:#FFFFFF; color:#312E81; text-decoration:none; font-weight:900; font-size:14px; padding:12px 24px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                        &#9654; Watch Complete App Guide Video (View-Only) &rarr;
                     </a>
                 </div>
 
@@ -704,6 +813,21 @@ async function buildOutreachStats() {
     const todayStat = dailyStats.find(s => s.date === todayDate) || { date: todayDate, sentCount: 0, failedCount: 0, tenantsCreated: 0 };
     const totalSent = logs.filter(l => l.status === 'sent').length;
 
+    const gujaratStats = allDocs
+        .filter(d => d.recordType === 'gujarat_female_stat')
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const gujaratTodayStat = gujaratStats.find(s => s.date === todayDate) || { date: todayDate, sentCount: 0, failedCount: 0, tenantsCreated: 0 };
+    const gujaratPool = [];
+    const seenGujEmails = new Set();
+    [...customLeads.filter(l => l.subTrack === 'gujarat_female_dentist'), ...GUJARAT_FEMALE_DENTIST_LEADS].forEach(l => {
+        const em = (l.email || '').trim().toLowerCase();
+        if (em && !em.includes('abdulqadir.galaxy53') && !seenGujEmails.has(em)) {
+            seenGujEmails.add(em);
+            gujaratPool.push({ ...l, slug: emailToExistingSlug[em] || l.slug, subTrack: 'gujarat_female_dentist' });
+        }
+    });
+    const gujaratQueueRemaining = gujaratPool.filter(l => !recentlySentEmailsSet.has((l.email || '').trim().toLowerCase())).length;
+
     return {
         todayDate,
         dailyLimit: DAILY_LIMIT,
@@ -716,7 +840,171 @@ async function buildOutreachStats() {
         customLeads,
         mergedPool,
         recentlySentEmailsSet,
-        emailToExistingSlug
+        emailToExistingSlug,
+        gujaratFemale: {
+            dailyLimit: DAILY_LIMIT,
+            sentToday: gujaratTodayStat.sentCount || 0,
+            failedToday: gujaratTodayStat.failedCount || 0,
+            queueRemaining: gujaratQueueRemaining,
+            dailyStats: gujaratStats,
+            pool: gujaratPool
+        }
+    };
+}
+
+async function executeOutreachBatch({ stats, pool, statDocId, statRecordType, existingStat, discoveryFn, forceRun, trackLabel }) {
+    const currentSentToday = existingStat?.sentCount || 0;
+    const currentFailedToday = existingStat?.failedCount || 0;
+    const currentTenantsCreated = existingStat?.tenantsCreated || 0;
+    const remainingToday = forceRun ? DAILY_LIMIT : Math.max(0, DAILY_LIMIT - currentSentToday);
+
+    if (remainingToday === 0) {
+        return {
+            success: true,
+            skipped: true,
+            track: trackLabel,
+            message: `Daily limit of ${DAILY_LIMIT} emails already reached for ${stats.todayDate} (${trackLabel}).`,
+            sentToday: currentSentToday,
+            totalSent: stats.totalSent
+        };
+    }
+
+    const sentEmailsSet = stats.recentlySentEmailsSet;
+    let pendingLeads = pool.filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase()));
+
+    if (pendingLeads.length < remainingToday && typeof discoveryFn === 'function') {
+        const knownSet = new Set([...sentEmailsSet, ...pendingLeads.map(l => (l.email || '').toLowerCase())]);
+        const discovered = await discoveryFn(knownSet);
+        pendingLeads = [...pendingLeads, ...discovered];
+    }
+
+    // Parallel MX check across candidates so only verified domains are emailed
+    const candidateSlice = pendingLeads.slice(0, remainingToday * 2);
+    const mxResults = await Promise.all(
+        candidateSlice.map(async (lead) => ((await verifyEmailDomainMx((lead.email || '').trim().toLowerCase())) ? lead : null))
+    );
+    pendingLeads = mxResults.filter(Boolean).slice(0, remainingToday);
+
+    if (pendingLeads.length === 0) {
+        return {
+            success: true,
+            track: trackLabel,
+            message: `No MX-verified pending leads remaining in queue (${trackLabel}).`,
+            sentToday: currentSentToday,
+            totalSent: stats.totalSent
+        };
+    }
+
+    const smtpUser = process.env.SMTP_USER || 'mydentalapp77@gmail.com';
+    const smtpPass = (process.env.SMTP_PASS || 'pswn dsqn slql maee').trim();
+
+    const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: smtpUser, pass: smtpPass }
+    });
+
+    let batchSent = 0;
+    let batchFailed = 0;
+    let tenantsCreated = 0;
+    const results = [];
+
+    for (const rawLead of pendingLeads) {
+        const normEmail = (rawLead.email || '').trim().toLowerCase();
+        const sentIdxId = getSentIndexDocId(normEmail);
+        const alreadySentDoc = await fsGetDoc(`daily_outreach_records/${sentIdxId}`).catch(() => null);
+        if (alreadySentDoc && alreadySentDoc.sentAt && (Date.now() - new Date(alreadySentDoc.sentAt).getTime()) < COOLDOWN_MS) {
+            continue;
+        }
+
+        const existingSlug = stats.emailToExistingSlug[normEmail] || alreadySentDoc?.slug;
+        const slug = (existingSlug || rawLead.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const lead = { ...rawLead, slug };
+
+        const nowIso = new Date().toISOString();
+        let tenantUrl = `${BASE_DOMAIN}/${slug}`;
+        let status = 'sent';
+        let messageId = '';
+        let errorMsg = '';
+        let provisionedNow = false;
+
+        try {
+            tenantUrl = await provisionTenantInFirestore(lead);
+            provisionedNow = !existingSlug;
+
+            const html = buildPromotionalEmailHtml(lead, tenantUrl);
+            const info = await transporter.sendMail({
+                from: `"My Dental Clinic Suite" <${smtpUser}>`,
+                to: lead.email,
+                replyTo: smtpUser,
+                subject: `${lead.name}: Your Dedicated Dental Clinic Portal & Video Guide are Live!`,
+                html
+            });
+            messageId = info.messageId || '';
+            if (provisionedNow) tenantsCreated++;
+            batchSent++;
+            sentEmailsSet.add(normEmail);
+            await fsSetDoc(`daily_outreach_records/${sentIdxId}`, {
+                recordType: 'sent_index',
+                email: normEmail,
+                slug,
+                subTrack: lead.subTrack || trackLabel,
+                date: stats.todayDate,
+                sentAt: nowIso
+            }).catch(() => {});
+        } catch (err) {
+            status = 'failed';
+            errorMsg = err.message || 'Dispatch error';
+            batchFailed++;
+            if (provisionedNow && slug) {
+                await deprovisionTenantInFirestore(slug);
+            }
+        }
+
+        const logDocId = `log_${Date.now()}_${slug.slice(0, 16)}`;
+        const logRecord = {
+            recordType: 'outreach_log',
+            subTrack: lead.subTrack || trackLabel,
+            date: stats.todayDate,
+            sentAt: nowIso,
+            sentAtIST: getISTTimeString(),
+            name: lead.name || lead.businessName || slug,
+            contactName: lead.contactName || 'Doctor',
+            email: lead.email,
+            slug,
+            region: lead.region || 'India',
+            city: lead.city || '',
+            tenantUrl,
+            status,
+            messageId,
+            error: errorMsg
+        };
+        await fsSetDoc(`daily_outreach_records/${logDocId}`, logRecord);
+        results.push(logRecord);
+    }
+
+    const updatedStat = {
+        recordType: statRecordType,
+        date: stats.todayDate,
+        sentCount: currentSentToday + batchSent,
+        failedCount: currentFailedToday + batchFailed,
+        tenantsCreated: currentTenantsCreated + tenantsCreated,
+        lastRunAt: new Date().toISOString(),
+        lastRunIST: getISTTimeString()
+    };
+    await fsSetDoc(`daily_outreach_records/${statDocId}`, updatedStat);
+
+    return {
+        success: true,
+        track: trackLabel,
+        date: stats.todayDate,
+        batchSent,
+        batchFailed,
+        tenantsCreated,
+        sentToday: updatedStat.sentCount,
+        totalSent: stats.totalSent + batchSent,
+        results
     };
 }
 
@@ -744,7 +1032,14 @@ module.exports = async (req, res) => {
                 queueRemaining: stats.queueRemaining,
                 dailyStats: stats.dailyStats,
                 logs: stats.logs.slice(0, 100),
-                customLeadsCount: stats.customLeads.length
+                customLeadsCount: stats.customLeads.length,
+                gujaratFemale: {
+                    dailyLimit: stats.gujaratFemale.dailyLimit,
+                    sentToday: stats.gujaratFemale.sentToday,
+                    failedToday: stats.gujaratFemale.failedToday,
+                    queueRemaining: stats.gujaratFemale.queueRemaining,
+                    dailyStats: stats.gujaratFemale.dailyStats
+                }
             });
         }
 
@@ -779,154 +1074,40 @@ module.exports = async (req, res) => {
             return res.status(200).json({ success: true, leadId: docId, lead: leadObj });
         }
 
-        // 3. RUN DAILY 10-EMAIL BATCH (Cron GET or Manual Trigger POST/GET)
+        // 3. RUN DAILY 10-EMAIL GLOBAL BATCH (Cron GET or Manual Trigger POST/GET)
         if (action === 'run-batch') {
             const stats = await buildOutreachStats();
             const forceRun = (req.query?.forceRun === 'true' || req.body?.forceRun === true);
-            const remainingToday = forceRun ? DAILY_LIMIT : Math.max(0, DAILY_LIMIT - stats.sentToday);
-
-            if (remainingToday === 0) {
-                return res.status(200).json({
-                    success: true,
-                    skipped: true,
-                    message: `Daily limit of ${DAILY_LIMIT} emails already reached for ${stats.todayDate}.`,
-                    sentToday: stats.sentToday,
-                    totalSent: stats.totalSent
-                });
-            }
-
-            const sentEmailsSet = stats.recentlySentEmailsSet;
-            let pendingLeads = stats.mergedPool
-                .filter(l => !sentEmailsSet.has((l.email || '').trim().toLowerCase()));
-
-            // Auto-discover fresh real dental clinic leads from web if queue has fewer than remainingToday
-            if (pendingLeads.length < remainingToday) {
-                const knownSet = new Set([...sentEmailsSet, ...pendingLeads.map(l => (l.email || '').toLowerCase())]);
-                const discovered = await discoverFreshDentalLeadsFromWeb(knownSet);
-                pendingLeads = [...pendingLeads, ...discovered];
-            }
-
-            pendingLeads = pendingLeads.slice(0, remainingToday);
-
-            if (pendingLeads.length === 0) {
-                return res.status(200).json({
-                    success: true,
-                    message: 'No pending leads remaining in queue.',
-                    sentToday: stats.sentToday,
-                    totalSent: stats.totalSent
-                });
-            }
-
-            const smtpUser = process.env.SMTP_USER || 'mydentalapp77@gmail.com';
-            const smtpPass = (process.env.SMTP_PASS || 'pswn dsqn slql maee').trim();
-
-            const transporter = nodemailer.createTransport({
-                host: 'smtp.gmail.com',
-                port: 465,
-                secure: true,
-                auth: { user: smtpUser, pass: smtpPass }
+            const existingStat = stats.dailyStats.find(s => s.date === stats.todayDate) || { sentCount: 0, failedCount: 0, tenantsCreated: 0 };
+            const result = await executeOutreachBatch({
+                stats,
+                pool: stats.mergedPool,
+                statDocId: `stat_${stats.todayDate}`,
+                statRecordType: 'daily_stat',
+                existingStat,
+                discoveryFn: discoverFreshDentalLeadsFromWeb,
+                forceRun,
+                trackLabel: 'global_dental'
             });
+            return res.status(200).json(result);
+        }
 
-            let batchSent = 0;
-            let batchFailed = 0;
-            let tenantsCreated = 0;
-            const results = [];
-
-            for (const rawLead of pendingLeads) {
-                const normEmail = (rawLead.email || '').trim().toLowerCase();
-                const sentIdxId = getSentIndexDocId(normEmail);
-                const alreadySentDoc = await fsGetDoc(`daily_outreach_records/${sentIdxId}`).catch(() => null);
-                if (alreadySentDoc && alreadySentDoc.sentAt && (Date.now() - new Date(alreadySentDoc.sentAt).getTime()) < COOLDOWN_MS) {
-                    continue;
-                }
-
-                // Enforce 1-to-1 Email -> Slug lock: reuse existing slug if already created for this email
-                const existingSlug = stats.emailToExistingSlug[normEmail] || alreadySentDoc?.slug;
-                const slug = (existingSlug || rawLead.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-                const lead = { ...rawLead, slug };
-
-                const nowIso = new Date().toISOString();
-                let tenantUrl = `${BASE_DOMAIN}/${slug}`;
-                let status = 'sent';
-                let messageId = '';
-                let errorMsg = '';
-                let provisionedNow = false;
-
-                try {
-                    tenantUrl = await provisionTenantInFirestore(lead);
-                    provisionedNow = !existingSlug;
-
-                    const html = buildPromotionalEmailHtml(lead, tenantUrl);
-                    const info = await transporter.sendMail({
-                        from: `"My Dental Clinic Suite" <${smtpUser}>`,
-                        to: lead.email,
-                        replyTo: smtpUser,
-                        subject: `${lead.name}: Your Dedicated Dental Clinic Portal is Live!`,
-                        html
-                    });
-                    messageId = info.messageId || '';
-                    if (provisionedNow) tenantsCreated++;
-                    batchSent++;
-                    await fsSetDoc(`daily_outreach_records/${sentIdxId}`, {
-                        recordType: 'sent_index',
-                        email: normEmail,
-                        slug,
-                        date: stats.todayDate,
-                        sentAt: nowIso
-                    }).catch(() => {});
-                } catch (err) {
-                    status = 'failed';
-                    errorMsg = err.message || 'Dispatch error';
-                    batchFailed++;
-                    // Roll back newly auto-created tenant slug if email failed to send
-                    if (provisionedNow && slug) {
-                        await deprovisionTenantInFirestore(slug);
-                    }
-                }
-
-                const logDocId = `log_${Date.now()}_${slug.slice(0, 16)}`;
-                const logRecord = {
-                    recordType: 'outreach_log',
-                    date: stats.todayDate,
-                    sentAt: nowIso,
-                    sentAtIST: getISTTimeString(),
-                    name: lead.name || lead.businessName || slug,
-                    contactName: lead.contactName || 'Doctor',
-                    email: lead.email,
-                    slug,
-                    region: lead.region || 'India',
-                    city: lead.city || '',
-                    tenantUrl,
-                    status,
-                    messageId,
-                    error: errorMsg
-                };
-                await fsSetDoc(`daily_outreach_records/${logDocId}`, logRecord);
-                results.push(logRecord);
-            }
-
-            // Update daily summary stat
-            const updatedStat = {
-                recordType: 'daily_stat',
-                date: stats.todayDate,
-                sentCount: (stats.sentToday || 0) + batchSent,
-                failedCount: (stats.failedToday || 0) + batchFailed,
-                tenantsCreated: (stats.dailyStats.find(s => s.date === stats.todayDate)?.tenantsCreated || 0) + tenantsCreated,
-                lastRunAt: new Date().toISOString(),
-                lastRunIST: getISTTimeString()
-            };
-            await fsSetDoc(`daily_outreach_records/stat_${stats.todayDate}`, updatedStat);
-
-            return res.status(200).json({
-                success: true,
-                date: stats.todayDate,
-                batchSent,
-                batchFailed,
-                tenantsCreated,
-                sentToday: updatedStat.sentCount,
-                totalSent: stats.totalSent + batchSent,
-                results
+        // 4. RUN DAILY 10-EMAIL DAHOD & GUJARAT FEMALE DENTIST BATCH (Separate 10/day quota -> 20/day total)
+        if (action === 'run-gujarat-female-batch') {
+            const stats = await buildOutreachStats();
+            const forceRun = (req.query?.forceRun === 'true' || req.body?.forceRun === true);
+            const existingStat = stats.gujaratFemale.dailyStats.find(s => s.date === stats.todayDate) || { sentCount: 0, failedCount: 0, tenantsCreated: 0 };
+            const result = await executeOutreachBatch({
+                stats,
+                pool: stats.gujaratFemale.pool,
+                statDocId: `gujarat_female_stat_${stats.todayDate}`,
+                statRecordType: 'gujarat_female_stat',
+                existingStat,
+                discoveryFn: discoverFreshGujaratDentistsFromWeb,
+                forceRun,
+                trackLabel: 'gujarat_female_dentist'
             });
+            return res.status(200).json(result);
         }
 
         return res.status(400).json({ success: false, error: 'Unsupported action or HTTP method.' });

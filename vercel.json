@@ -19,6 +19,10 @@
     {
       "path": "/api/daily-outreach?action=run-batch",
       "schedule": "15 4 * * *"
+    },
+    {
+      "path": "/api/daily-outreach?action=run-gujarat-female-batch",
+      "schedule": "25 4 * * *"
     }
   ],
   "headers": [
