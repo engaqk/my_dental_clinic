@@ -490,6 +490,13 @@
                         Loading clinic practices...
                     </div>
                 </div>
+                <div style="margin-top: 1.25rem; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+                        <h4 style="margin:0;font-size:0.9rem;font-weight:800;color:#0F172A;"><i class="fas fa-crown" style="color:#F59E0B;"></i> Pending Plan Upgrade Requests</h4>
+                        <button type="button" onclick="loadSaUpgradeRequests()" class="btn-portal-back" style="font-size:0.74rem;padding:0.25rem 0.65rem;cursor:pointer;">Refresh</button>
+                    </div>
+                    <div id="saUpgradeRequestsContainer" style="font-size:0.82rem;color:#64748B;">Loading upgrade requests...</div>
+                </div>
             </div>
 
             </div><!-- /saSection_clinics -->
@@ -1095,6 +1102,7 @@
                 dashView.style.display = 'block';
                 logoutBtn.style.display = 'inline-flex';
                 loadAllTenants();
+                loadSaUpgradeRequests();
                 loadSecurityLogs();
                 loadAnalyticsDashboard();
             } else {
@@ -1281,12 +1289,51 @@
             }
         }
 
+        async function loadSaUpgradeRequests() {
+            const box = document.getElementById('saUpgradeRequestsContainer');
+            if (!box || !window.dbAPI || !window.dbAPI.db) return;
+            try {
+                const snap = await window.dbAPI.db.collection('super_admin_upgrade_requests').orderBy('submittedAt', 'desc').limit(20).get();
+                if (snap.empty) {
+                    box.innerHTML = '<div style="padding:0.6rem;color:#64748B;">No pending upgrade requests.</div>';
+                    return;
+                }
+                box.innerHTML = snap.docs.map(d => {
+                    const r = d.data();
+                    const isPending = r.status === 'pending_verification';
+                    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0.65rem 0.8rem;border:1px solid #E2E8F0;border-radius:10px;background:${isPending ? '#FFFBEB' : '#F8FAFC'};margin-bottom:6px;flex-wrap:wrap;">
+                        <div>
+                            <strong style="color:#0F172A;">${r.clinicName || r.tenantId}</strong> (${r.tenantId}) &bull; <strong>${r.planName || r.planKey}</strong> (${r.billingCycle || 'monthly'})
+                            <div style="font-size:0.75rem;color:#475569;">UTR: <code>${r.utrNumber || '-'}</code> &bull; ${r.displayPrice || ''} &bull; Status: <strong>${r.status}</strong></div>
+                        </div>
+                        ${isPending ? `<button type="button" onclick="approveSaUpgradeRequest('${d.id}','${r.tenantId}','${r.planKey || 'pro'}','${r.billingCycle || 'monthly'}','${r.region || 'IN'}')" style="background:#0D9488;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.75rem;font-weight:800;cursor:pointer;">✅ Approve &amp; Activate</button>` : '<span style="color:#059669;font-weight:800;font-size:0.75rem;">✓ Activated</span>'}
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                box.innerHTML = '<div style="color:#64748B;">Could not load upgrade requests.</div>';
+            }
+        }
+
+        async function approveSaUpgradeRequest(reqId, tenantId, planKey, billingCycle, region) {
+            try {
+                const sub = await window.dbAPI.setTenantSubscriptionPlan(tenantId, { plan: planKey, billingCycle, region });
+                await window.dbAPI.db.collection('super_admin_upgrade_requests').doc(reqId).set({ status: 'approved', approvedAt: new Date().toISOString() }, { merge: true });
+                await window.dbAPI.db.collection('tenants').doc(tenantId).collection('subscription_requests').doc(reqId).set({ status: 'approved', approvedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+                alert(`Activated ${sub.planName} for ${tenantId} (${sub.maxDoctors} Doctors, ${sub.maxChairs} Chairs).`);
+                loadSaUpgradeRequests();
+                loadAllTenants();
+            } catch (err) {
+                alert('Error approving request: ' + err.message);
+            }
+        }
+
         async function applyTenantPlanFromSA(slug, planKey) {
             try {
                 if (window.dbAPI && typeof window.dbAPI.setTenantSubscriptionPlan === 'function') {
                     const sub = await window.dbAPI.setTenantSubscriptionPlan(slug, { plan: planKey });
                     alert(`Plan updated for ${slug}: ${sub.planName} (${sub.maxDoctors} Dentist(s), ${sub.maxChairs} Chair(s)).`);
                     loadAllTenants();
+                loadSaUpgradeRequests();
                 }
             } catch (err) {
                 alert('Failed to apply plan: ' + err.message);
@@ -1419,6 +1466,7 @@
                 alert(`✅ Clinic "${name}" (${slug}) updated successfully!\nBrand Color: ${color}`);
                 closeEditTenantModal();
                 loadAllTenants();
+                loadSaUpgradeRequests();
 
             } catch (err) {
                 console.error('Error updating tenant:', err);
@@ -1491,6 +1539,7 @@
                 alert(`✅ Clinic "${name}" (${slug}) successfully provisioned!\n\nAccess Link: ${finalLink}\nStaff Login ID: ${slug}admin\nPassword: admin`);
                 document.getElementById('saAddTenantForm').reset();
                 loadAllTenants();
+                loadSaUpgradeRequests();
 
             } catch (err) {
                 console.error('Error creating tenant:', err);
@@ -1519,6 +1568,7 @@
                 }
                 alert(`Clinic "${name}" deleted successfully.`);
                 loadAllTenants();
+                loadSaUpgradeRequests();
             } catch (err) {
                 alert('Error deleting clinic: ' + err.message);
             }

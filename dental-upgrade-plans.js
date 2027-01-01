@@ -222,19 +222,26 @@
     const ent = getEntitlements();
     const gates = [
       { sel: '#clinicOpsTabBtn', key: 'clinicOps', reqPlan: 'Clinic Plus' },
-      { sel: '#headerMobileAppBtn', key: 'brandedMobileApp', reqPlan: 'Clinic Plus' },
-      { sel: '[data-tab="vip-club"]', key: 'vipLoyalty', reqPlan: 'Clinic Plus' },
+      { sel: '#headerAppDownloadBtn, #heroAppDownloadBtn, #mobile-app-nav', key: 'brandedMobileApp', reqPlan: 'Clinic Plus' },
+      { sel: '[data-tab="membership"]', key: 'vipLoyalty', reqPlan: 'Clinic Plus' },
       { sel: '[data-tab="endo-rct"], [data-tab="perio-chart"], [data-tab="ortho-aligner"]', key: 'endoPerioAligner', reqPlan: 'Pro Suite' },
-      { sel: '[data-tab="xray"], [data-tab="before-after"]', key: 'xrayAnnotator', reqPlan: 'Pro Suite' },
-      { sel: '[data-tab="e-consent"]', key: 'eConsent', reqPlan: 'Pro Suite' },
-      { sel: '[data-tab="lab-crm"]', key: 'labRecallWhatsapp', reqPlan: 'Pro Suite' },
-      { sel: '#btnVoiceNotes', key: 'voiceNotes', reqPlan: 'Pro Suite' }
+      { sel: '[data-tab="xray-annotator"], [data-tab="before-after"]', key: 'xrayAnnotator', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="consents"]', key: 'eConsent', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="treatment-plans"]', key: 'threeTierQuotes', reqPlan: 'Pro Suite' },
+      { sel: '[data-tab="dental-lab"], [data-tab="recalls"]', key: 'labRecallWhatsapp', reqPlan: 'Pro Suite' },
+      { sel: '#voiceDictateBtn', key: 'voiceNotes', reqPlan: 'Pro Suite' },
+      { sel: '#growthHubDashBtn, #flashFillDashBtn, #postOpDashBtn, #leakageRadarDashBtn', key: 'labRecallWhatsapp', reqPlan: 'Pro Suite' }
     ];
     gates.forEach(g => {
       const unlocked = ent[g.key] !== false;
       document.querySelectorAll(g.sel).forEach(el => {
         if (!unlocked) {
           el.setAttribute('data-plan-locked', g.reqPlan);
+          el.style.opacity = '0.72';
+          if (!el.dataset.cvsLockBadge && !el.innerHTML.includes('🔒')) {
+            el.dataset.cvsLockBadge = '1';
+            el.insertAdjacentHTML('beforeend', ' <span class="plan-lock-ico" style="font-size:0.7em;">🔒</span>');
+          }
           if (!el.dataset.cvsGateBound) {
             el.dataset.cvsGateBound = '1';
             el.addEventListener('click', function (ev) {
@@ -249,6 +256,10 @@
           }
         } else {
           el.removeAttribute('data-plan-locked');
+          el.style.opacity = '';
+          const ico = el.querySelector('.plan-lock-ico');
+          if (ico) ico.remove();
+          delete el.dataset.cvsLockBadge;
         }
       });
     });
