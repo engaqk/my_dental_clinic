@@ -160,56 +160,75 @@
       white-space: nowrap;
     }
     .chapters-wrap {
-      padding: 0.95rem 1.4rem 1.05rem;
-      background: rgba(15, 23, 42, 0.75);
+      padding: 1rem 1.4rem 1.15rem;
+      background: rgba(15, 23, 42, 0.78);
       border-top: 1px solid var(--border-subtle);
     }
     .chapters-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.65rem;
-      font-size: 0.73rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: #94A3B8;
+      color: #CBD5E1;
     }
-    .chapters-grid {
+    .chapters-group-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #5EEAD4;
+      margin: 0.65rem 0 0.4rem;
       display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
+      align-items: center;
+      gap: 6px;
+    }
+    .chapters-group-label:first-of-type { margin-top: 0; }
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
     }
     .chapter-tab {
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.73rem;
+      padding: 8px 11px;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #E2E8F0;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
       transition: all 0.15s ease;
     }
-    .chapter-tab:hover {
-      background: rgba(16, 185, 129, 0.18);
+    .chapter-tab.featured {
       border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .chapter-tab:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.7);
       color: #FFFFFF;
       transform: translateY(-1px);
     }
     .chapter-tab.active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(13, 148, 136, 0.92));
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.94), rgba(13, 148, 136, 0.94));
       border-color: #34D399;
       color: #FFFFFF;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
     .chapter-time {
-      font-size: 0.66rem;
-      opacity: 0.78;
+      font-size: 0.67rem;
+      opacity: 0.82;
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
     .legal-box {
       padding: 0.9rem 1.4rem;
@@ -278,7 +297,7 @@
       padding: 1rem;
     }
     @media (max-width: 720px) {
-      .chapters-grid { max-height: 150px; overflow-y: auto; padding-right: 4px; }
+      .chapters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cta-row { flex-direction: column; align-items: stretch; }
       .btn { justify-content: center; }
     }
@@ -332,29 +351,33 @@
       </div>
     </div>
 
-    <div class="chapters-wrap">
+    <div class="chapters-wrap" id="chaptersGrid">
       <div class="chapters-head">
         <span>Jump Directly to Any Feature Section</span>
-        <span>Click a tab to play that section</span>
+        <span>Tap any section to play</span>
       </div>
-      <div class="chapters-grid" id="chaptersGrid">
-        <button type="button" class="chapter-tab active" data-start="8.41"><span>📅 1. Priority Booking</span><span class="chapter-time">0:08</span></button>
-        <button type="button" class="chapter-tab" data-start="15.79"><span>⚡ 2. Pain Triage</span><span class="chapter-time">0:16</span></button>
-        <button type="button" class="chapter-tab" data-start="22.22"><span>🌿 3. Comfort Concierge</span><span class="chapter-time">0:22</span></button>
-        <button type="button" class="chapter-tab" data-start="28.09"><span>📱 4. Self-Service</span><span class="chapter-time">0:28</span></button>
-        <button type="button" class="chapter-tab" data-start="33.36"><span>📲 5. Mobile App</span><span class="chapter-time">0:33</span></button>
-        <button type="button" class="chapter-tab" data-start="48.47"><span>💎 6. Plans &amp; Trial</span><span class="chapter-time">0:48</span></button>
-        <button type="button" class="chapter-tab" data-start="57.92"><span>📊 7. Doctor KPIs</span><span class="chapter-time">0:58</span></button>
-        <button type="button" class="chapter-tab" data-start="63.72"><span>☀️ 8. Morning Huddle</span><span class="chapter-time">1:04</span></button>
-        <button type="button" class="chapter-tab" data-start="70.56"><span>🚀 9. Growth Hub</span><span class="chapter-time">1:11</span></button>
-        <button type="button" class="chapter-tab" data-start="77.00"><span>🦷 10. FDI Charting</span><span class="chapter-time">1:17</span></button>
-        <button type="button" class="chapter-tab" data-start="82.96"><span>🔬 11. Endo / RCT</span><span class="chapter-time">1:23</span></button>
-        <button type="button" class="chapter-tab" data-start="89.44"><span>📋 12. 3-Tier Plan</span><span class="chapter-time">1:29</span></button>
-        <button type="button" class="chapter-tab" data-start="95.08"><span>💊 13. Digital Rx</span><span class="chapter-time">1:35</span></button>
-        <button type="button" class="chapter-tab" data-start="101.38"><span>🧪 14. Lab &amp; CRM</span><span class="chapter-time">1:41</span></button>
-        <button type="button" class="chapter-tab" data-start="106.51"><span>💳 15. Billing &amp; VIP</span><span class="chapter-time">1:47</span></button>
-        <button type="button" class="chapter-tab" data-start="113.02"><span>🛡️ 16. Clinic Ops</span><span class="chapter-time">1:53</span></button>
-        <button type="button" class="chapter-tab" data-start="119.49"><span>📷 17. Walk-In QR</span><span class="chapter-time">1:59</span></button>
+      <div class="chapters-group-label">Patient Experience &amp; Booking</div>
+      <div class="chapters-grid">
+        <button type="button" class="chapter-tab active" data-start="8.41"><span>📅 Priority Booking</span><span class="chapter-time">0:08</span></button>
+        <button type="button" class="chapter-tab" data-start="15.79"><span>⚡ Pain Triage</span><span class="chapter-time">0:16</span></button>
+        <button type="button" class="chapter-tab" data-start="22.22"><span>🌿 Comfort Concierge</span><span class="chapter-time">0:22</span></button>
+        <button type="button" class="chapter-tab" data-start="28.09"><span>📱 Self-Service</span><span class="chapter-time">0:28</span></button>
+        <button type="button" class="chapter-tab" data-start="33.36"><span>📲 Mobile App</span><span class="chapter-time">0:33</span></button>
+        <button type="button" class="chapter-tab" data-start="124.51"><span>📷 Walk-In QR</span><span class="chapter-time">2:05</span></button>
+      </div>
+      <div class="chapters-group-label">Doctor &amp; Clinical Suite</div>
+      <div class="chapters-grid">
+        <button type="button" class="chapter-tab" data-start="52.78"><span>📊 Doctor KPIs</span><span class="chapter-time">0:53</span></button>
+        <button type="button" class="chapter-tab" data-start="58.59"><span>☀️ Morning Huddle</span><span class="chapter-time">0:59</span></button>
+        <button type="button" class="chapter-tab" data-start="65.42"><span>🚀 Growth Hub</span><span class="chapter-time">1:05</span></button>
+        <button type="button" class="chapter-tab featured" data-start="71.87"><span>🦷 FDI Visual Charting</span><span class="chapter-time">1:12</span></button>
+        <button type="button" class="chapter-tab featured" data-start="80.19"><span>👆 Tooth Click History</span><span class="chapter-time">1:20</span></button>
+        <button type="button" class="chapter-tab" data-start="87.98"><span>🔬 Endo / RCT</span><span class="chapter-time">1:28</span></button>
+        <button type="button" class="chapter-tab" data-start="94.46"><span>📋 3-Tier Plan</span><span class="chapter-time">1:34</span></button>
+        <button type="button" class="chapter-tab" data-start="100.10"><span>💊 Digital Rx</span><span class="chapter-time">1:40</span></button>
+        <button type="button" class="chapter-tab" data-start="106.40"><span>🧪 Lab &amp; CRM</span><span class="chapter-time">1:46</span></button>
+        <button type="button" class="chapter-tab" data-start="111.53"><span>💳 Billing &amp; VIP</span><span class="chapter-time">1:52</span></button>
+        <button type="button" class="chapter-tab" data-start="118.04"><span>🛡️ Clinic Ops</span><span class="chapter-time">1:58</span></button>
       </div>
     </div>
 
