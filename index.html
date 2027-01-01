@@ -674,6 +674,7 @@
                         <button id="growthHubDashBtn" type="button" onclick="window.ClinicalGrowthSuite && window.ClinicalGrowthSuite.openGrowthHub()" class="btn-primary" style="background: linear-gradient(135deg,#4F46E5 0%,#6366F1 100%); height: 38px; padding: 0 0.9rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Smile Simulator, Chair-Gap Filler, Journeys &amp; 5-Star Review Shield"><i class="fas fa-rocket"></i> Growth Hub</button>
                         <button id="flashFillDashBtn" type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openFlashFillModal()" class="btn-primary" style="background: #D97706; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Smart Empty-Chair Cancellation Flash-Fill"><i class="fas fa-bolt"></i> Flash-Fill</button>
                         <button id="postOpDashBtn" type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openPostOpDashboardModal()" class="btn-primary" style="background: #BE185D; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="24h / 72h Post-Op Healing Pulse &amp; Red-Flag Triage"><i class="fas fa-heartbeat"></i> Post-Op</button>
+                        <button id="leakageRadarDashBtn" type="button" onclick="window.ClinicalTrustSuite && window.ClinicalTrustSuite.openLeakageRadarModal()" class="btn-primary" style="background: #991B1B; height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Incomplete RCT &amp; Unfinished Crown Revenue Leakage Radar"><i class="fas fa-search-dollar"></i> Leakage Radar</button>
                         <span class="dash-toolbar-divider"></span>
                         <!-- Practice Setup & Admin -->
                         <button onclick="showDashboardTab('qr')" class="btn-primary" style="background: var(--accent); height: 38px; padding: 0 0.85rem; font-size: 0.84rem; font-weight: 800; border-radius: 10px;" title="Get Booking QR"><i class="fas fa-qrcode"></i> Booking QR</button>
@@ -1431,6 +1432,18 @@
                         </button>
                         <button type="button" onclick="window.ClinicalValueSuite && window.ClinicalValueSuite.openPostOpPulseModal()" title="Send 24h/72h Post-Op Healing Pulse" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #BE185D; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
                             <i class="fas fa-heartbeat"></i> <span>Post-Op</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalTrustSuite && window.ClinicalTrustSuite.openPatientPresentationMode()" title="Distraction-Free Patient Presentation Mode" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #0F766E; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-tv"></i> <span>Present</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalTrustSuite && window.ClinicalTrustSuite.openSafetyStampModal()" title="10-Second Pre-Procedure Medical Safety Stamp" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #0369A1; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-shield-alt"></i> <span>Safety Stamp</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalTrustSuite && window.ClinicalTrustSuite.openPostOpCareCardModal()" title="Multilingual Post-Op Care Card (EN/HI/GU/AR)" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #7C3AED; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-language"></i> <span>Care Card</span>
+                        </button>
+                        <button type="button" onclick="window.ClinicalTrustSuite && window.ClinicalTrustSuite.openSterilizationTrustModal()" title="Sterilization Autoclave Trust Badge" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #047857; color: white; border: none; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <i class="fas fa-vial"></i> <span>Trust Badge</span>
                         </button>
 
                         <button type="button" onclick="closeProfileModal()" title="Back to Patients List" style="height: 32px; padding: 0 10px; border-radius: 8px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
@@ -2969,6 +2982,7 @@
     <script src="dental-upgrade-plans.js?v=48.3.1" defer></script>
     <script src="clinical-growth-suite.js?v=48.6.0" defer></script>
     <script src="clinical-value-suite.js?v=48.7.0" defer></script>
+    <script src="clinical-trust-suite.js?v=48.8.0" defer></script>
     <script>
         function showSection(id) {
             if (id === 'dashboard' && !sessionStorage.getItem('staffUser')) {
