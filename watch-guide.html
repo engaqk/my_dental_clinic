@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-deep: #060B16;
-      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-bg: rgba(15, 23, 42, 0.9);
       --border-subtle: rgba(148, 163, 184, 0.16);
       --teal: #10B981;
       --teal-dark: #059669;
@@ -32,7 +32,7 @@
     }
     .card {
       width: 100%;
-      max-width: 1000px;
+      max-width: 1020px;
       background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -51,21 +51,17 @@
       gap: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 900;
       color: #FFFFFF;
       flex-shrink: 0;
@@ -80,19 +76,14 @@
       font-weight: 800;
       padding: 6px 12px;
       border-radius: 999px;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .player-wrap {
-      position: relative;
-      background: #020617;
-      width: 100%;
-      overflow: hidden;
-    }
+    .player-wrap { position: relative; background: #020617; width: 100%; overflow: hidden; }
     video {
       width: 100%;
-      max-height: 66vh;
+      max-height: 64vh;
       display: block;
       outline: none;
       pointer-events: none;
@@ -160,12 +151,7 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .ctrl-btn:hover { background: var(--teal-dark); border-color: var(--teal); }
-    .seek-bar {
-      flex: 1;
-      accent-color: #10B981;
-      cursor: pointer;
-      height: 6px;
-    }
+    .seek-bar { flex: 1; accent-color: #10B981; cursor: pointer; height: 6px; }
     .time-txt {
       font-size: 0.76rem;
       font-weight: 700;
@@ -173,25 +159,57 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .highlights-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      padding: 0.95rem 1.4rem;
-      background: rgba(15, 23, 42, 0.72);
+    .chapters-wrap {
+      padding: 0.95rem 1.4rem 1.05rem;
+      background: rgba(15, 23, 42, 0.75);
       border-top: 1px solid var(--border-subtle);
     }
-    .hl-pill {
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 0.6rem 0.75rem;
-      font-size: 0.76rem;
+    .chapters-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94A3B8;
+    }
+    .chapters-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chapter-tab {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.73rem;
       font-weight: 700;
       color: #E2E8F0;
-      display: flex;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .chapter-tab:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .chapter-tab.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(13, 148, 136, 0.92));
+      border-color: #34D399;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .chapter-time {
+      font-size: 0.66rem;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
     }
     .legal-box {
       padding: 0.9rem 1.4rem;
@@ -260,13 +278,13 @@
       padding: 1rem;
     }
     @media (max-width: 720px) {
-      .highlights-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chapters-grid { max-height: 150px; overflow-y: auto; padding-right: 4px; }
       .cta-row { flex-direction: column; align-items: stretch; }
       .btn { justify-content: center; }
     }
     @media (orientation: landscape) and (max-height: 540px) {
       body { padding: 0.35rem; }
-      .topbar, .highlights-strip, .legal-box, .cta-row { display: none; }
+      .topbar, .chapters-wrap, .legal-box, .cta-row { display: none; }
       .card { max-width: 100%; border-radius: 10px; }
       video { max-height: calc(100vh - 54px); }
     }
@@ -282,11 +300,11 @@
       <div class="brand-row">
         <div class="brand-mark">🦷</div>
         <div>
-          <div class="title-main">Proconix Dental Suite — Complete Platform Walkthrough</div>
-          <div class="title-sub">20-Section Guided Tour • Male Voiceover &amp; Captions</div>
+          <div class="title-main">Proconix Software™ — Complete Dental Suite Walkthrough</div>
+          <div class="title-sub">20-Section Interactive Guided Tour • Narrated with Captions</div>
         </div>
       </div>
-      <span class="badge">✨ Executive Product Tour • Proconix™</span>
+      <span class="badge">✨ Official Product Tour • Proconix Software™</span>
     </div>
 
     <div class="player-wrap" id="playerWrap" oncontextmenu="return false;">
@@ -314,11 +332,30 @@
       </div>
     </div>
 
-    <div class="highlights-strip">
-      <div class="hl-pill"><span>🦷</span><span>FDI Visual Charting</span></div>
-      <div class="hl-pill"><span>🎙️</span><span>Voice Clinical Notes</span></div>
-      <div class="hl-pill"><span>💊</span><span>Smart Digital Rx</span></div>
-      <div class="hl-pill"><span>📅</span><span>Priority Booking &amp; UPI</span></div>
+    <div class="chapters-wrap">
+      <div class="chapters-head">
+        <span>Jump Directly to Any Feature Section</span>
+        <span>Click a tab to play that section</span>
+      </div>
+      <div class="chapters-grid" id="chaptersGrid">
+        <button type="button" class="chapter-tab active" data-start="8.41"><span>📅 1. Priority Booking</span><span class="chapter-time">0:08</span></button>
+        <button type="button" class="chapter-tab" data-start="15.79"><span>⚡ 2. Pain Triage</span><span class="chapter-time">0:16</span></button>
+        <button type="button" class="chapter-tab" data-start="22.22"><span>🌿 3. Comfort Concierge</span><span class="chapter-time">0:22</span></button>
+        <button type="button" class="chapter-tab" data-start="28.09"><span>📱 4. Self-Service</span><span class="chapter-time">0:28</span></button>
+        <button type="button" class="chapter-tab" data-start="33.36"><span>📲 5. Mobile App</span><span class="chapter-time">0:33</span></button>
+        <button type="button" class="chapter-tab" data-start="48.47"><span>💎 6. Plans &amp; Trial</span><span class="chapter-time">0:48</span></button>
+        <button type="button" class="chapter-tab" data-start="57.92"><span>📊 7. Doctor KPIs</span><span class="chapter-time">0:58</span></button>
+        <button type="button" class="chapter-tab" data-start="63.72"><span>☀️ 8. Morning Huddle</span><span class="chapter-time">1:04</span></button>
+        <button type="button" class="chapter-tab" data-start="70.56"><span>🚀 9. Growth Hub</span><span class="chapter-time">1:11</span></button>
+        <button type="button" class="chapter-tab" data-start="77.00"><span>🦷 10. FDI Charting</span><span class="chapter-time">1:17</span></button>
+        <button type="button" class="chapter-tab" data-start="82.96"><span>🔬 11. Endo / RCT</span><span class="chapter-time">1:23</span></button>
+        <button type="button" class="chapter-tab" data-start="89.44"><span>📋 12. 3-Tier Plan</span><span class="chapter-time">1:29</span></button>
+        <button type="button" class="chapter-tab" data-start="95.08"><span>💊 13. Digital Rx</span><span class="chapter-time">1:35</span></button>
+        <button type="button" class="chapter-tab" data-start="101.38"><span>🧪 14. Lab &amp; CRM</span><span class="chapter-time">1:41</span></button>
+        <button type="button" class="chapter-tab" data-start="106.51"><span>💳 15. Billing &amp; VIP</span><span class="chapter-time">1:47</span></button>
+        <button type="button" class="chapter-tab" data-start="113.02"><span>🛡️ 16. Clinic Ops</span><span class="chapter-time">1:53</span></button>
+        <button type="button" class="chapter-tab" data-start="119.49"><span>📷 17. Walk-In QR</span><span class="chapter-time">1:59</span></button>
+      </div>
     </div>
 
     <div class="legal-box">
@@ -375,9 +412,11 @@
       const speedBtn = document.getElementById('btnSpeed');
       const muteBtn = document.getElementById('btnMute');
       const fsBtn = document.getElementById('btnFullscreen');
+      const chapterTabs = Array.from(document.querySelectorAll('.chapter-tab'));
 
-      // Load via ephemeral Blob URL so the raw media path is never exposed on the video element
       let activeBlobUrl = '';
+      let pendingSeekTime = null;
+
       fetch('/downloads/user-guide.mp4', { cache: 'no-store' })
         .then(function (r) { return r.blob(); })
         .then(function (blob) {
@@ -407,6 +446,32 @@
         }
       }
 
+      function syncActiveChapter(curTime) {
+        let bestTab = chapterTabs[0];
+        for (let i = 0; i < chapterTabs.length; i++) {
+          const st = Number(chapterTabs[i].getAttribute('data-start') || 0);
+          if (curTime + 0.25 >= st) bestTab = chapterTabs[i];
+        }
+        chapterTabs.forEach(function (t) {
+          t.classList.toggle('active', t === bestTab);
+        });
+      }
+
+      chapterTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const targetSec = Number(tab.getAttribute('data-start') || 0);
+          chapterTabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+          if (isFinite(video.duration) && video.duration > 0) {
+            video.currentTime = Math.min(targetSec, Math.max(0, video.duration - 0.5));
+            video.play().catch(function () {});
+          } else {
+            pendingSeekTime = targetSec;
+            video.play().catch(function () {});
+          }
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
       shield.addEventListener('click', togglePlay);
       playBtn.addEventListener('click', togglePlay);
 
@@ -433,6 +498,10 @@
       });
 
       video.addEventListener('loadedmetadata', function () {
+        if (pendingSeekTime !== null) {
+          video.currentTime = Math.min(pendingSeekTime, Math.max(0, video.duration - 0.5));
+          pendingSeekTime = null;
+        }
         timeDisp.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
       });
       video.addEventListener('timeupdate', function () {
@@ -440,6 +509,7 @@
           seekBar.value = (video.currentTime / video.duration) * 100;
         }
         timeDisp.textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration);
+        syncActiveChapter(video.currentTime);
       });
 
       seekBar.addEventListener('input', function () {
