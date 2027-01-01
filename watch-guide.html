@@ -73,13 +73,22 @@
     </div>
 
     <div class="cta-row">
-      <a href="/" class="btn btn-primary">&larr; Open Live Clinic Portal</a>
+      <a id="openPortalBtn" href="/" class="btn btn-primary">&larr; Open Live Clinic Portal</a>
       <a href="https://proconixsoftware.vercel.app/appointmentwithcto" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Book 1-on-1 CTO Walkthrough &rarr;</a>
     </div>
   </div>
 
   <script>
     (function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tenantSlug = (params.get('tenant') || params.get('slug') || '').trim().toLowerCase();
+        const openBtn = document.getElementById('openPortalBtn');
+        if (openBtn && tenantSlug && /^[a-z0-9-]+$/.test(tenantSlug)) {
+          openBtn.href = '/' + encodeURIComponent(tenantSlug);
+          openBtn.innerHTML = '&larr; Open Your Live Clinic Portal';
+        }
+      } catch (e) {}
       const video = document.getElementById('protectedGuideVideo');
       const wrap = document.getElementById('playerWrap');
       const shield = document.getElementById('videoShield');
